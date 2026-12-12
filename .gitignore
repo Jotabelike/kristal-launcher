@@ -1,0 +1,12 @@
+*.bak
+*.dll
+*.exe
+*.exp
+*.geode
+*.lib
+*.obj
+*.pdb
+.vs/
+bin/
+build/
+obj/

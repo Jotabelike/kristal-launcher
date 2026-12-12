@@ -1,0 +1,11 @@
+Geometry Dash navigation icon
+Arcticons, by Donnnno and contributors
+https://plainicons.com/icons/arcticons/geometry-dash
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Adapted to XAML and displayed with a white stroke.
+
+Geode navigation icon
+Geode Team, geode-logo-outline.png
+https://github.com/geode-sdk/geode/blob/main/loader/resources/logos/geode-logo-outline.png
+Project license: https://github.com/geode-sdk/geode/blob/main/LICENSE.txt
+Extracted from the installed Geode resource atlas.

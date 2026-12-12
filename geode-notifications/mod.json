@@ -1,0 +1,9 @@
+{
+  "geode": "6.1.0",
+  "gd": { "win": "2.2091" },
+  "id": "jotabelike.kristal_notifications",
+  "name": "Kristal Notifications",
+  "version": "v1.0.0",
+  "developer": "Kristal Launcher",
+  "description": "Shares notifications loaded by Geometry Dash with Kristal Launcher on this PC."
+}
