@@ -1,4 +1,5 @@
 *.bak
+/assets/button-press.wav
 *.dll
 *.exe
 *.exp

@@ -25,7 +25,7 @@ namespace KristalLauncher
         private readonly Grid stage;
         private readonly TextBlock status;
         private readonly TextBlock position;
-        private readonly NewsSwipe swipe;
+        private readonly HorizontalDrag swipe;
         private readonly DispatcherTimer refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(10) };
         private readonly DispatcherTimer rotation = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
         private readonly Random random = new Random();
@@ -50,7 +50,7 @@ namespace KristalLauncher
             back = (ScrollViewer)window.FindName("NewsSlideBuffer");
             status = (TextBlock)window.FindName("NewsStatus");
             position = (TextBlock)window.FindName("NewsPosition");
-            swipe = new NewsSwipe(stage, CanMove, FinishSlide, Drag, EndDrag);
+            swipe = new HorizontalDrag(stage, CanMove, FinishSlide, Drag, EndDrag, focusOnDown: true, rightInset: 10);
             stage.PreviewKeyDown += OnPreviewKeyDown;
             stage.PreviewMouseWheel += delegate { RestartRotation(); };
             stage.IsVisibleChanged += delegate { RestartRotation(); };

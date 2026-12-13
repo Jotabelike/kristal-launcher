@@ -22,6 +22,8 @@ namespace KristalLauncher
         private readonly int sessionId;
         private Process game;
         private NativeGameWindow gameWindow;
+        private Process localProcess;
+        private string localExecutable;
         private bool launcherReturned;
 
         internal GameSession(Window launcher, Action<bool> setWaiting, Action<string> showError)
@@ -35,7 +37,7 @@ namespace KristalLauncher
             timer.Tick += delegate { CheckGame(); };
         }
 
-        internal void Start(string steam, Action<ProcessStartInfo> open)
+        internal void Start(string executable, bool useLocal, Func<ProcessStartInfo, Process> open)
         {
             if (timer.IsEnabled && !launcherReturned)
                 return;
@@ -43,24 +45,37 @@ namespace KristalLauncher
             if (launcherReturned)
                 Dispose();
 
+            localExecutable = useLocal ? executable : null;
             showError(string.Empty);
             setWaiting(true);
             launchTime.Restart();
 
             bool gameStarting;
-            if (!AttachRunningGame(out gameStarting) && !gameStarting)
+            bool otherInstallation;
+            if (!AttachRunningGame(out gameStarting, out otherInstallation) && !gameStarting)
             {
+                if (otherInstallation)
+                {
+                    End("Cierra la otra instalación de Geometry Dash antes de iniciar este perfil.");
+                    return;
+                }
+
                 try
                 {
-                    open(new ProcessStartInfo(steam, "-applaunch " + Installation.AppId)
+                    Process started = open(new ProcessStartInfo(executable, useLocal ? string.Empty : "-silent -applaunch " + Installation.AppId)
                     {
-                        WorkingDirectory = Path.GetDirectoryName(steam),
+                        WorkingDirectory = Path.GetDirectoryName(executable),
                         UseShellExecute = false
                     });
+                    if (useLocal)
+                        localProcess = started;
+                    else if (started != null)
+                        started.Dispose();
                 }
                 catch (Win32Exception)
                 {
-                    End("No se pudo abrir Steam. Inténtalo de nuevo.");
+                    End(useLocal ? "No se pudo abrir GeometryDash.exe. Revisa la instalación en Ajustes." :
+                        "No se pudo abrir Steam. Inténtalo de nuevo.");
                     return;
                 }
             }
@@ -71,10 +86,19 @@ namespace KristalLauncher
         private void CheckGame()
         {
             bool gameStarting;
+            bool otherInstallation;
             if (game == null)
             {
-                if (!AttachRunningGame(out gameStarting) && launchTime.Elapsed >= LaunchTimeout)
-                    End("No se pudo abrir la ventana del juego. Revisa Geometry Dash en Steam.");
+                if (AttachRunningGame(out gameStarting, out otherInstallation))
+                {
+                    ReleaseLocalProcess();
+                    return;
+                }
+
+                bool localExited = localProcess != null && localProcess.HasExited && !gameStarting && launchTime.Elapsed >= RestartGrace;
+                if (localExited || launchTime.Elapsed >= LaunchTimeout)
+                    End(localExecutable == null ? "No se pudo abrir la ventana del juego. Revisa Geometry Dash en Steam." :
+                        "La instalación local no abrió el juego. Si esa copia requiere Steam, elige Steam en Ajustes.");
                 return;
             }
 
@@ -88,7 +112,7 @@ namespace KristalLauncher
             }
 
             handoffTime.Start();
-            if (TryAttachWindow(game) || AttachRunningGame(out gameStarting))
+            if (TryAttachWindow(game) || AttachRunningGame(out gameStarting, out otherInstallation))
                 return;
 
             if (gameStarting)
@@ -106,9 +130,10 @@ namespace KristalLauncher
             }
         }
 
-        private bool AttachRunningGame(out bool gameStarting)
+        private bool AttachRunningGame(out bool gameStarting, out bool otherInstallation)
         {
             gameStarting = false;
+            otherInstallation = false;
             Process[] processes = Process.GetProcessesByName(Installation.GameProcessName);
             try
             {
@@ -116,6 +141,12 @@ namespace KristalLauncher
                 {
                     if ((game != null && process.Id == game.Id) || !IsRunningInSession(process))
                         continue;
+
+                    if (localExecutable != null && !MatchesExecutable(process, localExecutable))
+                    {
+                        otherInstallation = true;
+                        continue;
+                    }
 
                     gameStarting = true;
                     if (TryAttachWindow(process))
@@ -132,6 +163,17 @@ namespace KristalLauncher
                         process.Dispose();
                 }
             }
+        }
+
+        private static bool MatchesExecutable(Process process, string executable)
+        {
+            try
+            {
+                ProcessModule module = process.MainModule;
+                return module != null && string.Equals(module.FileName, executable, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (InvalidOperationException) { return false; }
+            catch (Win32Exception) { return false; }
         }
 
         private bool TryAttachWindow(Process process)
@@ -219,16 +261,27 @@ namespace KristalLauncher
             launcher.Hide();
         }
 
+        private void ReleaseLocalProcess()
+        {
+            if (localProcess == null)
+                return;
+
+            localProcess.Dispose();
+            localProcess = null;
+        }
+
         public void Dispose()
         {
             timer.Stop();
             launchTime.Reset();
             handoffTime.Reset();
             restartGap.Reset();
+            ReleaseLocalProcess();
             if (gameWindow != null) gameWindow.Dispose();
             if (game != null) game.Dispose();
             gameWindow = null;
             game = null;
+            localExecutable = null;
             launcherReturned = false;
         }
     }

@@ -19,7 +19,7 @@ namespace KristalLauncher
         private const int BatchSize = 50;
         private const int ResponseLimit = 2 * 1024 * 1024;
         private const int PackageLimit = 192 * 1024 * 1024;
-        private const string Api = "https://api.geode-sdk.org/v1/mods/";
+        internal const string Api = "https://api.geode-sdk.org/v1/mods/";
         private static readonly Regex ModId = new Regex(@"\A[a-zA-Z0-9._-]{1,128}\z");
         private static readonly Regex Startup = new Regex(@"\[Geode\]: Running Geode v?(?<geode>[0-9A-Za-z.+-]+) in Geometry Dash v?(?<gd>[0-9]+\.[0-9]+(?:\.[0-9]+)?) on Windows\b");
         private static readonly Regex Release = new Regex(@"\A[vV]?(?<core>[0-9]+\.[0-9]+\.[0-9]+)(?:-(?<pre>[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?\z");
@@ -73,7 +73,7 @@ namespace KristalLauncher
             }
         }
 
-        private static async Task<string> ReadTarget(string directory, CancellationToken cancel)
+        internal static async Task<string> ReadTarget(string directory, CancellationToken cancel)
         {
             string target = await Task.Run(() => FindTarget(directory), cancel).ConfigureAwait(false);
             if (target == null)
@@ -96,7 +96,7 @@ namespace KristalLauncher
             return found;
         }
 
-        private static async Task<string> GetJson(string url, CancellationToken cancel)
+        internal static async Task<string> GetJson(string url, CancellationToken cancel)
         {
             using (var request = GetRequest(new Uri(url)))
             using (var response = await Client.SendAsync(request, cancel).ConfigureAwait(false))
@@ -109,11 +109,11 @@ namespace KristalLauncher
         private static HttpRequestMessage GetRequest(Uri url)
         {
             var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.UserAgent.ParseAdd("KristalLauncher/0.26");
+            request.Headers.UserAgent.ParseAdd("KristalLauncher/" + typeof(GeodeUpdates).Assembly.GetName().Version.ToString(3));
             return request;
         }
 
-        private static object ParsePayload(string data)
+        internal static object ParsePayload(string data)
         {
             object payload;
             try
@@ -152,7 +152,7 @@ namespace KristalLauncher
             }
         }
 
-        private static string Text(Dictionary<string, object> entry, string key)
+        internal static string Text(Dictionary<string, object> entry, string key)
         {
             object value;
             return entry != null && entry.TryGetValue(key, out value) ? value as string ?? string.Empty : string.Empty;
@@ -160,22 +160,8 @@ namespace KristalLauncher
 
         private static void CheckDependencies(GeodeCatalog catalog, Dictionary<string, object> payload)
         {
-            object value;
-            if (!payload.TryGetValue("dependencies", out value) || !(value is object[]))
-                return;
-
-            foreach (var dependency in ((object[])value).OfType<Dictionary<string, object>>())
+            foreach (var dependency in RequiredDependencies(payload))
             {
-                object required, platforms;
-                if (dependency.TryGetValue("required", out required) && required is bool && !(bool)required)
-                    continue;
-                string importance = Text(dependency, "importance");
-                if (importance == "optional" || importance == "recommended" || Text(dependency, "mod_id") == "geode.loader")
-                    continue;
-                if (dependency.TryGetValue("platforms", out platforms) && platforms is object[] && ((object[])platforms).Length > 0 &&
-                    !((object[])platforms).OfType<string>().Any(platform => platform.StartsWith("win", StringComparison.OrdinalIgnoreCase)))
-                    continue;
-
                 string id = Text(dependency, "mod_id");
                 string version = Text(dependency, "version");
                 var installed = catalog.Mods.Find(mod => mod.Id == id);
@@ -185,7 +171,33 @@ namespace KristalLauncher
             }
         }
 
-        private static bool Satisfies(string installed, string requirement)
+        internal static IEnumerable<Dictionary<string, object>> RequiredDependencies(Dictionary<string, object> payload)
+        {
+            object value;
+            if (!payload.TryGetValue("dependencies", out value) || !(value is object[]))
+                yield break;
+
+            foreach (var dependency in ((object[])value).OfType<Dictionary<string, object>>())
+            {
+                object required;
+                if (dependency.TryGetValue("required", out required) && required is bool && !(bool)required)
+                    continue;
+                string importance = Text(dependency, "importance");
+                if (importance == "optional" || importance == "recommended" || Text(dependency, "mod_id") == "geode.loader")
+                    continue;
+                if (AppliesToWindows(dependency))
+                    yield return dependency;
+            }
+        }
+
+        internal static bool AppliesToWindows(Dictionary<string, object> entry)
+        {
+            object platforms;
+            return !entry.TryGetValue("platforms", out platforms) || !(platforms is object[]) || ((object[])platforms).Length == 0 ||
+                ((object[])platforms).OfType<string>().Any(platform => platform.StartsWith("win", StringComparison.OrdinalIgnoreCase));
+        }
+
+        internal static bool Satisfies(string installed, string requirement)
         {
             if (requirement == "*")
                 return true;
@@ -212,7 +224,51 @@ namespace KristalLauncher
             }
         }
 
-        private static async Task DownloadVerified(Uri address, string hash, string destination, CancellationToken cancel)
+        internal static bool ValidId(string id)
+        {
+            return ModId.IsMatch(id) && id != "." && id != "..";
+        }
+
+        internal static bool ValidVersion(string version)
+        {
+            return Release.IsMatch(version);
+        }
+
+        internal static bool ValidDigest(string hash)
+        {
+            return Digest.IsMatch(hash);
+        }
+
+        internal static async Task<byte[]> ReadLogo(string id, CancellationToken cancel)
+        {
+            if (!ValidId(id))
+                return null;
+
+            Uri logo = new Uri("https://cdn.geode-sdk.org/mods/" + Uri.EscapeDataString(id) + "/logo.png");
+            const int limit = 256 * 1024;
+            using (var request = GetRequest(logo))
+            using (var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel).ConfigureAwait(false))
+            {
+                if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > limit)
+                    return null;
+
+                using (var input = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                using (var output = new MemoryStream())
+                {
+                    var buffer = new byte[8192];
+                    int count;
+                    while ((count = await input.ReadAsync(buffer, 0, buffer.Length, cancel).ConfigureAwait(false)) != 0)
+                    {
+                        if (output.Length + count > limit)
+                            return null;
+                        output.Write(buffer, 0, count);
+                    }
+                    return output.ToArray();
+                }
+            }
+        }
+
+        internal static async Task DownloadVerified(Uri address, string hash, string destination, CancellationToken cancel)
         {
             using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel))
             {
@@ -321,7 +377,7 @@ namespace KristalLauncher
             return string.CompareOrdinal(left, right);
         }
 
-        private static string FindTarget(string game)
+        internal static string FindTarget(string game)
         {
             if (game == null)
                 return null;

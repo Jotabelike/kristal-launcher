@@ -13,7 +13,7 @@ using System.Windows.Media.Imaging;
 
 [assembly: AssemblyTitle("Kristal Launcher")]
 [assembly: AssemblyProduct("Kristal Launcher")]
-[assembly: AssemblyVersion("0.39.0.0")]
+[assembly: AssemblyVersion("0.43.0.0")]
 
 namespace KristalLauncher
 {
@@ -34,7 +34,7 @@ namespace KristalLauncher
 
                     TaskbarIdentity.IdentifyProcess();
                     var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
-                    app.Run(new Launcher(Installation.FindSteam, Open).Window);
+                    app.Run(new Launcher(Installation.FindSteam, Process.Start).Window);
                 }
             }
             catch (Exception error)
@@ -43,22 +43,19 @@ namespace KristalLauncher
                     "Kristal Launcher", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
-
-        private static void Open(ProcessStartInfo target)
-        {
-            using (Process.Start(target)) { }
-        }
     }
 
     internal sealed class Launcher
     {
         private readonly Func<string> findSteam;
-        private readonly Action<ProcessStartInfo> open;
+        private readonly Func<ProcessStartInfo, Process> open;
+        private readonly LaunchSettings launchSettings;
+        private readonly GeodePanel geode;
         private readonly GameSession gameSession;
 
         internal Window Window { get; private set; }
 
-        internal Launcher(Func<string> findSteam, Action<ProcessStartInfo> open, NewsFeed newsFeed = null)
+        internal Launcher(Func<string> findSteam, Func<ProcessStartInfo, Process> open, NewsFeed newsFeed = null)
         {
             this.findSteam = findSteam;
             this.open = open;
@@ -66,31 +63,36 @@ namespace KristalLauncher
             var resources = Assembly.GetExecutingAssembly();
             using (Stream layout = resources.GetManifestResourceStream("Launcher.xaml"))
                 Window = (Window)XamlReader.Load(layout);
+            ButtonPressSound.Enable(resources);
+
+            Version version = resources.GetName().Version;
+            string versionLabel = "v" + version.ToString(version.Revision == 0 ? 3 : 4) + " Beta";
+            ((TextBlock)Window.FindName("LauncherVersion")).Text = versionLabel;
+            Window.Title = TaskbarIdentity.DisplayName + " " + versionLabel;
 
             TaskbarIdentity taskbar = null;
             Window.SourceInitialized += delegate
             {
                 IntPtr handle = new WindowInteropHelper(Window).Handle;
-                WindowBackdrop.Apply(Window);
                 WindowSizing.Apply(handle);
                 taskbar = TaskbarIdentity.TryApply(handle);
             };
             Window.Closing += delegate { if (taskbar != null) taskbar.Restore(); };
             new NavigationCapsule((TabControl)Window.FindName("Navigation"));
-            new ThemePanel(Window);
-            new GeodePanel(Window, () => Installation.FindGameDirectory(findSteam()));
+            var themes = new ThemePanel(Window);
+            launchSettings = new LaunchSettings(Window, findSteam);
+            geode = new GeodePanel(Window, launchSettings.FindGameDirectory);
             var notifications = new GameNotifications();
             var accountSession = new GameAccountSession(notifications, new NotificationAccountStore());
-            new ProfilePanel(Window, accountSession, notifications, () => Installation.FindGameDirectory(findSteam()));
+            new ProfilePanel(Window, accountSession, notifications, launchSettings.FindGameDirectory);
             new NotificationPanel(Window, notifications, accountSession);
 
             BitmapSource brand = ReadImage(resources, "kristal.png");
             ((Image)Window.FindName("BrandLogo")).Source = brand;
             Window.Icon = brand;
+            BitmapSource brandMask = BrandHeading.CreateLogoMask(brand);
+            new StartupIntro(Window, brandMask);
 
-            BitmapSource wordmark = ReadImage(resources, "geometry-dash-letters.png");
-            var gameLogo = (Image)Window.FindName("GameWordmark");
-            gameLogo.Source = new CroppedBitmap(wordmark, new Int32Rect(0, 104, wordmark.PixelWidth, 64));
             var gameContent = (FrameworkElement)Window.FindName("GameContent");
             var gameLayout = (Grid)Window.FindName("GameLayout");
             var newsSlot = (Grid)Window.FindName("NewsSlot");
@@ -131,10 +133,11 @@ namespace KristalLauncher
 
             gameSession = new GameSession(Window, SetGameStarting, ShowLaunchError);
             Window.Closed += delegate { gameSession.Dispose(); };
-            var lighting = new GameAmbientLight((Canvas)Window.FindName("GameGlows"), gameLogo,
+            var lighting = new GameAmbientLight((Canvas)Window.FindName("GameGlows"), (FrameworkElement)Window.FindName("HomeBrand"),
                 (Border)Window.FindName("NewsSection"), play);
             new NewsPanel(Window, newsFeed ?? new NewsFeed(), lighting.SetNewsImage);
-            new StartButtonAnimation(play, lighting.StartColor);
+            new BrandHeading(Window, brandMask, lighting.BrandColor, themes);
+            new StartButtonAnimation(play, lighting.StartColor, themes);
             play.Click += delegate { Play(); };
             Button("Minimize").Click += delegate { SystemCommands.MinimizeWindow(Window); };
             Button("Maximize").Click += delegate
@@ -164,14 +167,27 @@ namespace KristalLauncher
 
         private void Play()
         {
-            string steam = findSteam();
-            if (steam == null)
+            if (geode.IsInstalling)
             {
-                ShowLaunchError("Instala Steam para jugar a Geometry Dash.");
+                ShowLaunchError("Espera a que termine la instalación de Geode antes de iniciar.");
                 return;
             }
 
-            gameSession.Start(steam, open);
+            string local = launchSettings.LocalExecutable;
+            string executable = local ?? findSteam();
+            if (executable == null)
+            {
+                ShowLaunchError("Instala Steam o elige una instalación local en Ajustes.");
+                return;
+            }
+
+            if (local != null && !File.Exists(local))
+            {
+                ShowLaunchError("GeometryDash.exe ya no está en la ruta guardada. Actualízala en Ajustes.");
+                return;
+            }
+
+            gameSession.Start(executable, local != null, open);
         }
 
         private void SetGameStarting(bool starting)

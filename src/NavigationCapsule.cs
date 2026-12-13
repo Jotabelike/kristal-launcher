@@ -9,6 +9,7 @@ namespace KristalLauncher
     internal sealed class NavigationCapsule
     {
         private readonly TabControl navigation;
+        private readonly bool matchHeaderHeight;
         private readonly ScaleTransform stretch = new ScaleTransform();
         private readonly TranslateTransform slide = new TranslateTransform();
         private readonly RectangleGeometry railBounds = new RectangleGeometry();
@@ -17,9 +18,10 @@ namespace KristalLauncher
         private Border railTint;
         private Border capsule;
 
-        internal NavigationCapsule(TabControl navigation)
+        internal NavigationCapsule(TabControl navigation, bool matchHeaderHeight = false)
         {
             this.navigation = navigation;
+            this.matchHeaderHeight = matchHeaderHeight;
             navigation.Loaded += OnLoaded;
             navigation.SelectionChanged += OnSelectionChanged;
             navigation.LayoutUpdated += OnLayoutUpdated;
@@ -27,18 +29,36 @@ namespace KristalLauncher
 
         private void OnLoaded(object sender, RoutedEventArgs args)
         {
-            capsule = (Border)navigation.Template.FindName("SelectionCapsule", navigation);
-            railTint = (Border)navigation.Template.FindName("NavigationTint", navigation);
-            capsule.RenderTransform = new TransformGroup { Children = { stretch, slide } };
-            glassOpening.Transform = new TransformGroup { Children = { stretch, slide, openingOffset } };
-            railTint.Clip = new CombinedGeometry(GeometryCombineMode.Exclude, railBounds, glassOpening);
+            navigation.ApplyTemplate();
+            if (!AttachTemplate())
+                return;
+
             MoveToSelection(false);
             UpdateGlassOpening();
         }
 
+        private bool AttachTemplate()
+        {
+            if (navigation.Template == null)
+                return false;
+
+            capsule = (Border)navigation.Template.FindName("SelectionCapsule", navigation);
+            if (capsule == null)
+                return false;
+
+            railTint = (Border)navigation.Template.FindName("NavigationTint", navigation);
+            capsule.RenderTransform = new TransformGroup { Children = { stretch, slide } };
+            if (railTint != null)
+            {
+                glassOpening.Transform = new TransformGroup { Children = { stretch, slide, openingOffset } };
+                railTint.Clip = new CombinedGeometry(GeometryCombineMode.Exclude, railBounds, glassOpening);
+            }
+            return true;
+        }
+
         private void OnLayoutUpdated(object sender, EventArgs args)
         {
-            if (capsule == null)
+            if (!navigation.IsVisible || (capsule == null && !AttachTemplate()))
                 return;
 
             MoveToSelection(false, layoutOnly: true);
@@ -47,6 +67,12 @@ namespace KristalLauncher
 
         private void UpdateGlassOpening()
         {
+            Size size = capsule.RenderSize;
+            stretch.CenterX = size.Width / 2;
+            stretch.CenterY = size.Height / 2;
+            if (railTint == null)
+                return;
+
             railBounds.Rect = new Rect(railTint.RenderSize);
             if (capsule.Visibility != Visibility.Visible)
             {
@@ -54,13 +80,10 @@ namespace KristalLauncher
                 return;
             }
 
-            Size size = capsule.RenderSize;
             Vector offset = VisualTreeHelper.GetOffset(capsule);
             Point origin = ((UIElement)capsule.Parent).TranslatePoint(new Point(offset.X, offset.Y), railTint);
             openingOffset.X = origin.X;
             openingOffset.Y = origin.Y;
-            stretch.CenterX = size.Width / 2;
-            stretch.CenterY = size.Height / 2;
             glassOpening.Rect = new Rect(new Point(), size);
             glassOpening.RadiusX = capsule.CornerRadius.TopLeft;
             glassOpening.RadiusY = capsule.CornerRadius.TopLeft;
@@ -84,36 +107,50 @@ namespace KristalLauncher
                 return;
             }
 
-            var surface = (FrameworkElement)selected.Template.FindName("NavigationSurface", selected);
-            double inset = (surface.ActualHeight - capsule.ActualHeight) / 2;
-            double destination = surface.TranslatePoint(new Point(0, inset), (UIElement)capsule.Parent).Y;
-            if (layoutOnly && Math.Abs(destination - (double)slide.GetAnimationBaseValue(TranslateTransform.YProperty)) < 0.5)
+            var surface = selected.Template == null ? null : (FrameworkElement)selected.Template.FindName("NavigationSurface", selected);
+            if (surface == null || surface.ActualWidth <= 0 || surface.ActualHeight <= 0 || capsule.ActualHeight <= 0)
                 return;
 
-            double previousY = slide.Y;
-            double previousWidth = stretch.ScaleX;
-            double previousHeight = stretch.ScaleY;
-            double distance = destination - previousY;
-            slide.Y = destination;
+            bool horizontal = navigation.TabStripPlacement == Dock.Top || navigation.TabStripPlacement == Dock.Bottom;
+            if (horizontal)
+                capsule.Width = surface.ActualWidth;
+            if (matchHeaderHeight)
+                capsule.Height = surface.ActualHeight;
+            double inset = horizontal || matchHeaderHeight ? 0 : (surface.ActualHeight - capsule.ActualHeight) / 2;
+            Point position = surface.TranslatePoint(new Point(0, inset), (UIElement)capsule.Parent);
+            double destination = horizontal ? position.X : position.Y;
+            DependencyProperty offsetProperty = horizontal ? TranslateTransform.XProperty : TranslateTransform.YProperty;
+            DependencyProperty longScale = horizontal ? ScaleTransform.ScaleXProperty : ScaleTransform.ScaleYProperty;
+            DependencyProperty shortScale = horizontal ? ScaleTransform.ScaleYProperty : ScaleTransform.ScaleXProperty;
+            if (layoutOnly && capsule.Visibility == Visibility.Visible &&
+                Math.Abs(destination - (double)slide.GetAnimationBaseValue(offsetProperty)) < 0.5)
+                return;
+
+            double oldOffset = (double)slide.GetValue(offsetProperty);
+            double oldLongScale = (double)stretch.GetValue(longScale);
+            double oldShortScale = (double)stretch.GetValue(shortScale);
+            double distance = destination - oldOffset;
+            slide.SetValue(offsetProperty, destination);
             stretch.ScaleX = 1;
             stretch.ScaleY = 1;
             capsule.Visibility = Visibility.Visible;
 
             if (!animate || Math.Abs(distance) < 0.5)
             {
-                slide.BeginAnimation(TranslateTransform.YProperty, null);
+                slide.BeginAnimation(offsetProperty, null);
                 stretch.BeginAnimation(ScaleTransform.ScaleXProperty, null);
                 stretch.BeginAnimation(ScaleTransform.ScaleYProperty, null);
                 return;
             }
 
-            double deformation = Math.Min(1, Math.Abs(distance) / capsule.ActualHeight);
-            slide.BeginAnimation(TranslateTransform.YProperty,
-                SelectionMotion(previousY, previousY + distance * 0.56, destination + Math.Sign(distance) * 1.5 * deformation, destination));
-            stretch.BeginAnimation(ScaleTransform.ScaleXProperty,
-                SelectionMotion(previousWidth, 1 - 0.07 * deformation, 1 + 0.025 * deformation, 1));
-            stretch.BeginAnimation(ScaleTransform.ScaleYProperty,
-                SelectionMotion(previousHeight, 1 + 0.16 * deformation, 1 - 0.035 * deformation, 1));
+            double span = horizontal ? surface.ActualWidth : capsule.ActualHeight;
+            double deformation = Math.Min(1, Math.Abs(distance) / span);
+            slide.BeginAnimation(offsetProperty,
+                SelectionMotion(oldOffset, oldOffset + distance * 0.56, destination + Math.Sign(distance) * 1.5 * deformation, destination));
+            stretch.BeginAnimation(shortScale,
+                SelectionMotion(oldShortScale, 1 - 0.07 * deformation, 1 + 0.025 * deformation, 1));
+            stretch.BeginAnimation(longScale,
+                SelectionMotion(oldLongScale, 1 + 0.16 * deformation, 1 - 0.035 * deformation, 1));
         }
 
         private static DoubleAnimationUsingKeyFrames SelectionMotion(double start, double extended, double rebound, double destination)

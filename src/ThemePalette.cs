@@ -7,6 +7,7 @@ namespace KristalLauncher
     internal sealed class ThemePalette
     {
         internal const string DefaultId = "kristal";
+        internal const string CustomId = "custom";
         private static readonly Color Ink = Color.FromRgb(6, 10, 19);
 
         internal static readonly ThemePalette[] All =
@@ -26,7 +27,19 @@ namespace KristalLauncher
             new ThemePalette("nebula", "Nebulosa", 0x795BEB, 0xB742B0),
             new ThemePalette("jade", "Jade y oro", 0x32B99A, 0xAA7932),
             new ThemePalette("berry", "Mora y rosa", 0xEA7499, 0x6439AF),
-            new ThemePalette("midnight", "Medianoche", 0x405DB1, 0x141D37)
+            new ThemePalette("midnight", "Medianoche", 0x405DB1, 0x141D37),
+            new ThemePalette("glacier", "Glaciar", 0x83E4F0, 0x3762C6),
+            new ThemePalette("orchid", "Orquídea", 0xD680F0, 0x6944B7),
+            new ThemePalette("copper", "Cobre", 0xF2A061, 0x8E3C34),
+            new ThemePalette("rainforest", "Selva", 0x61C57B, 0x0C6960),
+            new ThemePalette("lilac", "Lavanda", 0xB5ADF5, 0x7860A2),
+            new ThemePalette("cherry", "Cereza", 0xEE6880, 0x8A2C49),
+            new ThemePalette("mist", "Bruma", 0x97B4CE, 0x465471),
+            new ThemePalette("dawn", "Alba", 0xF9C87D, 0xC46693),
+            new ThemePalette("lagoon", "Laguna", 0x77E6D1, 0x2A83BB),
+            new ThemePalette("cosmos", "Cosmos", 0x5976D5, 0x5D2B73),
+            new ThemePalette("matcha", "Matcha", 0xB6D46F, 0x478B61),
+            new ThemePalette("pearl", "Perla rosa", 0xF6C5DC, 0x8D78C3)
         };
 
         private readonly Color first;
@@ -34,6 +47,7 @@ namespace KristalLauncher
 
         internal string Id { get; private set; }
         internal bool IsGradient { get { return first != last; } }
+        internal Color BaseColor { get { return first; } }
         public string Name { get; private set; }
         public Brush Preview { get; private set; }
 
@@ -46,6 +60,16 @@ namespace KristalLauncher
             this.first = FromRgb(first);
             this.last = FromRgb(last);
             Preview = Ramp(this.first, this.last);
+        }
+
+        internal static ThemePalette Custom(Color color)
+        {
+            return new ThemePalette(CustomId, "Personalizado", (color.R << 16) | (color.G << 8) | color.B);
+        }
+
+        internal Color Highlight(double position, double brightness)
+        {
+            return Mix(Mix(first, last, position), Colors.White, brightness);
         }
 
         internal Dictionary<string, object> CreateResources()

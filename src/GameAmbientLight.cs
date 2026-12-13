@@ -13,13 +13,14 @@ namespace KristalLauncher
         private readonly SolidColorBrush newsColor;
         private Color newsTarget;
 
+        internal SolidColorBrush BrandColor { get; private set; }
         internal SolidColorBrush StartColor { get; private set; }
 
         internal GameAmbientLight(Canvas backdrop, FrameworkElement title, FrameworkElement news, FrameworkElement start)
         {
             backdrop.Visibility = SystemParameters.HighContrast ? Visibility.Collapsed : Visibility.Visible;
             var mask = CreateMask();
-            AddGlow(backdrop, mask, "LogoGlow", title, Color.FromRgb(152, 223, 111), 1.75, 4.2, 0.20, 0.33);
+            BrandColor = AddGlow(backdrop, mask, "LogoGlow", title, Color.FromRgb(140, 194, 244), 1.7, 3.2, 0.20, 0.33);
             newsColor = AddGlow(backdrop, mask, "NewsGlow", news, DefaultNews, 1.65, 1.9, 0.24, 0.36);
             newsTarget = DefaultNews;
             StartColor = AddGlow(backdrop, mask, "StartGlow", start, Color.FromRgb(198, 239, 255), 1.9, 2.7, 0.18, 0.29);

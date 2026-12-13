@@ -24,7 +24,7 @@ namespace KristalLauncher
             return File.Exists(settingsFile) ? File.ReadAllLines(settingsFile) : new string[0];
         }
 
-        internal void SaveSettings(string palette, int opacity)
+        internal void SaveSettings(string palette, int opacity, string customColor, bool glassEnabled, int blurStrength)
         {
             WriteFile(settingsFile, output =>
             {
@@ -32,6 +32,9 @@ namespace KristalLauncher
                 {
                     writer.WriteLine(palette);
                     writer.WriteLine(opacity.ToString(CultureInfo.InvariantCulture));
+                    writer.WriteLine(customColor ?? string.Empty);
+                    writer.WriteLine(glassEnabled);
+                    writer.WriteLine(blurStrength.ToString(CultureInfo.InvariantCulture));
                 }
             });
         }

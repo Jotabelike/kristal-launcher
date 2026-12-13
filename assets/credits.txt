@@ -9,3 +9,9 @@ Geode Team, geode-logo-outline.png
 https://github.com/geode-sdk/geode/blob/main/loader/resources/logos/geode-logo-outline.png
 Project license: https://github.com/geode-sdk/geode/blob/main/LICENSE.txt
 Extracted from the installed Geode resource atlas.
+
+Button press sound
+Click Sound by JustSomeSounds (432501)
+https://pixabay.com/sound-effects/click-sound-432501/
+Pixabay Content License: https://pixabay.com/service/license-summary/
+To include this optional sound when building, convert the MP3 to PCM WAV and place it at assets/button-press.wav.

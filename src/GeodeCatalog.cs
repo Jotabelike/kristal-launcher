@@ -52,7 +52,7 @@ namespace KristalLauncher
             var catalog = new GeodeCatalog { GameDirectory = gameDirectory, SavePath = savePath ?? GeodeSaveData.DefaultPath() };
             if (gameDirectory == null)
             {
-                catalog.Error = "No se encontró Geometry Dash en las bibliotecas de Steam.";
+                catalog.Error = "No se encontró Geometry Dash para el perfil de inicio activo.";
                 return catalog;
             }
 
@@ -133,9 +133,7 @@ namespace KristalLauncher
 
         internal void InstallUpdate(GeodeMod mod, string expectedVersion, string stagedPackage)
         {
-            GeodeMod downloaded = ReadMod(stagedPackage, ModSerializer(), false);
-            if (downloaded == null || downloaded.Id != mod.Id || !GeodeUpdates.IsSameVersion(downloaded.Version, expectedVersion))
-                throw new InvalidDataException("El paquete descargado no coincide con el mod y la versión solicitados.");
+            VerifyPackage(mod.Id, expectedVersion, stagedPackage);
 
             Installation.RequireGameClosed();
             using (OpenInstalledPackage(mod))
@@ -154,6 +152,13 @@ namespace KristalLauncher
                     throw new IOException("El paquete anterior quedó en geode\\mods-anteriores. Windows no pudo restaurarlo automáticamente.");
                 throw MoveError(error);
             }
+        }
+
+        internal static void VerifyPackage(string id, string version, string stagedPackage)
+        {
+            GeodeMod downloaded = ReadMod(stagedPackage, ModSerializer(), false);
+            if (downloaded == null || downloaded.Id != id || !GeodeUpdates.IsSameVersion(downloaded.Version, version))
+                throw new InvalidDataException("El paquete descargado no coincide con el mod y la versión solicitados.");
         }
 
         private FileStream OpenInstalledPackage(GeodeMod mod)

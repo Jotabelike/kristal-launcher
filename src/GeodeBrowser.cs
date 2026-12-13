@@ -1,0 +1,321 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Security;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+
+namespace KristalLauncher
+{
+    internal sealed class GeodeBrowser
+    {
+        private readonly Func<string> findGame;
+        private readonly Func<GeodeCatalog> installed;
+        private readonly Action reloadInstalled;
+        private readonly string savePath;
+        private readonly TabControl categories;
+        private readonly FrameworkElement local;
+        private readonly FrameworkElement remote;
+        private readonly TextBox search;
+        private readonly TextBlock status;
+        private readonly TextBlock hint;
+        private readonly TextBlock pageNumber;
+        private readonly ItemsControl installedResults;
+        private readonly ItemsControl results;
+        private readonly ScrollViewer indexScroll;
+        private readonly Button previous;
+        private readonly Button next;
+        private readonly Button refresh;
+        private readonly DispatcherTimer typing = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+        private readonly CancellationTokenSource lifetime = new CancellationTokenSource();
+        private readonly SemaphoreSlim iconSlots = new SemaphoreSlim(4);
+        private readonly Dictionary<string, BitmapSource> icons = new Dictionary<string, BitmapSource>(StringComparer.OrdinalIgnoreCase);
+        private CancellationTokenSource query;
+        private GeodeSection section;
+        private GeodeIndexPage visible;
+        private string pageGame;
+        private int page = 1;
+        private bool closed;
+
+        internal bool IsInstalling { get; private set; }
+
+        internal GeodeBrowser(Window window, Func<string> findGame, Func<GeodeCatalog> installed, Action reloadInstalled, string savePath)
+        {
+            this.findGame = findGame;
+            this.installed = installed;
+            this.reloadInstalled = reloadInstalled;
+            this.savePath = savePath;
+            categories = Find<TabControl>(window, "GeodeCategories");
+            local = Find<FrameworkElement>(window, "GeodeInstalledPanel");
+            remote = Find<FrameworkElement>(window, "GeodeBrowsePanel");
+            search = Find<TextBox>(window, "SearchGeodeIndex");
+            status = Find<TextBlock>(window, "GeodeBrowseStatus");
+            hint = Find<TextBlock>(window, "GeodeBrowseHint");
+            pageNumber = Find<TextBlock>(window, "GeodePageNumber");
+            installedResults = Find<ItemsControl>(window, "GeodeMods");
+            results = Find<ItemsControl>(window, "GeodeIndexMods");
+            indexScroll = Find<ScrollViewer>(window, "GeodeIndexScroll");
+            previous = Find<Button>(window, "GeodePreviousPage");
+            next = Find<Button>(window, "GeodeNextPage");
+            refresh = Find<Button>(window, "ReloadGeodeIndex");
+
+            new NavigationCapsule(categories);
+            categories.SelectionChanged += delegate(object sender, SelectionChangedEventArgs args)
+            {
+                if (args.Source == categories && categories.SelectedIndex >= 0)
+                    Select((GeodeSection)categories.SelectedIndex);
+            };
+            refresh.Click += delegate { Load(); };
+            previous.Click += delegate { if (page > 1) { page--; Load(); } };
+            next.Click += delegate { if (NextPage()) { page++; Load(); } };
+            search.TextChanged += delegate { typing.Stop(); typing.Start(); };
+            typing.Tick += delegate { typing.Stop(); page = 1; Load(); };
+            results.AddHandler(Button.ClickEvent, new RoutedEventHandler(InstallClicked));
+            var navigation = Find<TabControl>(window, "Navigation");
+            var tab = Find<TabItem>(window, "GeodeTab");
+            navigation.SelectionChanged += delegate(object sender, SelectionChangedEventArgs args)
+            {
+                if (args.Source == navigation && tab.IsSelected && section != GeodeSection.Installed &&
+                    !string.Equals(pageGame, findGame(), StringComparison.OrdinalIgnoreCase))
+                {
+                    page = 1;
+                    Load();
+                }
+            };
+            window.Closed += delegate
+            {
+                closed = true;
+                typing.Stop();
+                CancelQuery();
+                lifetime.Cancel();
+            };
+            UpdateControls();
+        }
+
+        internal void SyncInstalled()
+        {
+            if (visible == null)
+                return;
+
+            var state = installed();
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (state != null && string.Equals(state.GameDirectory, pageGame, StringComparison.OrdinalIgnoreCase))
+                foreach (GeodeMod mod in state.Mods) ids.Add(mod.Id);
+            foreach (GeodeIndexMod mod in visible.Mods)
+                mod.ShowState(ids.Contains(mod.Id), visible.HasTarget);
+        }
+
+        private void Select(GeodeSection choice)
+        {
+            typing.Stop();
+            CancelQuery();
+            section = choice;
+            page = 1;
+            bool useIndex = section != GeodeSection.Installed;
+            pageNumber.Text = string.Empty;
+            local.Visibility = useIndex ? Visibility.Collapsed : Visibility.Visible;
+            remote.Visibility = useIndex ? Visibility.Visible : Visibility.Collapsed;
+            if (useIndex)
+                Load();
+            else
+            {
+                reloadInstalled();
+                Fade(installedResults, 0.65, 1, 170);
+            }
+        }
+
+        private async void Load()
+        {
+            if (closed || IsInstalling || section == GeodeSection.Installed)
+                return;
+
+            CancelQuery();
+            typing.Stop();
+            var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+            query = request;
+            visible = null;
+            pageGame = findGame();
+            Fade(results, results.Opacity, 0.45, 120);
+            status.Text = "Consultando el índice de Geode…";
+            UpdateControls();
+            try
+            {
+                GeodeIndexPage found = await GeodeDownloadIndex.Browse(section, page, search.Text.Trim(), pageGame, request.Token);
+                if (query != request)
+                    return;
+
+                visible = found;
+                SyncInstalled();
+                results.ItemsSource = found.Mods;
+                indexScroll.ScrollToTop();
+                Fade(results, 0.45, 1, 170);
+                status.Text = found.Mods.Count == 0 ? "No hay mods que coincidan con esta búsqueda." : found.Total + " mods en el catálogo";
+                hint.Visibility = found.HasTarget ? Visibility.Collapsed : Visibility.Visible;
+                UpdateControls();
+                await Task.WhenAll(found.Mods.Select(mod => LoadIcon(mod, request.Token)));
+            }
+            catch (Exception error)
+            {
+                if (!ExpectedError(error)) throw;
+                if (!closed && query == request)
+                {
+                    results.ItemsSource = null;
+                    hint.Visibility = Visibility.Collapsed;
+                    indexScroll.ScrollToTop();
+                    pageNumber.Text = string.Empty;
+                    status.Text = "No se pudo consultar el índice de Geode. Puedes reintentar con Recargar catálogo.";
+                }
+            }
+            finally
+            {
+                if (query == request)
+                    query = null;
+                request.Dispose();
+                if (!closed)
+                    UpdateControls();
+            }
+        }
+
+        private async Task LoadIcon(GeodeIndexMod mod, CancellationToken cancel)
+        {
+            BitmapSource icon;
+            if (icons.TryGetValue(mod.Id, out icon))
+            {
+                mod.AssignIcon(icon);
+                return;
+            }
+            try
+            {
+                await iconSlots.WaitAsync(cancel);
+                try
+                {
+                    using (var within = CancellationTokenSource.CreateLinkedTokenSource(cancel))
+                    {
+                        within.CancelAfter(TimeSpan.FromSeconds(8));
+                        icon = await GeodeDownloadIndex.LoadIcon(mod.Id, within.Token);
+                    }
+                }
+                finally { iconSlots.Release(); }
+                if (icon != null && !cancel.IsCancellationRequested)
+                {
+                    if (icons.Count >= 72) icons.Clear();
+                    icons[mod.Id] = icon;
+                    mod.AssignIcon(icon);
+                }
+            }
+            catch (Exception error)
+            {
+                if (!(ExpectedError(error) || error is FormatException || error is ArgumentException || error is NotSupportedException))
+                    throw;
+            }
+        }
+
+        private async void InstallClicked(object sender, RoutedEventArgs args)
+        {
+            var button = args.OriginalSource as Button;
+            var mod = button == null ? null : button.DataContext as GeodeIndexMod;
+            if (mod == null || !mod.CanInstall || IsInstalling || closed || visible == null || !visible.Mods.Contains(mod))
+                return;
+
+            args.Handled = true;
+            if (!string.Equals(findGame(), pageGame, StringComparison.OrdinalIgnoreCase))
+            {
+                page = 1;
+                Load();
+                return;
+            }
+            IsInstalling = true;
+            typing.Stop();
+            mod.ShowInstalling();
+            UpdateControls();
+            status.Text = "Descargando y verificando «" + mod.Name + "»…";
+            try
+            {
+                int count = await GeodeDownloadIndex.Install(pageGame, mod, savePath, lifetime.Token);
+                if (!closed)
+                {
+                    mod.ShowState(true, true);
+                    reloadInstalled();
+                    status.Text = "«" + mod.Name + "» quedó instalado" +
+                        (count == 1 ? "." : " junto con " + (count - 1) + (count == 2 ? " dependencia." : " dependencias."));
+                }
+            }
+            catch (Exception error)
+            {
+                if (!ExpectedError(error)) throw;
+                if (!closed)
+                {
+                    mod.ShowState(false, visible != null && visible.HasTarget);
+                    status.Text = error is HttpRequestException || error is OperationCanceledException ?
+                        "No se pudo completar la descarga desde Geode. Inténtalo de nuevo." : error.Message;
+                    status.BringIntoView();
+                }
+            }
+            finally
+            {
+                IsInstalling = false;
+                if (!closed)
+                    UpdateControls();
+            }
+        }
+
+        private bool NextPage()
+        {
+            return visible != null && (long)page * GeodeDownloadIndex.PageSize < visible.Total;
+        }
+
+        private void UpdateControls()
+        {
+            categories.IsEnabled = !IsInstalling;
+            search.IsEnabled = !IsInstalling;
+            refresh.IsEnabled = !IsInstalling;
+            results.IsEnabled = !IsInstalling && visible != null;
+            previous.IsEnabled = !IsInstalling && visible != null && page > 1;
+            next.IsEnabled = !IsInstalling && NextPage();
+            if (visible != null)
+                pageNumber.Text = "Página " + page + " de " +
+                    Math.Max(1, (visible.Total + GeodeDownloadIndex.PageSize - 1L) / GeodeDownloadIndex.PageSize);
+        }
+
+        private static void Fade(UIElement element, double from, double to, int milliseconds)
+        {
+            if (!SystemParameters.ClientAreaAnimation || SystemParameters.HighContrast)
+            {
+                element.BeginAnimation(UIElement.OpacityProperty, null);
+                element.Opacity = 1;
+                return;
+            }
+            element.Opacity = to;
+            element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(milliseconds))
+            {
+                FillBehavior = FillBehavior.Stop,
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseOut }
+            });
+        }
+
+        private void CancelQuery()
+        {
+            var previous = query;
+            query = null;
+            if (previous != null) previous.Cancel();
+        }
+
+        private static bool ExpectedError(Exception error)
+        {
+            return error is HttpRequestException || error is OperationCanceledException || error is IOException ||
+                error is InvalidDataException || error is InvalidOperationException || error is UnauthorizedAccessException || error is SecurityException;
+        }
+
+        private static T Find<T>(Window window, string name) where T : class
+        {
+            return (T)window.FindName(name);
+        }
+    }
+}

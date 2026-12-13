@@ -147,17 +147,19 @@
             <Setter Property="Foreground" Value="#172238" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource PlayFocus}" />
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#F0C6EFFF" Offset="0" />
+                        <GradientStop Color="#F0D5D9FF" Offset="0.52" />
+                        <GradientStop Color="#F0F1C9EC" Offset="1" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Surface" CornerRadius="16">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#F0C6EFFF" Offset="0" />
-                                    <GradientStop Color="#F0D5D9FF" Offset="0.52" />
-                                    <GradientStop Color="#F0F1C9EC" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.Background>
+                        <Border x:Name="Surface" CornerRadius="16" Background="{TemplateBinding Background}">
                             <Border.Effect>
                                 <DropShadowEffect Color="{DynamicResource PlayGlow}" BlurRadius="22" ShadowDepth="0" Opacity="0.42" />
                             </Border.Effect>
@@ -341,6 +343,38 @@
             </ControlTemplate.Triggers>
         </ControlTemplate>
 
+        <Style x:Key="GeodeCategory" TargetType="TabItem">
+            <Setter Property="Margin" Value="0,0,5,0" />
+            <Setter Property="Foreground" Value="#D4E7F7" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource PlayFocus}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="NavigationSurface" Background="#65101C2D" BorderBrush="#50698EA8" BorderThickness="1"
+                                CornerRadius="9" MinHeight="36" Padding="5,4">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavigationSurface" Property="Background" Value="#637DAAC7" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="NavigationSurface" Property="Background" Value="Transparent" />
+                                <Setter TargetName="NavigationSurface" Property="BorderBrush" Value="Transparent" />
+                                <Setter Property="Foreground" Value="#F4FAFF" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="NavigationSurface" Property="Opacity" Value="0.6" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="GeodeAction" TargetType="Button" BasedOn="{StaticResource GlassAction}">
             <Setter Property="Background" Value="#42A2BECF" />
             <Setter Property="BorderBrush" Value="{DynamicResource GlassRim}" />
@@ -449,39 +483,143 @@
             </Setter>
         </Style>
 
+        <Style x:Key="ThemeCategory" TargetType="TabItem">
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="#D6E7F8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource PlayFocus}" />
+            <Setter Property="HeaderTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="NavigationSurface" Padding="12,9" CornerRadius="8" Background="#32091321"
+                                BorderThickness="1" BorderBrush="Transparent">
+                            <ContentPresenter ContentSource="Header" TextElement.Foreground="{TemplateBinding Foreground}"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavigationSurface" Property="Background" Value="#507994B5" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="NavigationSurface" Property="Background" Value="Transparent" />
+                                <Setter Property="Foreground" Value="#F6FBFF" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="EffectToggle" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#EAF5FF" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource PlayFocus}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <DockPanel Background="Transparent" MinHeight="27">
+                            <Border x:Name="Track" DockPanel.Dock="Right" Width="40" Height="21" CornerRadius="10.5" Margin="10,0,0,0"
+                                    Background="#43253449" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1" VerticalAlignment="Center">
+                                <Ellipse x:Name="Thumb" Height="13" Width="13" Margin="3,0" Fill="#A5BCD2"
+                                         HorizontalAlignment="Left" VerticalAlignment="Center" />
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Track" Property="BorderBrush" Value="#C6E6FA" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource GlassTint}" />
+                                <Setter TargetName="Thumb" Property="Fill" Value="#EAF8FF" />
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SolidThemeChoice" TargetType="RadioButton">
+            <Setter Property="Height" Value="31" />
+            <Setter Property="Margin" Value="0,0,7,6" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource PlayFocus}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Surface" Padding="7,0" CornerRadius="7" Background="#A4101B2C"
+                                BorderThickness="1" BorderBrush="#457D98AD">
+                            <DockPanel VerticalAlignment="Center">
+                                <Border DockPanel.Dock="Left" Width="17" Height="17" Margin="0,0,8,0" CornerRadius="5"
+                                        Background="{Binding Content.Preview, RelativeSource={RelativeSource TemplatedParent}}"
+                                        BorderBrush="#45FFFFFF" BorderThickness="1" />
+                                <Path x:Name="SelectedMark" DockPanel.Dock="Right" Data="M1,4 L3.7,6.5 L8,1.5"
+                                      Stroke="#D7EEFF" StrokeThickness="1.45" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      VerticalAlignment="Center" Visibility="Collapsed" Margin="7,0,0,0" />
+                                <TextBlock VerticalAlignment="Center" Foreground="#E7F1FB" TextTrimming="CharacterEllipsis"
+                                           Text="{Binding Content.Name, RelativeSource={RelativeSource TemplatedParent}}" />
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#B2D0E5" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#C6E9FB" />
+                                <Setter TargetName="SelectedMark" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="ThemeChoice" TargetType="RadioButton">
-            <Setter Property="Width" Value="114" />
-            <Setter Property="Height" Value="60" />
-            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="Width" Value="151" />
+            <Setter Property="Height" Value="83" />
+            <Setter Property="Margin" Value="0,3,8,1" />
             <Setter Property="Background" Value="#B30B121F" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource PlayFocus}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Surface" Background="{TemplateBinding Background}" Padding="4" CornerRadius="9"
-                                BorderThickness="1" BorderBrush="#517D8FA5">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="21" />
-                                </Grid.RowDefinitions>
-                                <Border Background="{Binding Content.Preview, RelativeSource={RelativeSource TemplatedParent}}"
-                                        CornerRadius="5">
-                                    <Border CornerRadius="5" BorderThickness="1" BorderBrush="#2BFFFFFF" />
-                                </Border>
-                                <Border x:Name="CheckMark" Width="17" Height="17" Margin="0,0,4,0" CornerRadius="8.5"
-                                        Background="#EEF9FF" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                        Visibility="Collapsed">
-                                    <Path Data="M1,4 L3.7,6.5 L8,1.5" Stroke="#10263A" StrokeThickness="1.45"
-                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                                <TextBlock x:Name="ChoiceName" Grid.Row="1" VerticalAlignment="Bottom" Margin="4,0,0,0"
-                                           Foreground="#E7F1FB" TextTrimming="CharacterEllipsis"
-                                           Text="{Binding Content.Name, RelativeSource={RelativeSource TemplatedParent}}" />
-                            </Grid>
-                        </Border>
+                        <Grid Background="Transparent">
+                            <Border x:Name="Surface" Background="{TemplateBinding Background}" Padding="4" CornerRadius="9"
+                                    BorderThickness="1" BorderBrush="#517D8FA5">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="21" />
+                                    </Grid.RowDefinitions>
+                                    <Border Background="{Binding Content.Preview, RelativeSource={RelativeSource TemplatedParent}}"
+                                            CornerRadius="5">
+                                        <Border CornerRadius="5" BorderThickness="1" BorderBrush="#2BFFFFFF" />
+                                    </Border>
+                                    <Border x:Name="CheckMark" Width="17" Height="17" Margin="0,0,4,0" CornerRadius="8.5"
+                                            Background="#EEF9FF" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                            Visibility="Collapsed">
+                                        <Path Data="M1,4 L3.7,6.5 L8,1.5" Stroke="#10263A" StrokeThickness="1.45"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock x:Name="ChoiceName" Grid.Row="1" VerticalAlignment="Bottom" Margin="4,0,0,0"
+                                               Foreground="#E7F1FB" TextTrimming="CharacterEllipsis"
+                                               Text="{Binding Content.Name, RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Grid>
+                            </Border>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Surface" Property="BorderBrush" Value="#C1D5E6" />
@@ -554,7 +692,9 @@
             </Grid.RowDefinitions>
 
             <Border Grid.RowSpan="2" Background="{DynamicResource DesktopTint}" CornerRadius="8" IsHitTestVisible="False" />
-            <Border x:Name="CustomWallpaper" Grid.RowSpan="2" CornerRadius="8" IsHitTestVisible="False" />
+            <Grid Grid.RowSpan="2" ClipToBounds="True" IsHitTestVisible="False">
+                <Border x:Name="CustomWallpaper" CornerRadius="8" />
+            </Grid>
             <Border x:Name="WallpaperShade" Grid.RowSpan="2" CornerRadius="8" Background="#A0050912"
                     Opacity="0" IsHitTestVisible="False" />
 
@@ -566,6 +706,8 @@
                                RenderOptions.BitmapScalingMode="HighQuality" />
                         <TextBlock Text="Kristal Launcher" FontSize="13" FontWeight="SemiBold"
                                    VerticalAlignment="Center" Foreground="#D3E2F2" />
+                        <TextBlock x:Name="LauncherVersion" FontSize="11" Margin="8,0,0,0"
+                                   VerticalAlignment="Center" Foreground="#AFC8E1" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                                 shell:WindowChrome.IsHitTestVisibleInChrome="True">
@@ -657,11 +799,17 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Grid x:Name="GameHeadingSpace" Margin="0,0,12,0">
-                                    <Image x:Name="GameWordmark" MaxWidth="320" Stretch="Uniform" VerticalAlignment="Top"
-                                           Width="{Binding ActualWidth, ElementName=GameHeadingSpace}" HorizontalAlignment="Left"
-                                           AutomationProperties.Name="Geometry Dash" RenderOptions.BitmapScalingMode="HighQuality" />
-                                </Grid>
+                                <Viewbox x:Name="HomeBrand" Margin="0,0,12,0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                         Stretch="Uniform" StretchDirection="DownOnly" RenderOptions.BitmapScalingMode="HighQuality">
+                                    <StackPanel Orientation="Horizontal">
+                                        <StackPanel.Effect>
+                                            <DropShadowEffect Color="#050D1A" Direction="270" ShadowDepth="3" BlurRadius="9" Opacity="0.85" />
+                                        </StackPanel.Effect>
+                                        <Rectangle x:Name="HomeBrandLogo" Width="58" Height="58" Margin="0,0,11,0" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="HomeBrandName" Text="Kristal Launcher" FontFamily="Segoe UI Black, Arial Black, Segoe UI"
+                                                   FontSize="39" FontWeight="Black" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1" />
+                                    </StackPanel>
+                                </Viewbox>
                                 <Button x:Name="NotificationsToggle" Grid.Column="1" Style="{StaticResource NotificationIconButton}"
                                         VerticalAlignment="Top" AutomationProperties.Name="Notificaciones de Geometry Dash"
                                         ToolTip="Notificaciones">
@@ -830,145 +978,253 @@
                     <TabItem.Header>
                         <Image x:Name="GeodeIcon" Width="26" Height="26" RenderOptions.BitmapScalingMode="HighQuality" />
                     </TabItem.Header>
-                    <ScrollViewer x:Name="GeodeScroll" Style="{StaticResource GlassScrollViewer}"
-                                  AutomationProperties.Name="Mods instalados de Geode">
-                        <StackPanel Margin="24,22,16,23" MaxWidth="1240">
-                            <TextBlock Text="Geode" Style="{StaticResource PageTitle}" />
-                            <TextBlock x:Name="GeodeState" Foreground="#C6D9EB" TextWrapping="Wrap"
-                                       AutomationProperties.LiveSetting="Polite" />
-                            <WrapPanel Margin="0,12,0,7">
-                                <Button x:Name="CheckModUpdates" Content="Buscar actualizaciones" Style="{StaticResource GeodeAction}"
-                                        Background="{DynamicResource PlayTint}" Margin="0,0,7,5" />
-                                <Button x:Name="RefreshMods" Content="Recargar lista" Style="{StaticResource GeodeAction}" Margin="0,0,0,5" />
-                            </WrapPanel>
-                            <TextBlock x:Name="GeodeResult" Visibility="Collapsed" Margin="0,0,0,11" Foreground="#CBE8FA"
-                                       TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                            <TextBox x:Name="SearchMods" Style="{StaticResource GlassSearch}" Margin="0,0,0,13"
-                                     AutomationProperties.Name="Buscar mods instalados" />
-                            <TextBlock x:Name="GeodeWarning" Visibility="Collapsed" Margin="0,0,0,12" Foreground="#FFE0C0"
-                                       TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                            <TextBlock x:Name="GeodeEmpty" Visibility="Collapsed" Foreground="#C6D9EB" Margin="0,2,0,0"
-                                       TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                            <ItemsControl x:Name="GeodeMods" Margin="0,0,-8,0">
-                                <ItemsControl.ItemContainerStyle>
-                                    <Style TargetType="ContentPresenter">
-                                        <Setter Property="VerticalAlignment" Value="Top" />
-                                    </Style>
-                                </ItemsControl.ItemContainerStyle>
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel ItemWidth="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Margin="0,0,8,8" CornerRadius="12" MinHeight="79" VerticalAlignment="Top"
-                                                Background="{DynamicResource GlassTint}" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
-                                            <StackPanel>
-                                                <ToggleButton x:Name="ExpandMod" IsChecked="{Binding Expanded, Mode=TwoWay}"
-                                                              Style="{StaticResource GeodeCardToggle}" MinHeight="77"
-                                                              AutomationProperties.Name="{Binding Name, StringFormat='Opciones de {0}'}">
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="54" />
-                                                            <ColumnDefinition Width="*" />
-                                                        </Grid.ColumnDefinitions>
-                                                        <Border Width="44" Height="44" CornerRadius="8" Background="#82101826"
-                                                                BorderBrush="{DynamicResource GlassRim}" BorderThickness="1"
-                                                                HorizontalAlignment="Left" VerticalAlignment="Top">
-                                                            <Image x:Name="ModIcon" Source="{Binding Icon}" Margin="3" Stretch="Uniform"
-                                                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                    <Grid Margin="24,22,16,23" MaxWidth="1240">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Geode" Style="{StaticResource PageTitle}" />
+                        <TabControl x:Name="GeodeCategories" Grid.Row="1" TabStripPlacement="Top" SelectedIndex="0"
+                                    Margin="0,12,-5,13" ItemContainerStyle="{StaticResource GeodeCategory}"
+                                    AutomationProperties.Name="Categorías de Geode">
+                            <TabControl.Template>
+                                <ControlTemplate TargetType="TabControl">
+                                    <Grid>
+                                        <Border x:Name="SelectionCapsule" Width="1" Height="36" HorizontalAlignment="Left"
+                                                VerticalAlignment="Center" CornerRadius="9" Visibility="Hidden" IsHitTestVisible="False"
+                                                Background="{DynamicResource GlassTint}" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1" />
+                                        <UniformGrid Columns="4" IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </Grid>
+                                </ControlTemplate>
+                            </TabControl.Template>
+                            <TabItem x:Name="GeodeInstalledCategory" Header="Instalados" />
+                            <TabItem x:Name="GeodeFeaturedCategory" Header="Destacados" />
+                            <TabItem x:Name="GeodeDownloadCategory" Header="Descargar" />
+                            <TabItem x:Name="GeodeRecentCategory" Header="Recientes" />
+                        </TabControl>
+                        <Grid x:Name="GeodeInstalledPanel" Grid.Row="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="42" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <DockPanel Margin="0,0,0,6">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                                    <Button x:Name="CheckModUpdates" Content="Buscar actualizaciones" Style="{StaticResource GeodeAction}"
+                                            Background="{DynamicResource PlayTint}" Margin="0,0,7,0" />
+                                    <Button x:Name="RefreshMods" Content="Recargar lista" Style="{StaticResource GeodeAction}" />
+                                </StackPanel>
+                                <TextBox x:Name="SearchMods" Style="{StaticResource GlassSearch}" AutomationProperties.Name="Buscar mods instalados" />
+                            </DockPanel>
+                            <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="GeodeState" Foreground="#C6D9EB" TextTrimming="CharacterEllipsis"
+                                           AutomationProperties.LiveSetting="Polite" />
+                                <TextBlock x:Name="GeodeResult" Visibility="Collapsed" Foreground="#CBE8FA" TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                            <ScrollViewer x:Name="GeodeScroll" Grid.Row="2" Style="{StaticResource GlassScrollViewer}" VerticalScrollBarVisibility="Visible"
+                                          AutomationProperties.Name="Mods instalados en Geode">
+                                <StackPanel>
+                                    <TextBlock x:Name="GeodeWarning" Visibility="Collapsed" Margin="0,0,0,12" Foreground="#FFE0C0"
+                                               TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                    <TextBlock x:Name="GeodeEmpty" Visibility="Collapsed" Foreground="#C6D9EB" Margin="0,2,0,0"
+                                               TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                    <ItemsControl x:Name="GeodeMods" Margin="0,0,-8,0">
+                                        <ItemsControl.ItemContainerStyle>
+                                            <Style TargetType="ContentPresenter">
+                                                <Setter Property="VerticalAlignment" Value="Top" />
+                                            </Style>
+                                        </ItemsControl.ItemContainerStyle>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel ItemWidth="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Margin="0,0,8,8" CornerRadius="12" MinHeight="79" VerticalAlignment="Top"
+                                                        Background="{DynamicResource GlassTint}" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                                    <StackPanel>
+                                                        <ToggleButton x:Name="ExpandMod" IsChecked="{Binding Expanded, Mode=TwoWay}"
+                                                                      Style="{StaticResource GeodeCardToggle}" MinHeight="77"
+                                                                      AutomationProperties.Name="{Binding Name, StringFormat='Opciones de {0}'}">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="54" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <Border Width="44" Height="44" CornerRadius="8" Background="#82101826"
+                                                                        BorderBrush="{DynamicResource GlassRim}" BorderThickness="1"
+                                                                        HorizontalAlignment="Left" VerticalAlignment="Top">
+                                                                    <Image x:Name="ModIcon" Source="{Binding Icon}" Margin="3" Stretch="Uniform"
+                                                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                    <DockPanel>
+                                                                        <Path DockPanel.Dock="Right" Margin="7,0,1,0" Data="M1,2 L5,6 L9,2"
+                                                                              Stroke="#BFDDF1" StrokeThickness="1.3" VerticalAlignment="Center"
+                                                                              RenderTransformOrigin="0.5,0.5" StrokeLineJoin="Round">
+                                                                            <Path.RenderTransform><RotateTransform x:Name="ModArrow" /></Path.RenderTransform>
+                                                                        </Path>
+                                                                        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold"
+                                                                                   Foreground="#F2F8FF" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                                                    </DockPanel>
+                                                                    <DockPanel Margin="0,2,0,0">
+                                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Version}" Foreground="#CBE3F4"
+                                                                                   FontSize="12" Margin="8,0,0,0" MaxWidth="105"
+                                                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Version}" />
+                                                                        <TextBlock x:Name="ModDisabled" DockPanel.Dock="Right" Text="Desactivado"
+                                                                                   Visibility="Collapsed" Margin="6,0,0,0" FontSize="12" Foreground="#E9CAA7" />
+                                                                        <TextBlock x:Name="ModAuthors" Text="{Binding Developers}" Foreground="#CFDDEA" FontSize="12"
+                                                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Developers}" />
+                                                                    </DockPanel>
+                                                                    <TextBlock x:Name="ModDescription" Text="{Binding Description}" Margin="0,5,0,0" FontSize="12"
+                                                                               Foreground="#D9E8F5" TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" />
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </ToggleButton>
+                                                        <Border x:Name="ModActions" ClipToBounds="True" IsEnabled="False" Opacity="0"
+                                                                Margin="11,0" BorderBrush="{DynamicResource GlassRim}" BorderThickness="0,1,0,0">
+                                                            <Border.LayoutTransform><ScaleTransform x:Name="ModReveal" ScaleY="0.001" /></Border.LayoutTransform>
+                                                            <StackPanel Margin="0,8,0,8">
+                                                                <TextBlock x:Name="ModUpdate" Foreground="#A3F4D8" FontWeight="SemiBold" Margin="0,0,0,6"
+                                                                           TextWrapping="Wrap" Text="{Binding UpdateVersion, StringFormat='Nueva versión {0}'}" />
+                                                                <WrapPanel>
+                                                                    <Button x:Name="ToggleMod" Content="Desactivar" Style="{StaticResource GeodeAction}"
+                                                                            MinHeight="25" Padding="8,3" Margin="0,0,5,3" />
+                                                                    <Button x:Name="RemoveMod" Content="Desinstalar" Style="{StaticResource GeodeRemoveAction}"
+                                                                            Margin="0,0,5,3" AutomationProperties.Name="{Binding Name, StringFormat='Desinstalar {0}'}" />
+                                                                    <Button x:Name="UpdateMod" Content="Actualizar" Style="{StaticResource GeodeAction}"
+                                                                            Background="{DynamicResource PlayTint}" MinHeight="25" Padding="8,3" Margin="0,0,0,3"
+                                                                            AutomationProperties.Name="{Binding Name, StringFormat='Actualizar {0}'}" />
+                                                                </WrapPanel>
+                                                            </StackPanel>
                                                         </Border>
-                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                            <DockPanel>
-                                                                <Path DockPanel.Dock="Right" Margin="7,0,1,0" Data="M1,2 L5,6 L9,2"
-                                                                      Stroke="#BFDDF1" StrokeThickness="1.3" VerticalAlignment="Center"
-                                                                      RenderTransformOrigin="0.5,0.5" StrokeLineJoin="Round">
-                                                                    <Path.RenderTransform><RotateTransform x:Name="ModArrow" /></Path.RenderTransform>
-                                                                </Path>
-                                                                <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold"
-                                                                           Foreground="#F2F8FF" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
-                                                            </DockPanel>
-                                                            <DockPanel Margin="0,2,0,0">
-                                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Version}" Foreground="#CBE3F4"
-                                                                           FontSize="12" Margin="8,0,0,0" MaxWidth="105"
-                                                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding Version}" />
-                                                                <TextBlock x:Name="ModDisabled" DockPanel.Dock="Right" Text="Desactivado"
-                                                                           Visibility="Collapsed" Margin="6,0,0,0" FontSize="12" Foreground="#E9CAA7" />
-                                                                <TextBlock x:Name="ModAuthors" Text="{Binding Developers}" Foreground="#CFDDEA" FontSize="12"
-                                                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding Developers}" />
-                                                            </DockPanel>
-                                                            <TextBlock x:Name="ModDescription" Text="{Binding Description}" Margin="0,5,0,0" FontSize="12"
-                                                                       Foreground="#D9E8F5" TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" />
-                                                        </StackPanel>
-                                                    </Grid>
-                                                </ToggleButton>
-                                                <Border x:Name="ModActions" ClipToBounds="True" IsEnabled="False" Opacity="0"
-                                                        Margin="11,0" BorderBrush="{DynamicResource GlassRim}" BorderThickness="0,1,0,0">
-                                                    <Border.LayoutTransform><ScaleTransform x:Name="ModReveal" ScaleY="0.001" /></Border.LayoutTransform>
-                                                    <StackPanel Margin="0,8,0,8">
-                                                        <TextBlock x:Name="ModUpdate" Foreground="#A3F4D8" FontWeight="SemiBold" Margin="0,0,0,6"
-                                                                   TextWrapping="Wrap" Text="{Binding UpdateVersion, StringFormat='Nueva versión {0}'}" />
-                                                        <WrapPanel>
-                                                            <Button x:Name="ToggleMod" Content="Desactivar" Style="{StaticResource GeodeAction}"
-                                                                    MinHeight="25" Padding="8,3" Margin="0,0,5,3" />
-                                                            <Button x:Name="RemoveMod" Content="Desinstalar" Style="{StaticResource GeodeRemoveAction}"
-                                                                    Margin="0,0,5,3" AutomationProperties.Name="{Binding Name, StringFormat='Desinstalar {0}'}" />
-                                                            <Button x:Name="UpdateMod" Content="Actualizar" Style="{StaticResource GeodeAction}"
-                                                                    Background="{DynamicResource PlayTint}" MinHeight="25" Padding="8,3" Margin="0,0,0,3"
-                                                                    AutomationProperties.Name="{Binding Name, StringFormat='Actualizar {0}'}" />
-                                                        </WrapPanel>
                                                     </StackPanel>
                                                 </Border>
-                                            </StackPanel>
-                                        </Border>
-                                        <DataTemplate.Triggers>
-                                            <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
-                                                <Setter TargetName="ModIcon" Property="Source" Value="{DynamicResource GeodeMark}" />
-                                                <Setter TargetName="ModIcon" Property="Margin" Value="8" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Developers}" Value="">
-                                                <Setter TargetName="ModAuthors" Property="Text" Value="{Binding Id}" />
-                                                <Setter TargetName="ModAuthors" Property="ToolTip" Value="{Binding Id}" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Description}" Value="">
-                                                <Setter TargetName="ModDescription" Property="Visibility" Value="Collapsed" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding UpdateVersion}" Value="{x:Null}">
-                                                <Setter TargetName="ModUpdate" Property="Visibility" Value="Collapsed" />
-                                                <Setter TargetName="UpdateMod" Property="Visibility" Value="Collapsed" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding IsDisabled}" Value="True">
-                                                <Setter TargetName="ModDisabled" Property="Visibility" Value="Visible" />
-                                                <Setter TargetName="ToggleMod" Property="Content" Value="Reactivar" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding IsChecked, ElementName=ExpandMod}" Value="True">
-                                                <Setter TargetName="ModActions" Property="IsEnabled" Value="True" />
-                                                <DataTrigger.EnterActions>
-                                                    <BeginStoryboard>
-                                                        <Storyboard>
-                                                            <DoubleAnimation Storyboard.TargetName="ModReveal" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.24" DecelerationRatio="0.8" />
-                                                            <DoubleAnimation Storyboard.TargetName="ModActions" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.19" />
-                                                            <DoubleAnimation Storyboard.TargetName="ModArrow" Storyboard.TargetProperty="Angle" To="180" Duration="0:0:0.2" />
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </DataTrigger.EnterActions>
-                                                <DataTrigger.ExitActions>
-                                                    <BeginStoryboard>
-                                                        <Storyboard>
-                                                            <DoubleAnimation Storyboard.TargetName="ModReveal" Storyboard.TargetProperty="ScaleY" To="0.001" Duration="0:0:0.22" DecelerationRatio="0.8" />
-                                                            <DoubleAnimation Storyboard.TargetName="ModActions" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14" />
-                                                            <DoubleAnimation Storyboard.TargetName="ModArrow" Storyboard.TargetProperty="Angle" To="0" Duration="0:0:0.2" />
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </DataTrigger.ExitActions>
-                                            </DataTrigger>
-                                        </DataTemplate.Triggers>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </ScrollViewer>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                                                        <Setter TargetName="ModIcon" Property="Source" Value="{DynamicResource GeodeMark}" />
+                                                        <Setter TargetName="ModIcon" Property="Margin" Value="8" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Developers}" Value="">
+                                                        <Setter TargetName="ModAuthors" Property="Text" Value="{Binding Id}" />
+                                                        <Setter TargetName="ModAuthors" Property="ToolTip" Value="{Binding Id}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Description}" Value="">
+                                                        <Setter TargetName="ModDescription" Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding UpdateVersion}" Value="{x:Null}">
+                                                        <Setter TargetName="ModUpdate" Property="Visibility" Value="Collapsed" />
+                                                        <Setter TargetName="UpdateMod" Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsDisabled}" Value="True">
+                                                        <Setter TargetName="ModDisabled" Property="Visibility" Value="Visible" />
+                                                        <Setter TargetName="ToggleMod" Property="Content" Value="Reactivar" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsChecked, ElementName=ExpandMod}" Value="True">
+                                                        <Setter TargetName="ModActions" Property="IsEnabled" Value="True" />
+                                                        <DataTrigger.EnterActions>
+                                                            <BeginStoryboard>
+                                                                <Storyboard>
+                                                                    <DoubleAnimation Storyboard.TargetName="ModReveal" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.24" DecelerationRatio="0.8" />
+                                                                    <DoubleAnimation Storyboard.TargetName="ModActions" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.19" />
+                                                                    <DoubleAnimation Storyboard.TargetName="ModArrow" Storyboard.TargetProperty="Angle" To="180" Duration="0:0:0.2" />
+                                                                </Storyboard>
+                                                            </BeginStoryboard>
+                                                        </DataTrigger.EnterActions>
+                                                        <DataTrigger.ExitActions>
+                                                            <BeginStoryboard>
+                                                                <Storyboard>
+                                                                    <DoubleAnimation Storyboard.TargetName="ModReveal" Storyboard.TargetProperty="ScaleY" To="0.001" Duration="0:0:0.22" DecelerationRatio="0.8" />
+                                                                    <DoubleAnimation Storyboard.TargetName="ModActions" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14" />
+                                                                    <DoubleAnimation Storyboard.TargetName="ModArrow" Storyboard.TargetProperty="Angle" To="0" Duration="0:0:0.2" />
+                                                                </Storyboard>
+                                                            </BeginStoryboard>
+                                                        </DataTrigger.ExitActions>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                        <Grid x:Name="GeodeBrowsePanel" Grid.Row="2" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="42" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <DockPanel LastChildFill="True" Margin="0,0,0,6">
+                                <Button x:Name="ReloadGeodeIndex" DockPanel.Dock="Right" Content="Recargar catálogo"
+                                        Style="{StaticResource GeodeAction}" Margin="8,0,0,0" />
+                                <TextBox x:Name="SearchGeodeIndex" MaxLength="96" Style="{StaticResource GlassSearch}"
+                                         AutomationProperties.Name="Buscar mods en el catálogo de Geode" />
+                            </DockPanel>
+                            <DockPanel Grid.Row="1" Margin="0,0,0,3">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <Button x:Name="GeodePreviousPage" Content="Anterior" Style="{StaticResource GeodeAction}" />
+                                    <TextBlock x:Name="GeodePageNumber" MinWidth="96" TextAlignment="Center" Foreground="#CBE0F2"
+                                               VerticalAlignment="Center" Margin="5,0" />
+                                    <Button x:Name="GeodeNextPage" Content="Siguiente" Style="{StaticResource GeodeAction}" />
+                                </StackPanel>
+                                <TextBlock x:Name="GeodeBrowseStatus" Foreground="#D7E8F7" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" MaxHeight="34" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                           AutomationProperties.LiveSetting="Polite" />
+                            </DockPanel>
+                            <ScrollViewer x:Name="GeodeIndexScroll" Grid.Row="2" Style="{StaticResource GlassScrollViewer}"
+                                          VerticalScrollBarVisibility="Visible" AutomationProperties.Name="Resultados del catálogo">
+                                <StackPanel>
+                                    <TextBlock x:Name="GeodeBrowseHint" Visibility="Collapsed" Foreground="#FFE0C0" TextWrapping="Wrap" Margin="0,0,0,9"
+                                               Text="Para instalar desde Kristal, abre una vez Geometry Dash con Geode en el perfil activo para detectar sus versiones." />
+                                    <ItemsControl x:Name="GeodeIndexMods">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Margin="0,0,0,7" Padding="9,7" CornerRadius="10" MinHeight="62"
+                                                        Background="{DynamicResource GlassTint}" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="46" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Border Width="38" Height="38" HorizontalAlignment="Left" CornerRadius="7" Background="#7A0D1724">
+                                                            <Image x:Name="IndexModLogo" Source="{Binding Icon}" Margin="3" Stretch="Uniform"
+                                                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                                                        </Border>
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                                                            <DockPanel>
+                                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Version}" MaxWidth="113" Margin="9,0,0,0"
+                                                                           Foreground="#BFD8EB" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Version}" />
+                                                                <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="#F0F8FF"
+                                                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                                            </DockPanel>
+                                                            <TextBlock Text="{Binding Developers}" Foreground="#C7DCED" FontSize="12"
+                                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Developers}" />
+                                                            <TextBlock Text="{Binding Description}" Foreground="#BDD0E0" FontSize="12"
+                                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" />
+                                                        </StackPanel>
+                                                        <Button Grid.Column="2" Content="{Binding ActionText}" IsEnabled="{Binding CanInstall}"
+                                                                Style="{StaticResource GeodeAction}" Background="{DynamicResource PlayTint}"
+                                                                VerticalAlignment="Center" MinWidth="77" Padding="8,4"
+                                                                AutomationProperties.Name="{Binding Name, StringFormat='Instalar {0}'}" />
+                                                    </Grid>
+                                                </Border>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                                                        <Setter TargetName="IndexModLogo" Property="Source" Value="{DynamicResource GeodeMark}" />
+                                                        <Setter TargetName="IndexModLogo" Property="Margin" Value="7" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </Grid>
                 </TabItem>
 
                 <TabItem x:Name="ServersTab" Grid.Row="2" AutomationProperties.Name="GDPS Switcher" ToolTip="GDPS Switcher">
@@ -987,55 +1243,179 @@
                         <Path x:Name="ThemesIcon" Style="{StaticResource NavigationGlyph}" Data="{StaticResource ThemesGlyph}" />
                     </TabItem.Header>
                     <ScrollViewer x:Name="ThemesScroll" Style="{StaticResource GlassScrollViewer}" AutomationProperties.Name="Temas">
-                        <StackPanel Margin="24,22,16,22" MaxWidth="1240">
-                            <TextBlock Text="Temas" Style="{StaticResource PageTitle}" />
-                            <Border Margin="0,15,0,18" Padding="13,12" CornerRadius="13" Background="#BA0D1624"
-                                    BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
-                                <StackPanel>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="70" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Border x:Name="WallpaperPreview" Height="48" Margin="0,0,11,0" CornerRadius="7"
-                                                Background="#2A8DB4CB" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
-                                            <Path x:Name="WallpaperPreviewIcon" Width="20" Height="17" Stretch="Uniform" Stroke="#AFCBDD"
-                                                  StrokeThickness="1.3" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                  Data="M1,1 H19 V15 H1 Z M2,12 L7,7 11,11 15,8 18,11 M15,5 H16" />
-                                        </Border>
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="Imagen de fondo" Style="{StaticResource ThemeHeading}" />
-                                            <TextBlock x:Name="WallpaperStatus" Text="Sin imagen" Foreground="#BBD0E0"
-                                                       TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                        <StackPanel Margin="24,22,16,22" MaxWidth="1190">
+                            <TextBlock Text="Temas" Style="{StaticResource PageTitle}" Margin="0,0,0,16" />
+                            <TabControl x:Name="ThemeCategories" TabStripPlacement="Left" SelectedIndex="0"
+                                        ItemContainerStyle="{StaticResource ThemeCategory}" AutomationProperties.Name="Categorías de temas">
+                                <TabControl.Template>
+                                    <ControlTemplate TargetType="TabControl">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="158" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid VerticalAlignment="Top" Margin="0,0,12,0">
+                                                <Border x:Name="SelectionCapsule" Height="38" VerticalAlignment="Top" CornerRadius="8"
+                                                        Background="{DynamicResource GlassTint}" BorderBrush="{DynamicResource GlassRim}"
+                                                        BorderThickness="1" Visibility="Hidden" IsHitTestVisible="False" />
+                                                <StackPanel IsItemsHost="True" />
+                                            </Grid>
+                                            <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Column="1" ContentSource="SelectedContent" />
+                                        </Grid>
+                                    </ControlTemplate>
+                                </TabControl.Template>
+                                <TabItem Header="Colores y degradados">
+                                    <Border Padding="12" CornerRadius="13" Background="#79101929" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,0,0,9">
+                                                <Button x:Name="ChooseCustomTheme" DockPanel.Dock="Right" Content="Personalizar color…"
+                                                        Style="{StaticResource GlassAction}" MinHeight="27" Padding="9,4" Margin="8,0,0,0" />
+                                                <TextBlock Text="Colores" Style="{StaticResource ThemeHeading}" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <Border x:Name="CustomThemeEditor" Visibility="Collapsed" Margin="0,0,0,10" Padding="9"
+                                                    CornerRadius="8" Background="#8B101A2A" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                                <StackPanel>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="95" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel Margin="0,0,12,0">
+                                                            <Border x:Name="CustomThemePreview" Height="41" CornerRadius="7"
+                                                                    BorderBrush="#70EFF8FF" BorderThickness="1" />
+                                                            <TextBox x:Name="CustomThemeHex" Margin="0,5,0,0" MaxLength="7" FontFamily="Consolas"
+                                                                     Foreground="#EAF6FF" CaretBrush="#EAF6FF" Template="{StaticResource AccountField}"
+                                                                     AutomationProperties.Name="Color hexadecimal" />
+                                                        </StackPanel>
+                                                        <Grid Grid.Column="1">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="43" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <Grid.RowDefinitions>
+                                                                <RowDefinition />
+                                                                <RowDefinition />
+                                                                <RowDefinition />
+                                                            </Grid.RowDefinitions>
+                                                            <TextBlock Text="Rojo" Foreground="#D9E9F8" VerticalAlignment="Center" />
+                                                            <Slider x:Name="CustomThemeRed" Grid.Column="1" Maximum="255" IsSnapToTickEnabled="True"
+                                                                    TickFrequency="1" LargeChange="16" Style="{StaticResource OpacitySlider}" AutomationProperties.Name="Rojo" />
+                                                            <TextBlock Grid.Row="1" Text="Verde" Foreground="#D9E9F8" VerticalAlignment="Center" />
+                                                            <Slider x:Name="CustomThemeGreen" Grid.Row="1" Grid.Column="1" Maximum="255" IsSnapToTickEnabled="True"
+                                                                    TickFrequency="1" LargeChange="16" Style="{StaticResource OpacitySlider}" AutomationProperties.Name="Verde" />
+                                                            <TextBlock Grid.Row="2" Text="Azul" Foreground="#D9E9F8" VerticalAlignment="Center" />
+                                                            <Slider x:Name="CustomThemeBlue" Grid.Row="2" Grid.Column="1" Maximum="255" IsSnapToTickEnabled="True"
+                                                                    TickFrequency="1" LargeChange="16" Style="{StaticResource OpacitySlider}" AutomationProperties.Name="Azul" />
+                                                        </Grid>
+                                                    </Grid>
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,7,0,0">
+                                                        <Button x:Name="CancelCustomTheme" Content="Cancelar" Style="{StaticResource GlassAction}"
+                                                                MinHeight="26" Padding="8,4" Margin="0,0,6,0" />
+                                                        <Button x:Name="ApplyCustomTheme" Content="Aplicar color" Style="{StaticResource GlassAction}"
+                                                                MinHeight="26" Padding="8,4" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+                                            <UniformGrid x:Name="SolidThemes" Columns="2" Margin="0,0,-7,0" />
+                                            <DockPanel Margin="0,10,0,5">
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                    <Button x:Name="PreviousGradient" Style="{StaticResource GlassAction}" Width="28" MinHeight="25"
+                                                            Padding="0" Margin="0,0,5,0" IsEnabled="False" ToolTip="Deslizar hacia la izquierda"
+                                                            AutomationProperties.Name="Degradados anteriores">
+                                                        <Path Data="M7,2 L3,6 7,10" Stroke="#E4F4FF" StrokeThickness="1.5"
+                                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                                    </Button>
+                                                    <Button x:Name="NextGradient" Style="{StaticResource GlassAction}" Width="28" MinHeight="25"
+                                                            Padding="0" IsEnabled="False" ToolTip="Deslizar hacia la derecha"
+                                                            AutomationProperties.Name="Más degradados">
+                                                        <Path Data="M3,2 L7,6 3,10" Stroke="#E4F4FF" StrokeThickness="1.5"
+                                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                                    </Button>
+                                                </StackPanel>
+                                                <TextBlock Text="Degradados" Style="{StaticResource ThemeHeading}" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <ScrollViewer x:Name="GradientScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                                                          Background="Transparent" PanningMode="None" CanContentScroll="False" Focusable="False"
+                                                          AutomationProperties.Name="Lista de degradados"
+                                                          AutomationProperties.HelpText="Arrastra con el mouse o usa las flechas para ver más degradados.">
+                                                <StackPanel x:Name="GradientThemes" Orientation="Horizontal" />
+                                            </ScrollViewer>
                                         </StackPanel>
-                                    </Grid>
-                                    <WrapPanel Margin="0,10,0,5">
-                                        <Button x:Name="ChooseWallpaper" Content="Elegir imagen…" Style="{StaticResource GlassAction}"
-                                                Margin="0,0,7,4" />
-                                        <Button x:Name="RemoveWallpaper" Content="Quitar imagen" Style="{StaticResource GlassAction}"
-                                                Margin="0,0,0,4" />
-                                    </WrapPanel>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="43" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="Opacidad" VerticalAlignment="Center" Margin="0,0,11,0" Foreground="#D8E9F5" />
-                                        <Slider x:Name="WallpaperOpacity" Grid.Column="1" Maximum="100" LargeChange="10"
-                                                IsSnapToTickEnabled="True" TickFrequency="1" Style="{StaticResource OpacitySlider}"
-                                                AutomationProperties.Name="Opacidad de la imagen de fondo" />
-                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" Foreground="#D8E9F5"
-                                                   Text="{Binding Value, ElementName=WallpaperOpacity, StringFormat={}{0:0}%}" />
-                                    </Grid>
-                                    <TextBlock x:Name="AppearanceError" Visibility="Collapsed" Margin="0,7,0,0" TextWrapping="Wrap"
-                                               Foreground="#FFD2CA" AutomationProperties.LiveSetting="Polite" />
-                                </StackPanel>
-                            </Border>
-                            <TextBlock Text="Colores" Margin="0,0,0,8" Style="{StaticResource ThemeHeading}" />
-                            <WrapPanel x:Name="SolidThemes" />
-                            <TextBlock Text="Degradados" Margin="0,8,0,8" Style="{StaticResource ThemeHeading}" />
-                            <WrapPanel x:Name="GradientThemes" />
+                                    </Border>
+                                </TabItem>
+                                <TabItem Header="Imagen de fondo">
+                                    <Border Padding="13,12" CornerRadius="13" Background="#79101929"
+                                            BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="70" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border x:Name="WallpaperPreview" Height="48" Margin="0,0,11,0" CornerRadius="7"
+                                                        Background="#2A8DB4CB" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                                    <Path x:Name="WallpaperPreviewIcon" Width="20" Height="17" Stretch="Uniform" Stroke="#AFCBDD"
+                                                          StrokeThickness="1.3" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                          Data="M1,1 H19 V15 H1 Z M2,12 L7,7 11,11 15,8 18,11 M15,5 H16" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="Imagen de fondo" Style="{StaticResource ThemeHeading}" />
+                                                    <TextBlock x:Name="WallpaperStatus" Text="Sin imagen" Foreground="#BBD0E0"
+                                                               TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                                </StackPanel>
+                                            </Grid>
+                                            <WrapPanel Margin="0,10,0,5">
+                                                <Button x:Name="ChooseWallpaper" Content="Elegir imagen…" Style="{StaticResource GlassAction}"
+                                                        Margin="0,0,7,4" />
+                                                <Button x:Name="RemoveWallpaper" Content="Quitar imagen" Style="{StaticResource GlassAction}"
+                                                        Margin="0,0,0,4" />
+                                            </WrapPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="43" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Opacidad" VerticalAlignment="Center" Margin="0,0,11,0" Foreground="#D8E9F5" />
+                                                <Slider x:Name="WallpaperOpacity" Grid.Column="1" Maximum="100" LargeChange="10"
+                                                        IsSnapToTickEnabled="True" TickFrequency="1" Style="{StaticResource OpacitySlider}"
+                                                        AutomationProperties.Name="Opacidad de la imagen de fondo" />
+                                                <TextBlock Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" Foreground="#D8E9F5"
+                                                           Text="{Binding Value, ElementName=WallpaperOpacity, StringFormat={}{0:0}%}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </TabItem>
+                                <TabItem x:Name="EffectsThemesCategory" Header="Efectos">
+                                    <Border Padding="13,12" CornerRadius="13" Background="#79101929"
+                                            BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                        <StackPanel>
+                                            <CheckBox x:Name="LiquidGlassEnabled" Content="Liquid Glass" FontSize="15" FontWeight="SemiBold"
+                                                      Style="{StaticResource EffectToggle}" />
+                                            <Border Height="1" Background="{DynamicResource GlassRim}" Opacity="0.45" Margin="0,10,0,11" />
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Desenfoque del fondo" Foreground="#E0ECF7" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Foreground="#CFE1F2" VerticalAlignment="Center"
+                                                           Text="{Binding Value, ElementName=BackgroundBlurStrength, StringFormat={}{0:0}%}" />
+                                                <Slider x:Name="BackgroundBlurStrength" Grid.Row="1" Grid.ColumnSpan="2" Maximum="100"
+                                                        IsSnapToTickEnabled="True" TickFrequency="1" LargeChange="10" Margin="0,5,0,0"
+                                                        Style="{StaticResource OpacitySlider}" AutomationProperties.Name="Intensidad del desenfoque del fondo"
+                                                        ToolTip="Ajusta cuánto acrílico del escritorio se ve y el desenfoque de la imagen personalizada." />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </TabItem>
+                            </TabControl>
+                            <TextBlock x:Name="AppearanceError" Visibility="Collapsed" Margin="0,8,0,0" TextWrapping="Wrap"
+                                       Foreground="#FFD2CA" AutomationProperties.LiveSetting="Polite" />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -1044,7 +1424,28 @@
                     <TabItem.Header>
                         <Path Style="{StaticResource NavigationGlyph}" Data="{StaticResource SettingsGlyph}" />
                     </TabItem.Header>
-                    <TextBlock Text="Ajustes" Style="{StaticResource PageTitle}" Margin="30,27,24,0" VerticalAlignment="Top" />
+                    <ScrollViewer Style="{StaticResource GlassScrollViewer}" AutomationProperties.Name="Ajustes">
+                        <StackPanel Margin="30,27,24,24" MaxWidth="520" HorizontalAlignment="Left">
+                            <TextBlock Text="Ajustes" Style="{StaticResource PageTitle}" Margin="0,0,0,20" />
+                            <TextBlock Text="Perfil de inicio" Style="{StaticResource ThemeHeading}" Margin="0,0,0,12" />
+                            <RadioButton x:Name="SteamLaunchProfile" GroupName="GameLaunchProfile" Content="Steam (arranque automático)"
+                                         Foreground="#EEF7FF" Margin="0,0,0,10" />
+                            <RadioButton x:Name="LocalLaunchProfile" GroupName="GameLaunchProfile" Content="Instalación local"
+                                         Foreground="#EEF7FF" Margin="0,0,0,4" />
+                            <TextBlock Text="Abre el ejecutable elegido. Si esa copia requiere Steam, el juego seguirá pidiendo el cliente."
+                                       Foreground="#BBD2E7" TextWrapping="Wrap" Margin="19,0,0,9" />
+                            <Button x:Name="ChooseGameExecutable" Content="Elegir GeometryDash.exe…" Style="{StaticResource GlassAction}"
+                                    HorizontalAlignment="Left" Margin="19,0,0,6" />
+                            <TextBlock x:Name="LocalGamePath" Foreground="#BBD2E7" TextWrapping="Wrap" Margin="19,0,0,0" />
+                            <TextBlock x:Name="LaunchSettingsError" Visibility="Collapsed" Foreground="#FFD2CA" TextWrapping="Wrap"
+                                       AutomationProperties.LiveSetting="Polite" Margin="0,10,0,0" />
+                            <TextBlock Text="Sonido" Style="{StaticResource ThemeHeading}" Margin="0,22,0,12" />
+                            <CheckBox x:Name="ButtonSoundEnabled" Content="Sonido de los botones" Foreground="#EEF7FF"
+                                      HorizontalAlignment="Left" />
+                            <TextBlock x:Name="ButtonSoundStatus" Visibility="Collapsed" Foreground="#BBD2E7" TextWrapping="Wrap"
+                                       AutomationProperties.LiveSetting="Polite" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </ScrollViewer>
                 </TabItem>
 
                 <TabItem x:Name="ProfileTab" Grid.Row="6" AutomationProperties.Name="Perfil" ToolTip="Perfil">
@@ -1149,6 +1550,97 @@
                     </ScrollViewer>
                 </TabItem>
             </TabControl>
+
+            <Border x:Name="StartupCover" Grid.Row="1" CornerRadius="0,0,8,8" ClipToBounds="True">
+                <Border.Resources>
+                    <CubicEase x:Key="RevealEase" EasingMode="EaseInOut" />
+                    <Style x:Key="StartupLight" TargetType="Grid">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="Effect">
+                            <Setter.Value>
+                                <DropShadowEffect Color="#CFEBFF" BlurRadius="24" Opacity="0.84" ShadowDepth="0" />
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                    <Storyboard x:Key="StartupMotion" Duration="0:0:4">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="StartupLogo" Storyboard.TargetProperty="Opacity">
+                            <DiscreteDoubleKeyFrame KeyTime="0:0:0.36" Value="0.17" />
+                            <EasingDoubleKeyFrame KeyTime="0:0:2.55" Value="1" EasingFunction="{StaticResource RevealEase}" />
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="StartupUpperLight" Storyboard.TargetProperty="Opacity">
+                            <DiscreteDoubleKeyFrame KeyTime="0:0:0.28" Value="0" />
+                            <EasingDoubleKeyFrame KeyTime="0:0:0.9" Value="0.96" EasingFunction="{StaticResource RevealEase}" />
+                            <EasingDoubleKeyFrame KeyTime="0:0:2.12" Value="0.27" EasingFunction="{StaticResource RevealEase}" />
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="StartupFacetLight" Storyboard.TargetProperty="Opacity">
+                            <DiscreteDoubleKeyFrame KeyTime="0:0:0.66" Value="0" />
+                            <EasingDoubleKeyFrame KeyTime="0:0:1.42" Value="1" EasingFunction="{StaticResource RevealEase}" />
+                            <EasingDoubleKeyFrame KeyTime="0:0:2.55" Value="0.3" EasingFunction="{StaticResource RevealEase}" />
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="StartupLowerLight" Storyboard.TargetProperty="Opacity">
+                            <DiscreteDoubleKeyFrame KeyTime="0:0:1.1" Value="0" />
+                            <EasingDoubleKeyFrame KeyTime="0:0:1.93" Value="0.96" EasingFunction="{StaticResource RevealEase}" />
+                            <EasingDoubleKeyFrame KeyTime="0:0:2.9" Value="0.28" EasingFunction="{StaticResource RevealEase}" />
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="StartupCover" Storyboard.TargetProperty="Opacity">
+                            <DiscreteDoubleKeyFrame KeyTime="0:0:3.52" Value="1" />
+                            <EasingDoubleKeyFrame KeyTime="0:0:4" Value="0" EasingFunction="{StaticResource RevealEase}" />
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                </Border.Resources>
+                <Border.Background>
+                    <RadialGradientBrush RadiusX="0.61" RadiusY="0.76">
+                        <GradientStop Color="#1A2A40" Offset="0" />
+                        <GradientStop Color="#0F1828" Offset="0.53" />
+                        <GradientStop Color="#080D17" Offset="1" />
+                    </RadialGradientBrush>
+                </Border.Background>
+                <Grid Width="150" Height="150" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality">
+                    <Image x:Name="StartupLogo" Opacity="0.17">
+                        <Image.OpacityMask>
+                            <LinearGradientBrush StartPoint="0.15,0" EndPoint="0.83,1">
+                                <GradientStop Color="#FFFFFFFF" Offset="0" />
+                                <GradientStop Color="#F5FFFFFF" Offset="0.5" />
+                                <GradientStop Color="#CBFFFFFF" Offset="1" />
+                            </LinearGradientBrush>
+                        </Image.OpacityMask>
+                    </Image>
+                    <Grid x:Name="StartupUpperLight" Style="{StaticResource StartupLight}">
+                        <Image Source="{Binding Source, ElementName=StartupLogo}">
+                            <Image.OpacityMask>
+                                <RadialGradientBrush Center="0.16,0.09" GradientOrigin="0.16,0.09" RadiusX="0.35" RadiusY="0.33">
+                                    <GradientStop Color="#FFFFFFFF" Offset="0.13" />
+                                    <GradientStop Color="#C5FFFFFF" Offset="0.47" />
+                                    <GradientStop Color="#00FFFFFF" Offset="1" />
+                                </RadialGradientBrush>
+                            </Image.OpacityMask>
+                        </Image>
+                    </Grid>
+                    <Grid x:Name="StartupFacetLight" Style="{StaticResource StartupLight}">
+                        <Image Source="{Binding Source, ElementName=StartupLogo}">
+                            <Image.OpacityMask>
+                                <RadialGradientBrush Center="0.64,0.36" GradientOrigin="0.64,0.36" RadiusX="0.36" RadiusY="0.33">
+                                    <GradientStop Color="#FFFFFFFF" Offset="0.15" />
+                                    <GradientStop Color="#C0FFFFFF" Offset="0.47" />
+                                    <GradientStop Color="#00FFFFFF" Offset="1" />
+                                </RadialGradientBrush>
+                            </Image.OpacityMask>
+                        </Image>
+                    </Grid>
+                    <Grid x:Name="StartupLowerLight" Style="{StaticResource StartupLight}">
+                        <Image Source="{Binding Source, ElementName=StartupLogo}">
+                            <Image.OpacityMask>
+                                <RadialGradientBrush Center="0.84,0.83" GradientOrigin="0.84,0.83" RadiusX="0.49" RadiusY="0.37">
+                                    <GradientStop Color="#FFFFFFFF" Offset="0.16" />
+                                    <GradientStop Color="#B8FFFFFF" Offset="0.48" />
+                                    <GradientStop Color="#00FFFFFF" Offset="1" />
+                                </RadialGradientBrush>
+                            </Image.OpacityMask>
+                        </Image>
+                    </Grid>
+                </Grid>
+            </Border>
         </Grid>
     </Border>
 </Window>

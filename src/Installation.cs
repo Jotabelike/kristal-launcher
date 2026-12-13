@@ -12,6 +12,7 @@ namespace KristalLauncher
     {
         internal const string AppId = "322170";
         internal const string GameProcessName = "GeometryDash";
+        internal const string GameExecutableName = GameProcessName + ".exe";
         private static readonly Regex LibraryPath = new Regex(@"^\s*""(?:path|\d+)""[ \t]+""([^""\r\n]+)""", RegexOptions.Multiline | RegexOptions.IgnoreCase);
         private static readonly Regex InstallDir = new Regex(@"^\s*""installdir""[ \t]+""([^""\r\n]+)""", RegexOptions.Multiline | RegexOptions.IgnoreCase);
 
@@ -95,7 +96,7 @@ namespace KristalLauncher
                 return null;
 
             string folder = Path.Combine(steamApps, "common", name);
-            return File.Exists(Path.Combine(folder, "GeometryDash.exe")) ? folder : null;
+            return File.Exists(Path.Combine(folder, GameExecutableName)) ? folder : null;
         }
 
         private static string ReadSteamFile(string path)

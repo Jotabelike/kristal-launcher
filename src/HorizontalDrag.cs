@@ -4,10 +4,12 @@ using System.Windows.Input;
 
 namespace KristalLauncher
 {
-    internal sealed class NewsSwipe
+    internal sealed class HorizontalDrag
     {
         private readonly FrameworkElement surface;
-        private readonly Func<bool> canSwipe;
+        private readonly Func<bool> canDrag;
+        private readonly bool focusOnDown;
+        private readonly double rightInset;
         private readonly Action started;
         private readonly Action<double> dragged;
         private readonly Action<double> ended;
@@ -17,10 +19,13 @@ namespace KristalLauncher
 
         internal bool IsTracking { get { return origin.HasValue; } }
 
-        internal NewsSwipe(FrameworkElement surface, Func<bool> canSwipe, Action started, Action<double> dragged, Action<double> ended)
+        internal HorizontalDrag(FrameworkElement surface, Func<bool> canDrag, Action started, Action<double> dragged,
+            Action<double> ended = null, bool focusOnDown = false, double rightInset = 0)
         {
             this.surface = surface;
-            this.canSwipe = canSwipe;
+            this.canDrag = canDrag;
+            this.focusOnDown = focusOnDown;
+            this.rightInset = rightInset;
             this.started = started;
             this.dragged = dragged;
             this.ended = ended;
@@ -50,7 +55,7 @@ namespace KristalLauncher
 
         private void MouseDown(object sender, MouseButtonEventArgs args)
         {
-            if (touch == null && Begin(args.GetPosition(surface)))
+            if (touch == null && Begin(args.GetPosition(surface)) && focusOnDown)
                 surface.Focus();
         }
 
@@ -101,7 +106,7 @@ namespace KristalLauncher
 
         private bool Begin(Point point)
         {
-            if (!canSwipe() || point.X > surface.ActualWidth - 10)
+            if (!canDrag() || point.X > surface.ActualWidth - rightInset)
                 return false;
 
             origin = point;
@@ -138,7 +143,7 @@ namespace KristalLauncher
             origin = null;
             touch = null;
             dragging = false;
-            if (wasDragging)
+            if (wasDragging && ended != null)
                 ended(distance);
             return wasDragging;
         }

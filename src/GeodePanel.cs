@@ -25,11 +25,13 @@ namespace KristalLauncher
         private readonly TextBlock result;
         private readonly ItemsControl items;
         private readonly GeodeLaunchIndicator launchIndicator;
+        private readonly GeodeBrowser browser;
         private readonly CancellationTokenSource lifetime = new CancellationTokenSource();
         private readonly Dictionary<string, string> available = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private GeodeCatalog catalog;
         private bool loading;
         private bool closed;
+        internal bool IsInstalling { get { return browser.IsInstalling; } }
 
         internal GeodePanel(Window window, Func<string> findGameDirectory, string savePath = null)
         {
@@ -48,6 +50,7 @@ namespace KristalLauncher
             empty = (TextBlock)window.FindName("GeodeEmpty");
             result = (TextBlock)window.FindName("GeodeResult");
             items = (ItemsControl)window.FindName("GeodeMods");
+            browser = new GeodeBrowser(window, findGameDirectory, () => catalog, Reload, savePath);
 
             items.Tag = 180.0;
             items.SizeChanged += delegate (object sender, SizeChangedEventArgs args)
@@ -119,6 +122,7 @@ namespace KristalLauncher
             catalog = updated;
             launchIndicator.Show(catalog);
             DisplayAvailableUpdates();
+            browser.SyncInstalled();
         }
 
         private async void CheckUpdates()
