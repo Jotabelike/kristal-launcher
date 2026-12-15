@@ -1,15 +1,17 @@
 using System;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace KristalLauncher
 {
-    internal sealed class HorizontalDrag
+    internal sealed class PointerDrag
     {
         private readonly FrameworkElement surface;
         private readonly Func<bool> canDrag;
         private readonly bool focusOnDown;
         private readonly double rightInset;
+        private readonly Orientation orientation;
         private readonly Action started;
         private readonly Action<double> dragged;
         private readonly Action<double> ended;
@@ -19,13 +21,23 @@ namespace KristalLauncher
 
         internal bool IsTracking { get { return origin.HasValue; } }
 
-        internal HorizontalDrag(FrameworkElement surface, Func<bool> canDrag, Action started, Action<double> dragged,
-            Action<double> ended = null, bool focusOnDown = false, double rightInset = 0)
+        internal static void AttachVerticalScroll(ScrollViewer scroll)
+        {
+            double offset = 0;
+            new PointerDrag(scroll, () => scroll.ScrollableHeight > 0, () => offset = scroll.VerticalOffset,
+                distance => scroll.ScrollToVerticalOffset(offset - distance), focusOnDown: scroll.Focusable, rightInset: 8,
+                orientation: Orientation.Vertical, handleTouch: false);
+        }
+
+        internal PointerDrag(FrameworkElement surface, Func<bool> canDrag, Action started, Action<double> dragged,
+            Action<double> ended = null, bool focusOnDown = false, double rightInset = 0,
+            Orientation orientation = Orientation.Horizontal, bool handleTouch = true)
         {
             this.surface = surface;
             this.canDrag = canDrag;
             this.focusOnDown = focusOnDown;
             this.rightInset = rightInset;
+            this.orientation = orientation;
             this.started = started;
             this.dragged = dragged;
             this.ended = ended;
@@ -38,6 +50,9 @@ namespace KristalLauncher
                 if (args.OriginalSource == surface && touch == null)
                     Finish(0);
             };
+            if (!handleTouch)
+                return;
+
             surface.PreviewTouchDown += TouchDown;
             surface.PreviewTouchMove += TouchMove;
             surface.PreviewTouchUp += TouchUp;
@@ -55,7 +70,7 @@ namespace KristalLauncher
 
         private void MouseDown(object sender, MouseButtonEventArgs args)
         {
-            if (touch == null && Begin(args.GetPosition(surface)) && focusOnDown)
+            if (touch == null && args.StylusDevice == null && Begin(args.GetPosition(surface)) && focusOnDown)
                 surface.Focus();
         }
 
@@ -71,7 +86,7 @@ namespace KristalLauncher
             if (touch != null)
                 return;
 
-            double distance = origin.HasValue ? args.GetPosition(surface).X - origin.Value.X : 0;
+            double distance = origin.HasValue ? Along(args.GetPosition(surface) - origin.Value) : 0;
             if (Finish(distance))
             {
                 surface.ReleaseMouseCapture();
@@ -96,7 +111,7 @@ namespace KristalLauncher
             if (touch != args.TouchDevice)
                 return;
 
-            double distance = origin.HasValue ? args.GetTouchPoint(surface).Position.X - origin.Value.X : 0;
+            double distance = origin.HasValue ? Along(args.GetTouchPoint(surface).Position - origin.Value) : 0;
             if (Finish(distance))
             {
                 surface.ReleaseTouchCapture(args.TouchDevice);
@@ -119,22 +134,30 @@ namespace KristalLauncher
                 return false;
 
             Vector delta = point - origin.Value;
+            double along = Along(delta);
+            double across = orientation == Orientation.Horizontal ? delta.Y : delta.X;
             if (!dragging)
             {
-                if (Math.Abs(delta.Y) >= 10 && Math.Abs(delta.Y) >= Math.Abs(delta.X))
+                double threshold = orientation == Orientation.Horizontal ? 10 : SystemParameters.MinimumVerticalDragDistance;
+                if (Math.Abs(across) >= threshold && Math.Abs(across) >= Math.Abs(along))
                 {
                     Finish(0);
                     return false;
                 }
-                if (Math.Abs(delta.X) < 10 || Math.Abs(delta.X) < Math.Abs(delta.Y) * 1.2 || !capture())
+                if (Math.Abs(along) < threshold || Math.Abs(along) < Math.Abs(across) * 1.2 || !capture())
                     return false;
 
                 dragging = true;
                 started();
             }
 
-            dragged(delta.X);
+            dragged(along);
             return true;
+        }
+
+        private double Along(Vector delta)
+        {
+            return orientation == Orientation.Horizontal ? delta.X : delta.Y;
         }
 
         private bool Finish(double distance)

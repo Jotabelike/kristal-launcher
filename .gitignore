@@ -1,9 +1,11 @@
 *.bak
 /assets/button-press.wav
 *.dll
+!/vendor/music/*.dll
 *.exe
 *.exp
 *.geode
+!/assets/kristal-gdps.geode
 *.lib
 *.obj
 *.pdb

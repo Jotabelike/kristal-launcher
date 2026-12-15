@@ -25,6 +25,7 @@ namespace KristalLauncher
         public string UpdateVersion { get; internal set; }
         public bool Expanded { get; set; }
         public bool IsDisabled { get; internal set; }
+        public bool IsKristalExclusive { get { return GameTranslation.IsManaged(Id); } }
         internal string PackagePath { get; set; }
         internal long PackageLength { get; set; }
         internal DateTime PackageWriteTimeUtc { get; set; }
@@ -47,12 +48,12 @@ namespace KristalLauncher
         internal string SettingsError { get; private set; }
         internal int Skipped { get; private set; }
 
-        internal static GeodeCatalog Read(string gameDirectory, string savePath = null)
+        internal static GeodeCatalog Read(string gameDirectory, string savePath = null, bool readIcons = true)
         {
             var catalog = new GeodeCatalog { GameDirectory = gameDirectory, SavePath = savePath ?? GeodeSaveData.DefaultPath() };
             if (gameDirectory == null)
             {
-                catalog.Error = "No se encontró Geometry Dash para el perfil de inicio activo.";
+                catalog.Error = UiLanguage.Text("No se encontró Geometry Dash para el perfil de inicio activo.");
                 return catalog;
             }
 
@@ -61,13 +62,13 @@ namespace KristalLauncher
             try { packages = Directory.GetFiles(modsDirectory, "*.geode"); }
             catch (DirectoryNotFoundException)
             {
-                catalog.Error = "No se encontró la carpeta de mods de Geode en Geometry Dash.";
+                catalog.Error = UiLanguage.Text("No se encontró la carpeta de mods de Geode en Geometry Dash.");
                 return catalog;
             }
             catch (Exception error)
             {
                 if (!(error is IOException || error is UnauthorizedAccessException || error is SecurityException)) throw;
-                catalog.Error = "No se pudo leer la carpeta de mods de Geode.";
+                catalog.Error = UiLanguage.Text("No se pudo leer la carpeta de mods de Geode.");
                 return catalog;
             }
 
@@ -77,7 +78,7 @@ namespace KristalLauncher
             {
                 if (!(error is IOException || error is InvalidDataException || error is UnauthorizedAccessException || error is SecurityException)) throw;
                 settings = new Dictionary<string, object>();
-                catalog.SettingsError = "No se pudo leer el estado de activación de Geode.";
+                catalog.SettingsError = UiLanguage.Text("No se pudo leer el estado de activación de Geode.");
             }
 
             var serializer = ModSerializer();
@@ -87,7 +88,7 @@ namespace KristalLauncher
                 if (!string.Equals(Path.GetExtension(path), ".geode", StringComparison.OrdinalIgnoreCase))
                     continue;
 
-                GeodeMod mod = ReadMod(path, serializer);
+                GeodeMod mod = ReadMod(path, serializer, readIcons);
                 if (mod == null)
                     catalog.Skipped++;
                 else if (ids.Add(mod.Id))
@@ -149,7 +150,7 @@ namespace KristalLauncher
 
                 int error = Marshal.GetLastWin32Error();
                 if (error == OriginalMovedError && !MoveFileEx(previous, source, 0))
-                    throw new IOException("El paquete anterior quedó en geode\\mods-anteriores. Windows no pudo restaurarlo automáticamente.");
+                    throw new IOException(UiLanguage.Text("El paquete anterior quedó en geode\\mods-anteriores. Windows no pudo restaurarlo automáticamente."));
                 throw MoveError(error);
             }
         }
@@ -158,19 +159,38 @@ namespace KristalLauncher
         {
             GeodeMod downloaded = ReadMod(stagedPackage, ModSerializer(), false);
             if (downloaded == null || downloaded.Id != id || !GeodeUpdates.IsSameVersion(downloaded.Version, version))
-                throw new InvalidDataException("El paquete descargado no coincide con el mod y la versión solicitados.");
+                throw new InvalidDataException(UiLanguage.Text("El paquete descargado no coincide con el mod y la versión solicitados."));
+        }
+
+        internal GeodeModDetails ReadDocumentation(GeodeMod mod)
+        {
+            using (var stream = OpenInstalledPackage(mod))
+            using (var archive = new ZipArchive(stream, ZipArchiveMode.Read))
+            {
+                return new GeodeModDetails
+                {
+                    About = ReadDocumentationEntry(mod.PackagePath, archive.GetEntry("about.md")),
+                    Changes = ReadDocumentationEntry(mod.PackagePath, archive.GetEntry("changelog.md"))
+                };
+            }
+        }
+
+        private static string ReadDocumentationEntry(string path, ZipArchiveEntry entry)
+        {
+            byte[] bytes = ReadEntry(path, entry, MetadataLimit);
+            return bytes == null ? string.Empty : Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF');
         }
 
         private FileStream OpenInstalledPackage(GeodeMod mod)
         {
             if (!Mods.Contains(mod) || mod.Id == "geode.loader")
-                throw new IOException("El mod ya no se puede editar desde esta lista. Recárgala e inténtalo de nuevo.");
+                throw new IOException(UiLanguage.Text("El mod ya no se puede editar desde esta lista. Recárgala e inténtalo de nuevo."));
 
             var package = new FileStream(mod.PackagePath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
             try
             {
                 if (package.Length != mod.PackageLength || File.GetLastWriteTimeUtc(mod.PackagePath) != mod.PackageWriteTimeUtc)
-                    throw new IOException("El archivo del mod cambió. Recarga la lista e inténtalo de nuevo.");
+                    throw new IOException(UiLanguage.Text("El archivo del mod cambió. Recarga la lista e inténtalo de nuevo."));
                 return package;
             }
             catch

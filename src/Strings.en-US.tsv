@@ -1,0 +1,411 @@
+Ajustes	Settings
+Idioma	Language
+Vuelve a abrir Kristal para aplicar el idioma.	Reopen Kristal to apply the new language.
+No se pudo guardar el idioma.	Could not save the language.
+Actualizar	Update
+Actualizar perfil	Refresh profile
+Anterior	Previous
+Aplicar color	Apply color
+Arrastra con el mouse o usa las flechas para ver más degradados.	Click and drag or use the arrows to see more gradients.
+Azul	Blue
+Buscar actualizaciones	Check for updates
+Buscar mods en el catálogo de Geode	Search the Geode catalog
+Buscar mods instalados	Search installed mods
+Buscar mods…	Search mods…
+Cambios	Changelog
+Cancelar	Cancel
+Cargando noticias…	Loading news…
+Carrusel de noticias	News carousel
+Categorías de Geode	Geode categories
+Categorías de temas	Theme categories
+Cerrar	Close
+Cerrar (Esc)	Close (Esc)
+Cerrar ficha del mod	Close mod details
+Cerrar notificaciones	Close notifications
+Cerrar sesión	Sign out
+Color hexadecimal	Hex color
+Colores	Colors
+Colores y degradados	Colors and gradients
+Contenido de notificaciones	Notification content
+Contraseña	Password
+Contraseña de Geometry Dash	Geometry Dash password
+Datos del mod	Mod information
+Degradados	Gradients
+Degradados anteriores	Previous gradients
+Desactivar	Disable
+Desactivado	Disabled
+Descargas	Downloads
+Descargar	Download
+Descripción	Description
+Descripción del mod	Mod description
+Desenfoque del fondo	Background blur
+Desinstalar	Uninstall
+Desliza hacia la derecha para volver a la noticia anterior. También puedes usar las flechas del teclado.	Swipe right to go back to the previous story. You can also use the arrow keys.
+Deslizar hacia la derecha	Slide right
+Deslizar hacia la izquierda	Slide left
+Desplazamiento vertical	Vertical scroll
+Destacados	Featured
+Efectos	Effects
+Elegir GeometryDash.exe…	Choose GeometryDash.exe…
+Elegir imagen…	Choose image…
+Elegir imagen de fondo	Choose a background image
+Estadísticas	Stats
+Etiquetas	Tags
+Ficha del mod	Mod details
+Historial de cambios	Changelog
+Iconos equipados	Equipped icons
+Imagen de fondo	Background image
+Información del mod	Mod information
+Iniciar	Play
+Iniciar sesión	Sign in
+Instalación local	Local installation
+Instalados	Installed
+Instalado	Installed
+Instalar	Install
+Intensidad del desenfoque del fondo	Background blur intensity
+Ir a Perfil	Go to Profile
+Lista de degradados	Gradient list
+Más degradados	More gradients
+Maximizar	Maximize
+Menú principal	Main menu
+Minimizar	Minimize
+Mods instalados en Geode	Installed Geode mods
+Noticia	News story
+Noticias	News
+Notificación	Notification
+Notificaciones	Notifications
+Notificaciones de Geometry Dash	Geometry Dash notifications
+Nueva	New
+Opacidad	Opacity
+Opacidad de la imagen de fondo	Background image opacity
+Para instalar desde Kristal, abre una vez Geometry Dash con Geode en el perfil activo para detectar sus versiones.	To install mods from Kristal, launch Geometry Dash with Geode once so Kristal can detect the installed versions.
+Perfil	Profile
+Perfil de inicio	Launch profile
+Personalizado	Custom
+Personalizar color…	Custom color…
+Publicado	Released
+Quitar imagen	Remove image
+Reactivar	Enable
+Recargar catálogo	Reload catalog
+Recargar lista	Reload list
+Recientes	Recent
+Recordar sesión en este equipo	Remember me on this device
+Restaurar	Restore
+Resultados del catálogo	Catalog results
+Rojo	Red
+Siguiente	Next
+Sin imagen	No image
+Sin servidores configurados	No servers configured
+Sonido	Sound
+Sonido de los botones	Button sounds
+Steam (arranque automático)	Steam (launch automatically)
+Temas	Themes
+Usuario	Username
+Usuario de Geometry Dash	Geometry Dash username
+Ver en Geode ↗	View on Geode ↗
+Verde	Green
+Versión	Version
+Actualizado	Updated
+Abre el ejecutable elegido. Si esa copia requiere Steam, el juego seguirá pidiendo el cliente.	Opens the selected executable. Steam will still be required if that copy depends on it.
+Ajusta cuánto se mezcla el acrílico del escritorio con el fondo de Kristal.	Adjust how much the desktop acrylic blends into Kristal’s background.
+Actualizar {0}	Update {0}
+Desinstalar {0}	Uninstall {0}
+Instalar {0}	Install {0}
+Opciones de {0}	Options for {0}
+Ver ficha de {0}	View details for {0}
+Nueva versión {0}	New version {0}
+Abriendo…	Launching…
+Inicial	Initial
+Imagen personalizada	Custom image
+Imágenes (PNG, JPG, BMP)|*.png;*.jpg;*.jpeg;*.bmp	Images (PNG, JPG, BMP)|*.png;*.jpg;*.jpeg;*.bmp
+Seleccionar GeometryDash.exe	Select GeometryDash.exe
+Selecciona el archivo GeometryDash.exe de tu instalación.	Select GeometryDash.exe from your installation.
+Esta compilación no incluye el archivo de sonido.	This build does not include the sound file.
+No se pudo leer la preferencia de sonido guardada.	Could not read the saved sound preference.
+La preferencia de sonido se aplicó solo en esta sesión.	The sound preference applies to this session only.
+No se pudo leer el perfil de inicio guardado.	Could not read the saved launch profile.
+No se pudo guardar el perfil de inicio.	Could not save the launch profile.
+No se pudo abrir el launcher.\n\n	Could not open the launcher.\n\n
+Espera a que termine la instalación de Geode antes de iniciar.	Wait for the Geode installation to finish before launching.
+Instala Steam o elige una instalación local en Ajustes.	Install Steam or choose a local installation in Settings.
+GeometryDash.exe ya no está en la ruta guardada. Actualízala en Ajustes.	GeometryDash.exe is no longer at the saved location. Update it in Settings.
+Cierra la otra instalación de Geometry Dash antes de iniciar este perfil.	Close the other Geometry Dash installation before launching this profile.
+No se pudo abrir GeometryDash.exe. Revisa la instalación en Ajustes.	Could not open GeometryDash.exe. Check the installation in Settings.
+No se pudo abrir Steam. Inténtalo de nuevo.	Could not open Steam. Please try again.
+No se pudo abrir la ventana del juego. Revisa Geometry Dash en Steam.	Could not open the game window. Check Geometry Dash in Steam.
+La instalación local no abrió el juego. Si esa copia requiere Steam, elige Steam en Ajustes.	The local installation did not launch. If that copy requires Steam, select Steam in Settings.
+No se pudieron cargar las noticias.	Could not load the news.
+Aún no hay noticias.	There are no news stories yet.
+No se pudo abrir el enlace.	Could not open the link.
+Inicia sesión en Perfil para ver tus notificaciones.	Sign in from Profile to see your notifications.
+Consultando notificaciones…	Loading notifications…
+Aún no tienes notificaciones.	You don’t have any notifications yet.
+No se pudieron cargar las notificaciones. Inténtalo de nuevo.	Could not load notifications. Please try again.
+Iniciando sesión en Geometry Dash…	Signing in to Geometry Dash…
+No se pudo conectar con Geometry Dash. Inténtalo de nuevo.	Could not connect to Geometry Dash. Please try again.
+Cargando perfil…	Loading profile…
+No se pudo cargar el cubo desde los archivos de Geometry Dash.	Could not load the cube from the Geometry Dash files.
+No se pudo actualizar el perfil. Vuelve a intentarlo.	Could not refresh the profile. Please try again.
+No se pudo recuperar tu sesión guardada. Vuelve a iniciar sesión.	Could not restore your saved session. Sign in again.
+La sesión está activa. Ocurrió un problema al actualizar la sesión guardada.	You’re signed in. There was a problem updating the saved session.
+No se pudo eliminar tu sesión guardada. Inténtalo de nuevo.	Could not remove your saved session. Please try again.
+Escribe el usuario y la contraseña de tu cuenta de Geometry Dash.	Enter your Geometry Dash username and password.
+Geometry Dash no aceptó el usuario o la contraseña.	Geometry Dash rejected the username or password.
+Geometry Dash no pudo conectar la cuenta. Inténtalo de nuevo.	Geometry Dash could not connect the account. Please try again.
+Geometry Dash no devolvió las notificaciones. Puedes actualizar o volver a iniciar sesión desde Perfil.	Geometry Dash did not return your notifications. You can refresh or sign in again from Profile.
+Estrellas	Stars
+Lunas	Moons
+Monedas secretas	Secret coins
+Monedas de usuario	User coins
+Demonios	Demons
+Diamantes	Diamonds
+Puntos de creador	Creator points
+Seguidores	Followers
+Rango global	Global rank
+Cubo	Cube
+Nave	Ship
+Bola	Ball
+OVNI	UFO
+Onda	Wave
+Araña	Spider
+No se pudieron leer tus preferencias de apariencia.	Could not read your appearance preferences.
+No se pudo cargar tu imagen de fondo guardada.	Could not load your saved background image.
+No se pudo cargar o guardar la imagen de fondo.	Could not load or save the background image.
+No se pudo quitar la imagen de fondo.	Could not remove the background image.
+No se pudieron guardar tus preferencias de apariencia.	Could not save your appearance preferences.
+Consultando el índice de Geode…	Loading the Geode catalog…
+No hay mods que coincidan con esta búsqueda.	No mods match this search.
+No se pudo consultar el índice de Geode. Puedes reintentar con Recargar catálogo.	Could not load the Geode catalog. Select Reload catalog to try again.
+No se pudo completar la descarga desde Geode. Inténtalo de nuevo.	Could not download from Geode. Please try again.
+Disponible en el catálogo	Available in the catalog
+Instalado · Desactivado	Installed · Disabled
+Instalado · Activo	Installed · Enabled
+Actualización disponible: {0}	Update available: {0}
+Este mod no tiene descripción.	This mod has no description.
+Consultando el historial…	Loading changelog…
+Este mod no publicó un historial de cambios.	This mod has no published changelog.
+No se pudo cargar la ficha en línea.	Could not load the online details.
+Historial de cambios no disponible.	Changelog unavailable.
+No se pudo abrir Geode en el navegador.	Could not open Geode in your browser.
+Instalando…	Installing…
+Leyendo mods instalados…	Reading installed mods…
+Buscando actualizaciones en Geode…	Checking Geode for updates…
+El índice de Geode no encontró versiones nuevas compatibles.	The Geode catalog found no compatible updates.
+1 mod tiene una actualización disponible.	1 mod has an update available.
+No se pudo consultar el índice de Geode. Inténtalo de nuevo.	Could not load the Geode catalog. Please try again.
+Reactivando el mod…	Enabling the mod…
+Desactivando el mod…	Disabling the mod…
+Desinstalar mod	Uninstall mod
+No se pudo descargar la actualización de Geode. Inténtalo de nuevo.	Could not download the Geode update. Please try again.
+No se pudo modificar el mod	Could not modify the mod
+No se pudo leer un paquete de mod.	Could not read one mod package.
+No hay mods que coincidan con la búsqueda.	No mods match the search.
+Aún no hay mods instalados.	No mods are installed yet.
+1 mod instalado	1 mod installed
+1 mod activo	1 active mod
+ entre los paquetes legibles	 among readable packages
+No se encontró Geometry Dash para el perfil de inicio activo.	Geometry Dash could not be found for the active launch profile.
+No se encontró la carpeta de mods de Geode en Geometry Dash.	The Geode mods folder was not found in the Geometry Dash installation.
+No se pudo leer la carpeta de mods de Geode.	Could not read the Geode mods folder.
+No se pudo leer el estado de activación de Geode.	Could not read which Geode mods are enabled.
+El paquete anterior quedó en geode\mods-anteriores. Windows no pudo restaurarlo automáticamente.	The previous package is in geode\mods-anteriores. Windows could not restore it automatically.
+El paquete descargado no coincide con el mod y la versión solicitados.	The downloaded package does not match the requested mod and version.
+El mod ya no se puede editar desde esta lista. Recárgala e inténtalo de nuevo.	This mod can no longer be edited from this list. Reload the list and try again.
+El archivo del mod cambió. Recarga la lista e inténtalo de nuevo.	The mod file changed. Reload the list and try again.
+El índice de Geode devolvió una lista incompleta.	The Geode catalog returned an incomplete list.
+El identificador del mod no es válido.	The mod ID is invalid.
+Geode devolvió la ficha de otro mod.	Geode returned the details for a different mod.
+Geode devolvió una dependencia con un identificador no válido.	Geode returned a dependency with an invalid ID.
+Los mods requieren versiones distintas de «{0}».	The mods require different versions of “{0}”.
+Geode devolvió una dependencia circular de «{0}».	Geode returned a circular dependency for “{0}”.
+El mod supera el número de dependencias que Kristal puede instalar a la vez.	The mod has more dependencies than Kristal can install at once.
+Geode no proporcionó una versión compatible de «{0}».	Geode did not provide a compatible version of “{0}”.
+La versión de «{0}» no es compatible con tu instalación de Geode.	This version of “{0}” is incompatible with your Geode installation.
+Geode no publicó la huella del paquete «{0}».	Geode did not publish a checksum for the “{0}” package.
+No hay una versión compatible de «{0}» para instalar como dependencia.	No compatible version of “{0}” is available to install as a dependency.
+Cambió la versión de Geode o Geometry Dash. Vuelve a cargar el catálogo.	The Geode or Geometry Dash version changed. Reload the catalog.
+La lista de mods cambió durante la descarga. Recárgala y vuelve a intentarlo.	The mod list changed during the download. Reload it and try again.
+Cambió una dependencia instalada. Recarga la lista y vuelve a intentarlo.	An installed dependency changed. Reload the list and try again.
+La instalación se interrumpió y algunos archivos siguen en la carpeta de mods. Revisa Instalados.	The installation was interrupted and some files remain in the mods folder. Check Installed.
+Geode devolvió un formato inesperado.	Geode returned an unexpected response format.
+Geode cambió su configuración. Recarga la lista e inténtalo de nuevo.	Geode’s settings changed. Reload the list and try again.
+El archivo de configuración de Geode es demasiado grande para editarlo.	The Geode settings file is too large to edit.
+No se pudo leer la configuración de Geode.	Could not read the Geode settings.
+La versión disponible cambió. Vuelve a buscar actualizaciones.	The available version changed. Check for updates again.
+Geode no devolvió los datos de descarga esperados.	Geode did not return the expected download details.
+Abre Geometry Dash con Geode una vez para detectar sus versiones y vuelve a buscar.	Launch Geometry Dash with Geode once to detect their versions, then search again.
+Geode devolvió una dirección de descarga no admitida.	Geode returned an unsupported download URL.
+El paquete supera el tamaño permitido.	The package exceeds the size limit.
+No se pudo abrir la descarga de Geode.	Could not open the Geode download.
+No se pudo verificar que Geometry Dash esté cerrado.	Could not verify that Geometry Dash is closed.
+{0} mods en el catálogo	{0} mods in the catalog
+{0} de {1}	{0} of {1}
+{0}–{1} de {2}	{0}–{1} of {2}
+Página {0} de {1}	Page {0} of {1}
+Descargando y verificando «{0}»…	Downloading and verifying “{0}”…
+«{0}» quedó instalado.	“{0}” was installed.
+«{0}» quedó instalado junto con una dependencia.	“{0}” and one dependency were installed.
+«{0}» quedó instalado junto con {1} dependencias.	“{0}” and {1} dependencies were installed.
+{0} mods tienen actualizaciones disponibles.	{0} mods have updates available.
+«{0}» se activará al iniciar el juego.	“{0}” will be enabled when the game starts.
+«{0}» quedó desactivado.	“{0}” was disabled.
+«{0}» se actualizó a {1}.	“{0}” was updated to {1}.
+¿Desinstalar «{0}»?\n\nKristal guardará una copia recuperable en geode\mods-desinstalados. Si el juego está abierto, el cambio se aplicará cuando lo reinicies.	Uninstall “{0}”?\n\nKristal will save a recoverable copy in geode\mods-desinstalados. If the game is open, the change will apply when you restart it.
+Desinstalando «{0}»…	Uninstalling “{0}”…
+Se quitó un paquete de «{0}». Otra copia sigue en la lista.	A package for “{0}” was removed. Another copy remains in the list.
+«{0}» se guardó en geode\mods-desinstalados.	“{0}” was saved in geode\mods-desinstalados.
+No se pudieron leer {0} paquetes de mods.	Could not read {0} mod packages.
+{0} de 1 mod instalado	{0} of 1 installed mod
+{0} de {1} mods instalados	{0} of {1} installed mods
+{0} mods instalados	{0} installed mods
+{0} mods activos	{0} active mods
+{0} más · {1}	{0} more · {1}
+«{0}» ya está instalado. Puedes administrarlo en Instalados.	“{0}” is already installed. You can manage it in Installed.
+«{0}» requiere la versión {1} activa. Revísala en Instalados antes de continuar.	“{0}” requires version {1} to be enabled. Check Installed before continuing.
+Geode tiene «{0}» desactivado. Instálalo y reactívalo en Instalados.	“{0}” is disabled in Geode. Install it and enable it in Installed.
+«{0}» es incompatible con «{1}» {2}. Revisa esos mods en Instalados.	“{0}” conflicts with “{1}” {2}. Check those mods in Installed.
+Esta versión requiere «{0}» {1} activo y compatible. Resuelve la dependencia desde Geode y vuelve a intentarlo.	This version requires a compatible and enabled “{0}” {1}. Resolve the dependency in Geode and try again.
+Ámbar	Amber
+Océano	Ocean
+Orquídea	Orchid
+Cobre	Copper
+Selva	Rainforest
+Lavanda	Lavender
+Cereza	Cherry
+Bruma	Mist
+Alba	Dawn
+Laguna	Lagoon
+Cosmos	Cosmos
+Matcha	Matcha
+Perla rosa	Pink pearl
+Nebulosa	Nebula
+Jade y oro	Jade and gold
+Mora y rosa	Berry and pink
+Medianoche	Midnight
+Glaciar	Glacier
+Cobalto	Cobalt
+Turquesa	Turquoise
+Esmeralda	Emerald
+Frambuesa	Raspberry
+Violeta	Violet
+Grafito	Graphite
+Cristal azul	Blue crystal
+Atardecer	Sunset
+Cierra Geometry Dash antes de aplicar este cambio.	Close Geometry Dash before applying this change.
+El archivo descargado no coincide con la huella publicada por Geode.	The downloaded file does not match the Geode checksum.
+Ver video	Watch video
+Abrir enlace	Open link
+Imagen de {0}	Image for {0}
+Música	Music
+Favoritas	Favorites
+Cambiar orden de las canciones	Change song sort order
+Buscar canciones	Search songs
+Buscar canción, artista o ID…	Search by song, artist or ID…
+Canciones descargadas	Downloaded songs
+Buscando canciones descargadas…	Looking for downloaded songs…
+Marcar como favorita	Add to favorites
+Quitar de favoritas	Remove from favorites
+Reproducir o pausar	Play or pause
+Elige una canción	Choose a song
+Copiar ID	Copy ID
+Posición de reproducción	Playback position
+Aleatorio	Shuffle
+Canción anterior	Previous song
+Canción siguiente	Next song
+Volumen	Volume
+Pista #{0}	Track #{0}
+Artista desconocido	Unknown artist
+No se pudo leer la biblioteca de Geometry Dash.	Could not read the Geometry Dash music library.
+1 canción	1 song
+{0} canciones	{0} songs
+Las canciones que descargues en Geometry Dash aparecerán aquí.	Songs you download in Geometry Dash will appear here.
+Aún no tienes canciones favoritas.	You don’t have any favorite songs yet.
+No hay canciones que coincidan con la búsqueda.	No songs match your search.
+Preparando la canción…	Preparing the song…
+No se pudo reproducir esta canción.	Could not play this song.
+Pausar	Pause
+Reproducir	Play
+Repetición desactivada	Repeat off
+Repetir cola	Repeat queue
+Repetir canción	Repeat song
+ID copiado.	ID copied.
+No se pudo copiar el ID.	Could not copy the ID.
+No se pudieron guardar las preferencias de música.	Could not save your music preferences.
+Canción actual	Now playing
+Mostrar controles de música	Show playback controls
+Ocultar controles de música	Hide playback controls
+Descarga de Geode	Geode download
+Mostrar progreso de descarga	Show download progress
+Ocultar progreso de descarga	Hide download progress
+Progreso de descarga	Download progress
+Instalación completada	Installation complete
+No se completó la instalación	Installation did not complete
+Preparando descarga…	Preparing download…
+Verificando e instalando…	Verifying and installing…
+Descargando paquete…	Downloading package…
+Descargando paquete {0} de {1}…	Downloading package {0} of {1}…
+{0} recibidos	{0} received
+Traducción del juego	Game translation
+Español en Geometry Dash	Spanish in Geometry Dash
+En desarrollo	In development
+Avance de la traducción	Translation progress
+50 % de traducción	50% translated
+Instala Geode en el perfil activo para usar la traducción.	Install Geode for the active profile to use this translation.
+Esta compilación no incluye el paquete de traducción.	This build does not include the translation package.
+No se pudo leer el estado de la traducción.	Could not read the translation status.
+Aplicando el ajuste de traducción…	Applying the translation setting…
+La traducción se cargará la próxima vez que abras el juego.	The translation will load the next time you open the game.
+La traducción está desactivada.	The translation is off.
+No se pudo preparar la dependencia de la traducción. Inténtalo de nuevo.	Could not prepare the translation dependency. Please try again.
+La traducción requiere Geometry Dash 2.2091 y Geode 6.1.0 o posterior.	The translation requires Geometry Dash 2.2091 and Geode 6.1.0 or later.
+Ya hay otra versión de Modo Espanhol en esta instalación.	A different version of Modo Espanhol is already installed.
+El paquete de traducción no coincide con la versión integrada.	The translation package does not match the bundled version.
+Espera a que termine la configuración de la traducción.	Wait for the translation setup to finish.
+Exclusivo de Kristal	Kristal exclusive
+Configurar traducción	Configure translation
+Nombre del servidor	Server name
+URL base del GDPS	GDPS base URL
+Añadir servidor	Add server
+Guardar cambios	Save changes
+Servidores GDPS	GDPS servers
+Seleccionado	Selected
+Preparar perfil	Set up profile
+Seleccionar	Select
+Quitar	Remove
+Editar	Edit
+Seleccionar {0}	Select {0}
+Quitar {0}	Remove {0}
+Editar {0}	Edit {0}
+Servidor oficial de RobTop	Official RobTop server
+Geometry Dash · Servidor oficial	Geometry Dash · Official server
+Abre GDPS Switcher en el juego para migrar tus servidores guardados.	Open GDPS Switcher in the game to migrate your saved servers.
+Escribe un nombre de hasta 64 caracteres.	Enter a name of up to 64 characters.
+Ese servidor ya está en la lista.	That server is already in the list.
+La lista de servidores está llena.	The server list is full.
+Selecciona otro servidor antes de quitar el servidor activo.	Select another server before removing the active server.
+El servidor necesita una carpeta de partida propia. Vuelve a añadirlo con su URL.	The server needs its own save folder. Add it again using its URL.
+El servidor ya no está en la lista. Elige otro en GDPS Switcher.	The server is no longer in the list. Choose another in GDPS Switcher.
+Escribe la URL base del GDPS, con http:// o https://.	Enter the GDPS base URL, starting with http:// or https://.
+Ese enlace abre el panel web. Usa la URL para GDPS Switcher que publica el servidor.	That link opens the web dashboard. Use the GDPS Switcher URL published by the server.
+La lista de servidores cambió. Recárgala e inténtalo de nuevo.	The server list changed. Reload it and try again.
+No se pudo leer la lista de GDPS. Revisa el guardado de GDPS Switcher.	Could not read the GDPS list. Check the GDPS Switcher save.
+Vuelve a seleccionar el servidor en GDPS Switcher para instalar el componente de este perfil.	Select the server again in GDPS Switcher to install the component for this profile.
+Geode no pudo preparar el componente GDPS.	Geode could not prepare the GDPS component.
+Esta compilación no incluye el puente GDPS para Geometry Dash 2.2091.	This build does not include the GDPS bridge for Geometry Dash 2.2091.
+Instala Geode en el perfil activo para usar servidores privados.	Install Geode for the active profile to use private servers.
+El puente GDPS para Geometry Dash 2.2091 requiere Geode 6.1.0 o posterior.	The GDPS bridge for Geometry Dash 2.2091 requires Geode 6.1.0 or later.
+El selector GDPS todavía no admite Geometry Dash {0}.	The GDPS switcher does not support Geometry Dash {0} yet.
+Desactiva GDPS Switcher y Server API en Geode para usar el puente de Kristal.	Disable GDPS Switcher and Server API in Geode to use the Kristal bridge.
+Instala y activa Server API desde Geode para usar GDPS Switcher.	Install and enable Server API in Geode to use GDPS Switcher.
+Activa una versión compatible de «{0}» en Geode.	Enable a compatible version of “{0}” in Geode.
+Espera a que GDPS Switcher termine de aplicar el cambio.	Wait for GDPS Switcher to finish applying the change.
+Guardando servidor…	Saving server…
+Servidor añadido. Selecciónalo para usarlo.	Server added. Select it to use it.
+Servidor actualizado.	Server updated.
+Preparando servidor…	Preparing server…
+Cambió el perfil de inicio. Vuelve a seleccionar el servidor.	The launch profile changed. Select the server again.
+Geometry Dash abrirá en «{0}» la próxima vez.	Geometry Dash will open on “{0}” next time.
+Quitando servidor…	Removing server…
+Servidor quitado. Su partida sigue guardada.	Server removed. Its save data is still on disk.
+No se pudo instalar el componente desde Geode. Inténtalo de nuevo.	Could not install the Geode component. Try again.
+El servidor activo ya no está en la lista. Selecciona otro servidor.	The active server is no longer listed. Select another server.

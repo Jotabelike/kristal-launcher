@@ -111,7 +111,7 @@ namespace KristalLauncher
             page = 0;
             rows.ItemsSource = null;
             scroll.ScrollToTop();
-            SetStatus(session.Account == null ? "Inicia sesión en Perfil para ver tus notificaciones." : null);
+            SetStatus(session.Account == null ? UiLanguage.Text("Inicia sesión en Perfil para ver tus notificaciones.") : null);
             UpdateControls();
             if (overlay.IsVisible)
                 Fetch(0);
@@ -127,7 +127,7 @@ namespace KristalLauncher
             {
                 pending = request;
                 lastRequest = DateTime.UtcNow;
-                SetStatus("Consultando notificaciones…");
+                SetStatus(UiLanguage.Text("Consultando notificaciones…"));
                 UpdateControls();
                 try
                 {
@@ -141,7 +141,7 @@ namespace KristalLauncher
                     rows.ItemsSource = fetched.Entries;
                     if (!keepScroll)
                         scroll.ScrollToTop();
-                    SetStatus(fetched.Total == 0 ? "Aún no tienes notificaciones." : account.UserName);
+                    SetStatus(fetched.Total == 0 ? UiLanguage.Text("Aún no tienes notificaciones.") : account.UserName);
                 }
                 catch (Exception error)
                 {
@@ -149,7 +149,7 @@ namespace KristalLauncher
                         error is InvalidDataException || error is IOException || error is InvalidOperationException)) throw;
                     if (pending == request)
                         SetStatus(error is InvalidOperationException ? error.Message :
-                            "No se pudieron cargar las notificaciones. Inténtalo de nuevo.");
+                            UiLanguage.Text("No se pudieron cargar las notificaciones. Inténtalo de nuevo."));
                 }
                 finally
                 {
@@ -184,7 +184,7 @@ namespace KristalLauncher
             if (current != null && current.Total > 0)
             {
                 long last = Math.Min((long)current.Offset + current.Size, current.Total);
-                range.Text = (Math.Min((long)current.Offset + 1, last)) + "–" + last + " de " + current.Total;
+                range.Text = UiLanguage.Format("{0}–{1} de {2}", Math.Min((long)current.Offset + 1, last), last, current.Total);
             }
 
             if (!closed && connected && overlay.IsVisible)

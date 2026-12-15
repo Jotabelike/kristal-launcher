@@ -1,0 +1,14 @@
+{
+  "geode": "6.1.0",
+  "gd": { "win": "2.2091" },
+  "id": "jotabelike.kristal_gdps",
+  "name": "Kristal GDPS",
+  "version": "v1.0.1",
+  "developer": "Kristal Launcher",
+  "description": "Applies the server selected in Kristal Launcher, with a separate game save per server.",
+  "early-load": true,
+  "incompatibilities": {
+    "km7dev.gdps-switcher": { "version": "*", "breaking": true },
+    "km7dev.server_api": { "version": "*", "breaking": true }
+  }
+}

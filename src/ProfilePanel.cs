@@ -120,7 +120,7 @@ namespace KristalLauncher
                 pending = request;
                 password.Clear();
                 signIn.IsEnabled = false;
-                SetStatus("Iniciando sesión en Geometry Dash…");
+                SetStatus(UiLanguage.Text("Iniciando sesión en Geometry Dash…"));
                 try { await session.SignInAsync(name, input, keepSession, request.Token); }
                 catch (InvalidOperationException error)
                 {
@@ -129,7 +129,7 @@ namespace KristalLauncher
                 catch (Exception error)
                 {
                     if (!(error is HttpRequestException || error is OperationCanceledException || error is IOException)) throw;
-                    if (!closed) SetStatus("No se pudo conectar con Geometry Dash. Inténtalo de nuevo.");
+                    if (!closed) SetStatus(UiLanguage.Text("No se pudo conectar con Geometry Dash. Inténtalo de nuevo."));
                 }
                 finally
                 {
@@ -181,7 +181,7 @@ namespace KristalLauncher
                 profileRequest = request;
                 lastProfileRequest = DateTime.UtcNow;
                 refresh.IsEnabled = false;
-                SetProfileStatus("Cargando perfil…");
+                SetProfileStatus(UiLanguage.Text("Cargando perfil…"));
                 try
                 {
                     var profile = await service.FetchProfileAsync(account.AccountId, request.Token);
@@ -197,14 +197,14 @@ namespace KristalLauncher
                     iconsSection.Visibility = artwork.Icons.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
                     ShowCube(artwork.Cube);
                     SetProfileStatus(artwork.Cube == null && artwork.Icons.Count > 0 ?
-                        "No se pudo cargar el cubo desde los archivos de Geometry Dash." : null);
+                        UiLanguage.Text("No se pudo cargar el cubo desde los archivos de Geometry Dash.") : null);
                 }
                 catch (Exception error)
                 {
                     if (!(error is HttpRequestException || error is OperationCanceledException || error is IOException ||
                         error is InvalidDataException || error is UnauthorizedAccessException)) throw;
                     if (profileRequest == request)
-                        SetProfileStatus("No se pudo actualizar el perfil. Vuelve a intentarlo.");
+                        SetProfileStatus(UiLanguage.Text("No se pudo actualizar el perfil. Vuelve a intentarlo."));
                 }
                 finally
                 {

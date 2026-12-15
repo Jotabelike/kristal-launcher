@@ -25,7 +25,7 @@ namespace KristalLauncher
         private readonly Grid stage;
         private readonly TextBlock status;
         private readonly TextBlock position;
-        private readonly HorizontalDrag swipe;
+        private readonly PointerDrag swipe;
         private readonly DispatcherTimer refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(10) };
         private readonly DispatcherTimer rotation = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
         private readonly Random random = new Random();
@@ -50,7 +50,7 @@ namespace KristalLauncher
             back = (ScrollViewer)window.FindName("NewsSlideBuffer");
             status = (TextBlock)window.FindName("NewsStatus");
             position = (TextBlock)window.FindName("NewsPosition");
-            swipe = new HorizontalDrag(stage, CanMove, FinishSlide, Drag, EndDrag, focusOnDown: true, rightInset: 10);
+            swipe = new PointerDrag(stage, CanMove, FinishSlide, Drag, EndDrag, focusOnDown: true, rightInset: 10);
             stage.PreviewKeyDown += OnPreviewKeyDown;
             stage.PreviewMouseWheel += delegate { RestartRotation(); };
             stage.IsVisibleChanged += delegate { RestartRotation(); };
@@ -91,7 +91,7 @@ namespace KristalLauncher
                 var updated = await feed.CheckForUpdatesAsync(current == null ? 0 : current.Version);
                 PresentNewer(updated);
                 if (!closed && current == null)
-                    status.Text = "No se pudieron cargar las noticias.";
+                    status.Text = UiLanguage.Text("No se pudieron cargar las noticias.");
             }
             finally
             {
@@ -116,7 +116,7 @@ namespace KristalLauncher
                 front.Content = null;
                 front.Visibility = Visibility.Collapsed;
                 status.Visibility = Visibility.Visible;
-                status.Text = "Aún no hay noticias.";
+                status.Text = UiLanguage.Text("Aún no hay noticias.");
                 position.Text = string.Empty;
                 rotation.Stop();
                 if (imageChanged != null)
@@ -302,7 +302,7 @@ namespace KristalLauncher
 
         private void SetPosition(int index)
         {
-            position.Text = (index + 1) + " de " + current.Articles.Count;
+            position.Text = UiLanguage.Format("{0} de {1}", index + 1, current.Articles.Count);
         }
 
         private void FinishSlide()
@@ -368,7 +368,7 @@ namespace KristalLauncher
                     VerticalAlignment = VerticalAlignment.Top,
                     Margin = new Thickness(0, 1, 9, 0)
                 };
-                AutomationProperties.SetName(image, "Imagen de " + article.Title);
+                AutomationProperties.SetName(image, UiLanguage.Format("Imagen de {0}", article.Title));
                 RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
                 lead.Children.Add(image);
                 LoadImage(article.Image, revision, image);
@@ -409,7 +409,7 @@ namespace KristalLauncher
             try { using (Process.Start(new ProcessStartInfo(args.Uri.AbsoluteUri) { UseShellExecute = true })) { } }
             catch (Win32Exception)
             {
-                MessageBox.Show(window, "No se pudo abrir el enlace.", "Noticias", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(window, UiLanguage.Text("No se pudo abrir el enlace."), UiLanguage.Text("Noticias"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
             args.Handled = true;
         }
@@ -461,7 +461,7 @@ namespace KristalLauncher
         {
             DateTime date;
             return DateTime.TryParse(published, CultureInfo.GetCultureInfo("en-US"), DateTimeStyles.None, out date)
-                ? date.ToString("d MMM yyyy", CultureInfo.GetCultureInfo("es-CO"))
+                ? date.ToString("d MMM yyyy", UiLanguage.Culture)
                 : published;
         }
 

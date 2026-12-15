@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -35,17 +36,18 @@ namespace KristalLauncher
         internal static async Task<Dictionary<string, string>> CheckAsync(GeodeCatalog catalog, CancellationToken cancel)
         {
             string target = await ReadTarget(catalog.GameDirectory, cancel).ConfigureAwait(false);
-            return await CheckMods(catalog.Mods, target, cancel).ConfigureAwait(false);
+            return await CheckMods(catalog.Mods.Where(mod => !GameTranslation.IsManaged(mod.Id)), target, cancel).ConfigureAwait(false);
         }
 
-        internal static async Task InstallAsync(GeodeCatalog catalog, GeodeMod mod, string version, CancellationToken cancel)
+        internal static async Task InstallAsync(GeodeCatalog catalog, GeodeMod mod, string version, CancellationToken cancel,
+            IProgress<GeodeTransfer> progress = null)
         {
             Installation.RequireGameClosed();
             string target = await ReadTarget(catalog.GameDirectory, cancel).ConfigureAwait(false);
             var current = await CheckMods(new[] { mod }, target, cancel).ConfigureAwait(false);
             string offered;
             if (!current.TryGetValue(mod.Id, out offered) || !IsSameVersion(offered, version))
-                throw new InvalidOperationException("La versión disponible cambió. Vuelve a buscar actualizaciones.");
+                throw new InvalidOperationException(UiLanguage.Text("La versión disponible cambió. Vuelve a buscar actualizaciones."));
 
             string endpoint = Api + Uri.EscapeDataString(mod.Id) + "/versions/" +
                 Uri.EscapeDataString(offered.TrimStart('v', 'V')) + target.Replace("?platform=win", "?platforms=win");
@@ -54,15 +56,16 @@ namespace KristalLauncher
             string hash = Text(payload, "hash");
             if (Text(payload, "mod_id") != mod.Id || !IsSameVersion(Text(payload, "version"), offered) ||
                 !Digest.IsMatch(hash) || !Uri.TryCreate(Text(payload, "download_link"), UriKind.Absolute, out address))
-                throw new InvalidDataException("Geode no devolvió los datos de descarga esperados.");
+                throw new InvalidDataException(UiLanguage.Text("Geode no devolvió los datos de descarga esperados."));
 
             CheckDependencies(catalog, payload);
             string directory = Path.GetDirectoryName(Path.GetFullPath(mod.PackagePath));
             string temporary = Path.Combine(directory, ".k-" + Guid.NewGuid().ToString("N").Substring(0, 12) + ".tmp");
             try
             {
-                await DownloadVerified(address, hash, temporary, cancel).ConfigureAwait(false);
+                await DownloadVerified(address, hash, temporary, cancel, 1, 1, progress).ConfigureAwait(false);
                 cancel.ThrowIfCancellationRequested();
+                if (progress != null) progress.Report(new GeodeTransfer(1, 1, 0, null, applying: true));
                 catalog.InstallUpdate(mod, offered, temporary);
             }
             finally
@@ -77,7 +80,7 @@ namespace KristalLauncher
         {
             string target = await Task.Run(() => FindTarget(directory), cancel).ConfigureAwait(false);
             if (target == null)
-                throw new InvalidOperationException("Abre Geometry Dash con Geode una vez para detectar sus versiones y vuelve a buscar.");
+                throw new InvalidOperationException(UiLanguage.Text("Abre Geometry Dash con Geode una vez para detectar sus versiones y vuelve a buscar."));
             return target;
         }
 
@@ -166,8 +169,7 @@ namespace KristalLauncher
                 string version = Text(dependency, "version");
                 var installed = catalog.Mods.Find(mod => mod.Id == id);
                 if (installed == null || installed.IsDisabled || !Satisfies(installed.Version, version))
-                    throw new InvalidOperationException("Esta versión requiere «" + id + "» " + version + " activo y compatible. " +
-                        "Resuelve la dependencia desde Geode y vuelve a intentarlo.");
+                    throw new InvalidOperationException(UiLanguage.Format("Esta versión requiere «{0}» {1} activo y compatible. Resuelve la dependencia desde Geode y vuelve a intentarlo.", id, version));
             }
         }
 
@@ -268,7 +270,8 @@ namespace KristalLauncher
             }
         }
 
-        internal static async Task DownloadVerified(Uri address, string hash, string destination, CancellationToken cancel)
+        internal static async Task DownloadVerified(Uri address, string hash, string destination, CancellationToken cancel,
+            int package = 1, int packageCount = 1, IProgress<GeodeTransfer> progress = null)
         {
             using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel))
             {
@@ -277,7 +280,7 @@ namespace KristalLauncher
                 {
                     if (address.Scheme != Uri.UriSchemeHttps || !address.IsDefaultPort || address.UserInfo.Length != 0 ||
                         (address.Host != "api.geode-sdk.org" && address.Host != "cdn.geode-sdk.org"))
-                        throw new InvalidDataException("Geode devolvió una dirección de descarga no admitida.");
+                        throw new InvalidDataException(UiLanguage.Text("Geode devolvió una dirección de descarga no admitida."));
 
                     using (var request = GetRequest(address))
                     using (var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false))
@@ -290,8 +293,10 @@ namespace KristalLauncher
                         }
 
                         response.EnsureSuccessStatusCode();
-                        if (response.Content.Headers.ContentLength > PackageLimit)
-                            throw new InvalidDataException("El paquete supera el tamaño permitido.");
+                        long? length = response.Content.Headers.ContentLength;
+                        if (length > PackageLimit)
+                            throw new InvalidDataException(UiLanguage.Text("El paquete supera el tamaño permitido."));
+                        if (progress != null) progress.Report(new GeodeTransfer(package, packageCount, 0, length));
 
                         using (var input = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
                         using (var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None, 64 * 1024, true))
@@ -300,25 +305,32 @@ namespace KristalLauncher
                             var buffer = new byte[64 * 1024];
                             int total = 0;
                             int count;
+                            var interval = progress == null ? null : Stopwatch.StartNew();
                             while ((count = await input.ReadAsync(buffer, 0, buffer.Length, timeout.Token).ConfigureAwait(false)) != 0)
                             {
                                 total += count;
                                 if (total > PackageLimit)
-                                    throw new InvalidDataException("El paquete supera el tamaño permitido.");
+                                    throw new InvalidDataException(UiLanguage.Text("El paquete supera el tamaño permitido."));
                                 digest.TransformBlock(buffer, 0, count, buffer, 0);
                                 await output.WriteAsync(buffer, 0, count, timeout.Token).ConfigureAwait(false);
+                                if (interval != null && interval.ElapsedMilliseconds >= 100)
+                                {
+                                    progress.Report(new GeodeTransfer(package, packageCount, total, length));
+                                    interval.Restart();
+                                }
                             }
 
                             digest.TransformFinalBlock(new byte[0], 0, 0);
                             string actual = BitConverter.ToString(digest.Hash).Replace("-", string.Empty);
                             if (!string.Equals(actual, hash, StringComparison.OrdinalIgnoreCase))
-                                throw new InvalidDataException("El archivo descargado no coincide con la huella publicada por Geode.");
+                                throw new InvalidDataException(UiLanguage.Text("El archivo descargado no coincide con la huella publicada por Geode."));
+                            if (progress != null) progress.Report(new GeodeTransfer(package, packageCount, total, length));
                         }
                         return;
                     }
                 }
             }
-            throw new IOException("No se pudo abrir la descarga de Geode.");
+            throw new IOException(UiLanguage.Text("No se pudo abrir la descarga de Geode."));
         }
 
         internal static bool IsNewer(string version, string installed)
@@ -383,28 +395,91 @@ namespace KristalLauncher
                 return null;
 
             string geode = Path.Combine(game, "geode");
-            string version = ReadVersion(Path.Combine(geode, "resources", "geode.loader", "version"));
-            DateTime updated = File.GetLastWriteTimeUtc(Path.Combine(game, "GeometryDash.exe"));
+            string version = ReadGeodeVersion(geode);
+            Match startup = FindStartup(geode, Path.Combine(game, Installation.GameExecutableName), version);
+            if (startup == null)
+                return null;
+
+            string loader = version ?? startup.Groups["geode"].Value;
+            return "?platform=win&gd=" + startup.Groups["gd"].Value +
+                "&geode=" + Uri.EscapeDataString(loader.TrimStart('v', 'V'));
+        }
+
+        internal static void ReadInstalledVersions(string game, out string geometryDash, out string geodeVersion)
+        {
+            geometryDash = null;
+            geodeVersion = null;
+            if (game == null)
+                return;
+
+            string executable = Path.Combine(game, Installation.GameExecutableName);
+            if (!File.Exists(executable))
+                return;
+
+            string geode = Path.Combine(game, "geode");
+            string loader = Path.Combine(game, "Geode.dll");
+            bool geodeInstalled = File.Exists(loader);
+            string version = geodeInstalled ? ReadGeodeVersion(geode) : null;
+            Match startup = FindStartup(geode, executable, version);
+            geometryDash = startup == null ? ReadExecutableVersion(executable) : startup.Groups["gd"].Value;
+            if (!geodeInstalled)
+                return;
+
+            geodeVersion = version ?? ReadExecutableVersion(loader, 3);
+            if (geodeVersion == null && startup != null)
+                geodeVersion = startup.Groups["geode"].Value;
+            if (geodeVersion != null)
+                geodeVersion = geodeVersion.TrimStart('v', 'V');
+        }
+
+        private static Match FindStartup(string geode, string executable, string loaderVersion)
+        {
             try
             {
+                DateTime updated = File.GetLastWriteTimeUtc(executable);
                 var logs = new DirectoryInfo(Path.Combine(geode, "logs")).GetFiles("*.log")
                     .Where(file => file.LastWriteTimeUtc >= updated).OrderByDescending(file => file.LastWriteTimeUtc).Take(8);
                 foreach (FileInfo log in logs)
                 {
                     Match startup = ReadStartup(log.FullName);
-                    if (startup == null)
-                        continue;
-
-                    string loader = version ?? startup.Groups["geode"].Value;
-                    if (Release.IsMatch(loader))
-                        return "?platform=win&gd=" + startup.Groups["gd"].Value +
-                            "&geode=" + Uri.EscapeDataString(loader.TrimStart('v', 'V'));
+                    if (startup != null && (loaderVersion != null || Release.IsMatch(startup.Groups["geode"].Value)))
+                        return startup;
                 }
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
             catch (SecurityException) { }
             return null;
+        }
+
+        private static string ReadExecutableVersion(string path, int minimumParts = 2)
+        {
+            try
+            {
+                var info = FileVersionInfo.GetVersionInfo(path);
+                foreach (string value in new[] { info.ProductVersion, info.FileVersion })
+                {
+                    if (string.IsNullOrWhiteSpace(value))
+                        continue;
+
+                    Version parsed;
+                    if (!Version.TryParse(value.Trim().TrimStart('v', 'V').Replace(',', '.').Replace(" ", ""), out parsed) || parsed.Major == 0)
+                        continue;
+
+                    if (parsed.Revision > 0)
+                        return parsed.ToString(4);
+                    return minimumParts == 3 || parsed.Build > 0 ? new Version(parsed.Major, parsed.Minor, Math.Max(0, parsed.Build)).ToString(3) : parsed.ToString(2);
+                }
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            catch (SecurityException) { }
+            return null;
+        }
+
+        private static string ReadGeodeVersion(string geode)
+        {
+            return ReadVersion(Path.Combine(geode, "resources", "geode.loader", "version"));
         }
 
         private static string ReadVersion(string path)

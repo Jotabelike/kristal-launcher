@@ -19,6 +19,8 @@ namespace KristalLauncher
         private readonly Func<string> findGame;
         private readonly Func<GeodeCatalog> installed;
         private readonly Action reloadInstalled;
+        private readonly GeodeDetails details;
+        private readonly DownloadCapsule downloads;
         private readonly string savePath;
         private readonly TabControl categories;
         private readonly FrameworkElement local;
@@ -46,12 +48,15 @@ namespace KristalLauncher
 
         internal bool IsInstalling { get; private set; }
 
-        internal GeodeBrowser(Window window, Func<string> findGame, Func<GeodeCatalog> installed, Action reloadInstalled, string savePath)
+        internal GeodeBrowser(Window window, Func<string> findGame, Func<GeodeCatalog> installed, Action reloadInstalled, string savePath,
+            GeodeDetails details, DownloadCapsule downloads)
         {
             this.findGame = findGame;
             this.installed = installed;
             this.reloadInstalled = reloadInstalled;
             this.savePath = savePath;
+            this.details = details;
+            this.downloads = downloads;
             categories = Find<TabControl>(window, "GeodeCategories");
             local = Find<FrameworkElement>(window, "GeodeInstalledPanel");
             remote = Find<FrameworkElement>(window, "GeodeBrowsePanel");
@@ -67,6 +72,8 @@ namespace KristalLauncher
             refresh = Find<Button>(window, "ReloadGeodeIndex");
 
             new NavigationCapsule(categories);
+            PointerDrag.AttachVerticalScroll(Find<ScrollViewer>(window, "GeodeScroll"));
+            PointerDrag.AttachVerticalScroll(indexScroll);
             categories.SelectionChanged += delegate(object sender, SelectionChangedEventArgs args)
             {
                 if (args.Source == categories && categories.SelectedIndex >= 0)
@@ -77,7 +84,7 @@ namespace KristalLauncher
             next.Click += delegate { if (NextPage()) { page++; Load(); } };
             search.TextChanged += delegate { typing.Stop(); typing.Start(); };
             typing.Tick += delegate { typing.Stop(); page = 1; Load(); };
-            results.AddHandler(Button.ClickEvent, new RoutedEventHandler(InstallClicked));
+            results.AddHandler(Button.ClickEvent, new RoutedEventHandler(ModActionClicked));
             var navigation = Find<TabControl>(window, "Navigation");
             var tab = Find<TabItem>(window, "GeodeTab");
             navigation.SelectionChanged += delegate(object sender, SelectionChangedEventArgs args)
@@ -143,7 +150,7 @@ namespace KristalLauncher
             visible = null;
             pageGame = findGame();
             Fade(results, results.Opacity, 0.45, 120);
-            status.Text = "Consultando el índice de Geode…";
+            status.Text = UiLanguage.Text("Consultando el índice de Geode…");
             UpdateControls();
             try
             {
@@ -156,7 +163,7 @@ namespace KristalLauncher
                 results.ItemsSource = found.Mods;
                 indexScroll.ScrollToTop();
                 Fade(results, 0.45, 1, 170);
-                status.Text = found.Mods.Count == 0 ? "No hay mods que coincidan con esta búsqueda." : found.Total + " mods en el catálogo";
+                status.Text = found.Mods.Count == 0 ? UiLanguage.Text("No hay mods que coincidan con esta búsqueda.") : UiLanguage.Format("{0} mods en el catálogo", found.Total);
                 hint.Visibility = found.HasTarget ? Visibility.Collapsed : Visibility.Visible;
                 UpdateControls();
                 await Task.WhenAll(found.Mods.Select(mod => LoadIcon(mod, request.Token)));
@@ -170,7 +177,7 @@ namespace KristalLauncher
                     hint.Visibility = Visibility.Collapsed;
                     indexScroll.ScrollToTop();
                     pageNumber.Text = string.Empty;
-                    status.Text = "No se pudo consultar el índice de Geode. Puedes reintentar con Recargar catálogo.";
+                    status.Text = UiLanguage.Text("No se pudo consultar el índice de Geode. Puedes reintentar con Recargar catálogo.");
                 }
             }
             finally
@@ -217,11 +224,19 @@ namespace KristalLauncher
             }
         }
 
-        private async void InstallClicked(object sender, RoutedEventArgs args)
+        private async void ModActionClicked(object sender, RoutedEventArgs args)
         {
             var button = args.OriginalSource as Button;
             var mod = button == null ? null : button.DataContext as GeodeIndexMod;
-            if (mod == null || !mod.CanInstall || IsInstalling || closed || visible == null || !visible.Mods.Contains(mod))
+            if (mod == null || IsInstalling || closed || visible == null || !visible.Mods.Contains(mod))
+                return;
+            if (button.Name == "ViewIndexMod")
+            {
+                args.Handled = true;
+                details.Show(button);
+                return;
+            }
+            if (!mod.CanInstall)
                 return;
 
             args.Handled = true;
@@ -235,16 +250,20 @@ namespace KristalLauncher
             typing.Stop();
             mod.ShowInstalling();
             UpdateControls();
-            status.Text = "Descargando y verificando «" + mod.Name + "»…";
+            status.Text = UiLanguage.Format("Descargando y verificando «{0}»…", mod.Name);
+            var operation = downloads.Begin(mod.Name);
+            bool success = false;
             try
             {
-                int count = await GeodeDownloadIndex.Install(pageGame, mod, savePath, lifetime.Token);
+                int count = await GeodeDownloadIndex.Install(pageGame, mod, savePath, lifetime.Token, operation.Progress);
+                success = true;
                 if (!closed)
                 {
                     mod.ShowState(true, true);
                     reloadInstalled();
-                    status.Text = "«" + mod.Name + "» quedó instalado" +
-                        (count == 1 ? "." : " junto con " + (count - 1) + (count == 2 ? " dependencia." : " dependencias."));
+                    string message = count == 1 ? "«{0}» quedó instalado." : count == 2 ? "«{0}» quedó instalado junto con una dependencia." :
+                        "«{0}» quedó instalado junto con {1} dependencias.";
+                    status.Text = UiLanguage.Format(message, mod.Name, count - 1);
                 }
             }
             catch (Exception error)
@@ -254,13 +273,14 @@ namespace KristalLauncher
                 {
                     mod.ShowState(false, visible != null && visible.HasTarget);
                     status.Text = error is HttpRequestException || error is OperationCanceledException ?
-                        "No se pudo completar la descarga desde Geode. Inténtalo de nuevo." : error.Message;
+                        UiLanguage.Text("No se pudo completar la descarga desde Geode. Inténtalo de nuevo.") : error.Message;
                     status.BringIntoView();
                 }
             }
             finally
             {
                 IsInstalling = false;
+                downloads.Finish(operation, success);
                 if (!closed)
                     UpdateControls();
             }
@@ -280,8 +300,8 @@ namespace KristalLauncher
             previous.IsEnabled = !IsInstalling && visible != null && page > 1;
             next.IsEnabled = !IsInstalling && NextPage();
             if (visible != null)
-                pageNumber.Text = "Página " + page + " de " +
-                    Math.Max(1, (visible.Total + GeodeDownloadIndex.PageSize - 1L) / GeodeDownloadIndex.PageSize);
+                pageNumber.Text = UiLanguage.Format("Página {0} de {1}", page,
+                    Math.Max(1, (visible.Total + GeodeDownloadIndex.PageSize - 1L) / GeodeDownloadIndex.PageSize));
         }
 
         private static void Fade(UIElement element, double from, double to, int milliseconds)

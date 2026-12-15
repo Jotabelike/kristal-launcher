@@ -56,7 +56,7 @@ namespace KristalLauncher
         private ThemePalette(string id, string name, int first, int last)
         {
             Id = id;
-            Name = name;
+            Name = UiLanguage.Text(name);
             this.first = FromRgb(first);
             this.last = FromRgb(last);
             Preview = Ramp(this.first, this.last);

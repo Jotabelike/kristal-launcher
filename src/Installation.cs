@@ -55,10 +55,10 @@ namespace KristalLauncher
                     try
                     {
                         if (game.SessionId == session && !game.HasExited)
-                            throw new IOException("Cierra Geometry Dash antes de aplicar este cambio.");
+                            throw new IOException(UiLanguage.Text("Cierra Geometry Dash antes de aplicar este cambio."));
                     }
                     catch (InvalidOperationException) { }
-                    catch (Win32Exception) { throw new IOException("No se pudo verificar que Geometry Dash esté cerrado."); }
+                    catch (Win32Exception) { throw new IOException(UiLanguage.Text("No se pudo verificar que Geometry Dash esté cerrado.")); }
                 }
             }
             finally

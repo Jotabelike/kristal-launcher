@@ -15,3 +15,12 @@ Click Sound by JustSomeSounds (432501)
 https://pixabay.com/sound-effects/click-sound-432501/
 Pixabay Content License: https://pixabay.com/service/license-summary/
 To include this optional sound when building, convert the MP3 to PCM WAV and place it at assets/button-press.wav.
+
+GDPS Switcher
+km7dev and Alphii
+https://github.com/AlphiiGD/gdps-switcher
+Kristal uses the same server settings format and provides a game bridge for Geometry Dash 2.2091.
+
+Modo Espanhol
+Spanish translation for Geometry Dash by cherrywcode
+https://github.com/cherrywcode/TranslateGD

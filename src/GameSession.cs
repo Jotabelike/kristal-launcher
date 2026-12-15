@@ -15,6 +15,7 @@ namespace KristalLauncher
         private readonly Window launcher;
         private readonly Action<bool> setWaiting;
         private readonly Action<string> showError;
+        private readonly Action onGameStart;
         private readonly DispatcherTimer timer;
         private readonly Stopwatch launchTime = new Stopwatch();
         private readonly Stopwatch handoffTime = new Stopwatch();
@@ -26,11 +27,12 @@ namespace KristalLauncher
         private string localExecutable;
         private bool launcherReturned;
 
-        internal GameSession(Window launcher, Action<bool> setWaiting, Action<string> showError)
+        internal GameSession(Window launcher, Action<bool> setWaiting, Action<string> showError, Action onGameStart)
         {
             this.launcher = launcher;
             this.setWaiting = setWaiting;
             this.showError = showError;
+            this.onGameStart = onGameStart;
             using (Process current = Process.GetCurrentProcess())
                 sessionId = current.SessionId;
             timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
@@ -52,11 +54,12 @@ namespace KristalLauncher
 
             bool gameStarting;
             bool otherInstallation;
-            if (!AttachRunningGame(out gameStarting, out otherInstallation) && !gameStarting)
+            bool attached = AttachRunningGame(out gameStarting, out otherInstallation);
+            if (!attached && !gameStarting)
             {
                 if (otherInstallation)
                 {
-                    End("Cierra la otra instalación de Geometry Dash antes de iniciar este perfil.");
+                    End(UiLanguage.Text("Cierra la otra instalación de Geometry Dash antes de iniciar este perfil."));
                     return;
                 }
 
@@ -74,12 +77,14 @@ namespace KristalLauncher
                 }
                 catch (Win32Exception)
                 {
-                    End(useLocal ? "No se pudo abrir GeometryDash.exe. Revisa la instalación en Ajustes." :
-                        "No se pudo abrir Steam. Inténtalo de nuevo.");
+                    End(useLocal ? UiLanguage.Text("No se pudo abrir GeometryDash.exe. Revisa la instalación en Ajustes.") :
+                        UiLanguage.Text("No se pudo abrir Steam. Inténtalo de nuevo."));
                     return;
                 }
             }
 
+            if (!attached)
+                onGameStart();
             timer.Start();
         }
 
@@ -97,8 +102,8 @@ namespace KristalLauncher
 
                 bool localExited = localProcess != null && localProcess.HasExited && !gameStarting && launchTime.Elapsed >= RestartGrace;
                 if (localExited || launchTime.Elapsed >= LaunchTimeout)
-                    End(localExecutable == null ? "No se pudo abrir la ventana del juego. Revisa Geometry Dash en Steam." :
-                        "La instalación local no abrió el juego. Si esa copia requiere Steam, elige Steam en Ajustes.");
+                    End(localExecutable == null ? UiLanguage.Text("No se pudo abrir la ventana del juego. Revisa Geometry Dash en Steam.") :
+                        UiLanguage.Text("La instalación local no abrió el juego. Si esa copia requiere Steam, elige Steam en Ajustes."));
                 return;
             }
 
@@ -200,6 +205,7 @@ namespace KristalLauncher
 
                 if (firstWindow)
                 {
+                    onGameStart();
                     gameWindow.AlignWith(launcher);
                     launcher.Hide();
                     gameWindow.Activate();
@@ -258,6 +264,7 @@ namespace KristalLauncher
 
             launcherReturned = false;
             setWaiting(true);
+            onGameStart();
             launcher.Hide();
         }
 

@@ -52,6 +52,9 @@ namespace KristalLauncher
 
         internal void Update(bool glassEnabled, int blurStrength)
         {
+            if (enabled == glassEnabled && strength == blurStrength)
+                return;
+
             enabled = glassEnabled;
             strength = blurStrength;
             Apply();
@@ -74,8 +77,14 @@ namespace KristalLauncher
                 source.CompositionTarget.BackgroundColor = acrylic ? Colors.Transparent : tint;
             }
 
+            if (!acrylic)
+            {
+                window.Background = opaqueBackground;
+                return;
+            }
+
             byte opacity = (byte)Math.Round(255 * (1 - strength / 100.0));
-            window.Background = acrylic ? new SolidColorBrush(Color.FromArgb(opacity, tint.R, tint.G, tint.B)) : opaqueBackground;
+            window.Background = opacity == 0 ? Brushes.Transparent : new SolidColorBrush(Color.FromArgb(opacity, tint.R, tint.G, tint.B));
         }
 
         private static bool SetAttribute(IntPtr window, int attribute, int value)

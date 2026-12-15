@@ -25,7 +25,9 @@ namespace KristalLauncher
         private readonly TextBlock result;
         private readonly ItemsControl items;
         private readonly GeodeLaunchIndicator launchIndicator;
+        private readonly GeodeDetails details;
         private readonly GeodeBrowser browser;
+        private readonly DownloadCapsule downloads;
         private readonly CancellationTokenSource lifetime = new CancellationTokenSource();
         private readonly Dictionary<string, string> available = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private GeodeCatalog catalog;
@@ -33,11 +35,12 @@ namespace KristalLauncher
         private bool closed;
         internal bool IsInstalling { get { return browser.IsInstalling; } }
 
-        internal GeodePanel(Window window, Func<string> findGameDirectory, string savePath = null)
+        internal GeodePanel(Window window, Func<string> findGameDirectory, string savePath = null, DownloadCapsule downloads = null)
         {
             this.window = window;
             this.findGameDirectory = findGameDirectory;
             this.savePath = savePath;
+            this.downloads = downloads ?? new DownloadCapsule(window, new ActivityCapsuleGroup());
             var tab = (TabItem)window.FindName("GeodeTab");
             var game = (TabItem)window.FindName("GameTab");
             var navigation = (TabControl)window.FindName("Navigation");
@@ -50,7 +53,8 @@ namespace KristalLauncher
             empty = (TextBlock)window.FindName("GeodeEmpty");
             result = (TextBlock)window.FindName("GeodeResult");
             items = (ItemsControl)window.FindName("GeodeMods");
-            browser = new GeodeBrowser(window, findGameDirectory, () => catalog, Reload, savePath);
+            details = new GeodeDetails(window, () => catalog);
+            browser = new GeodeBrowser(window, findGameDirectory, () => catalog, Reload, savePath, details, this.downloads);
 
             items.Tag = 180.0;
             items.SizeChanged += delegate (object sender, SizeChangedEventArgs args)
@@ -96,7 +100,7 @@ namespace KristalLauncher
                 return;
 
             SetBusy(true);
-            state.Text = "Leyendo mods instalados…";
+            state.Text = UiLanguage.Text("Leyendo mods instalados…");
             SetMessage(result, null);
             try
             {
@@ -127,11 +131,11 @@ namespace KristalLauncher
 
         private async void CheckUpdates()
         {
-            if (loading || closed || catalog == null || catalog.Mods.Count == 0)
+            if (loading || closed || catalog == null || !catalog.Mods.Any(mod => !GameTranslation.IsManaged(mod.Id)))
                 return;
 
             SetBusy(true);
-            SetMessage(result, "Buscando actualizaciones en Geode…");
+            SetMessage(result, UiLanguage.Text("Buscando actualizaciones en Geode…"));
             try
             {
                 var updates = await GeodeUpdates.CheckAsync(catalog, lifetime.Token);
@@ -142,9 +146,9 @@ namespace KristalLauncher
                 foreach (var update in updates)
                     available.Add(update.Key, update.Value);
                 DisplayAvailableUpdates();
-                string message = updates.Count == 0 ? "El índice de Geode no encontró versiones nuevas compatibles." :
-                    updates.Count == 1 ? "1 mod tiene una actualización disponible." :
-                    updates.Count + " mods tienen actualizaciones disponibles.";
+                string message = updates.Count == 0 ? UiLanguage.Text("El índice de Geode no encontró versiones nuevas compatibles.") :
+                    updates.Count == 1 ? UiLanguage.Text("1 mod tiene una actualización disponible.") :
+                    UiLanguage.Format("{0} mods tienen actualizaciones disponibles.", updates.Count);
                 SetMessage(result, message);
             }
             catch (Exception error)
@@ -155,7 +159,7 @@ namespace KristalLauncher
                 if (closed)
                     return;
 
-                string message = error is InvalidOperationException ? error.Message : "No se pudo consultar el índice de Geode. Inténtalo de nuevo.";
+                string message = error is InvalidOperationException ? error.Message : UiLanguage.Text("No se pudo consultar el índice de Geode. Inténtalo de nuevo.");
                 SetMessage(result, message);
             }
             finally { SetBusy(false); }
@@ -183,6 +187,16 @@ namespace KristalLauncher
 
             switch (button.Name)
             {
+                case "ViewInstalledMod":
+                    args.Handled = true;
+                    details.Show(button);
+                    break;
+                case "ConfigureTranslation":
+                    args.Handled = true;
+                    ((TabItem)window.FindName("SettingsTab")).IsSelected = true;
+                    var translation = (FrameworkElement)window.FindName("SpanishGameEnabled");
+                    await translation.Dispatcher.InvokeAsync(() => translation.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
+                    break;
                 case "RemoveMod":
                     args.Handled = true;
                     await ConfirmRemove(mod);
@@ -190,46 +204,47 @@ namespace KristalLauncher
                 case "ToggleMod":
                     args.Handled = true;
                     bool activate = mod.IsDisabled;
-                    await ChangeMod(activate ? "Reactivando el mod…" : "Desactivando el mod…",
+                    await ChangeMod(activate ? UiLanguage.Text("Reactivando el mod…") : UiLanguage.Text("Desactivando el mod…"),
                         () => Task.Run(() => catalog.ToggleEnabled(mod)),
-                        () => "«" + mod.Name + (activate ? "» se activará al iniciar el juego." : "» quedó desactivado."));
+                        () => UiLanguage.Format(activate ? "«{0}» se activará al iniciar el juego." : "«{0}» quedó desactivado.", mod.Name));
                     break;
                 case "UpdateMod":
                     if (mod.UpdateVersion == null)
                         return;
                     args.Handled = true;
                     string version = mod.UpdateVersion;
-                    await ChangeMod("Descargando y verificando «" + mod.Name + "»…",
-                        () => GeodeUpdates.InstallAsync(catalog, mod, version, lifetime.Token),
-                        () => "«" + mod.Name + "» se actualizó a " + version + ".");
+                    var operation = downloads.Begin(mod.Name);
+                    await ChangeMod(UiLanguage.Format("Descargando y verificando «{0}»…", mod.Name),
+                        () => GeodeUpdates.InstallAsync(catalog, mod, version, lifetime.Token, operation.Progress),
+                        () => UiLanguage.Format("«{0}» se actualizó a {1}.", mod.Name, version), operation);
                     break;
             }
         }
 
         private async Task ConfirmRemove(GeodeMod mod)
         {
-            string prompt = "¿Desinstalar «" + mod.Name + "»?\n\n" +
-                "Kristal guardará una copia recuperable en geode\\mods-desinstalados. " +
-                "Si el juego está abierto, el cambio se aplicará cuando lo reinicies.";
-            if (MessageBox.Show(window, prompt, "Desinstalar mod", MessageBoxButton.YesNo,
+            string prompt = UiLanguage.Format("¿Desinstalar «{0}»?\n\nKristal guardará una copia recuperable en geode\\mods-desinstalados. Si el juego está abierto, el cambio se aplicará cuando lo reinicies.", mod.Name);
+            if (MessageBox.Show(window, prompt, UiLanguage.Text("Desinstalar mod"), MessageBoxButton.YesNo,
                 MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
                 return;
 
-            await ChangeMod("Desinstalando «" + mod.Name + "»…", () => Task.Run(() => catalog.Uninstall(mod)), () =>
+            await ChangeMod(UiLanguage.Format("Desinstalando «{0}»…", mod.Name), () => Task.Run(() => catalog.Uninstall(mod)), () =>
             {
                 bool another = catalog.Mods.Any(entry => string.Equals(entry.Id, mod.Id, StringComparison.OrdinalIgnoreCase));
-                return another ? "Se quitó un paquete de «" + mod.Name + "». Otra copia sigue en la lista." :
-                    "«" + mod.Name + "» se guardó en geode\\mods-desinstalados.";
+                return UiLanguage.Format(another ? "Se quitó un paquete de «{0}». Otra copia sigue en la lista." :
+                    "«{0}» se guardó en geode\\mods-desinstalados.", mod.Name);
             });
         }
 
-        private async Task ChangeMod(string progress, Func<Task> apply, Func<string> completed)
+        private async Task ChangeMod(string progress, Func<Task> apply, Func<string> completed, DownloadCapsule.Operation operation = null)
         {
             SetBusy(true);
             SetMessage(result, progress);
+            bool success = false;
             try
             {
                 await apply();
+                success = true;
                 if (closed)
                     return;
 
@@ -244,12 +259,16 @@ namespace KristalLauncher
                 if (!closed)
                 {
                     string reason = error is HttpRequestException || error is OperationCanceledException ?
-                        "No se pudo descargar la actualización de Geode. Inténtalo de nuevo." : error.Message;
+                        UiLanguage.Text("No se pudo descargar la actualización de Geode. Inténtalo de nuevo.") : error.Message;
                     SetMessage(result, reason);
-                    MessageBox.Show(window, reason, "No se pudo modificar el mod", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(window, reason, UiLanguage.Text("No se pudo modificar el mod"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
-            finally { SetBusy(false); }
+            finally
+            {
+                if (operation != null) downloads.Finish(operation, success);
+                SetBusy(false);
+            }
         }
 
         private void SetBusy(bool busy)
@@ -259,7 +278,7 @@ namespace KristalLauncher
                 return;
 
             refresh.IsEnabled = !busy;
-            checkUpdates.IsEnabled = !busy && catalog != null && catalog.Mods.Count > 0;
+            checkUpdates.IsEnabled = !busy && catalog != null && catalog.Mods.Any(mod => !GameTranslation.IsManaged(mod.Id));
             items.IsEnabled = !busy;
             if (!busy)
                 Present();
@@ -271,26 +290,28 @@ namespace KristalLauncher
                 return;
 
             string query = search.Text.Trim();
-            List<GeodeMod> shown = query.Length == 0 ? catalog.Mods : catalog.Mods.Where(mod =>
-                Contains(mod.Name, query) || Contains(mod.Id, query) || Contains(mod.Developers, query)).ToList();
+            var listed = catalog.Mods;
+            List<GeodeMod> shown = query.Length == 0 ? listed : listed.Where(mod =>
+                Contains(mod.Name, query) || Contains(mod.Id, query) || Contains(mod.Developers, query) ||
+                (mod.IsKristalExclusive && Contains(UiLanguage.Text("Español en Geometry Dash"), query))).ToList();
             items.ItemsSource = shown;
             if (!loading)
             {
-                state.Text = catalog.Error == null ? FormatCount(shown.Count, catalog.Mods.Count) : string.Empty;
+                state.Text = catalog.Error == null ? FormatCount(shown.Count, listed.Count) : string.Empty;
                 string problem = catalog.Error ?? catalog.SettingsError;
                 if (catalog.Skipped > 0)
-                    problem = catalog.Skipped == 1 ? "No se pudo leer un paquete de mod." :
-                        "No se pudieron leer " + catalog.Skipped + " paquetes de mods.";
+                    problem = catalog.Skipped == 1 ? UiLanguage.Text("No se pudo leer un paquete de mod.") :
+                        UiLanguage.Format("No se pudieron leer {0} paquetes de mods.", catalog.Skipped);
                 SetMessage(warning, problem);
             }
 
             string emptyMessage = null;
             if (catalog.Error == null && shown.Count == 0)
             {
-                if (catalog.Mods.Count > 0)
-                    emptyMessage = "No hay mods que coincidan con la búsqueda.";
+                if (listed.Count > 0)
+                    emptyMessage = UiLanguage.Text("No hay mods que coincidan con la búsqueda.");
                 else if (catalog.Skipped == 0)
-                    emptyMessage = "Aún no hay mods instalados.";
+                    emptyMessage = UiLanguage.Text("Aún no hay mods instalados.");
             }
             SetMessage(empty, emptyMessage);
         }
@@ -303,8 +324,8 @@ namespace KristalLauncher
         private static string FormatCount(int shown, int installed)
         {
             if (shown != installed)
-                return shown + " de " + installed + (installed == 1 ? " mod instalado" : " mods instalados");
-            return installed == 1 ? "1 mod instalado" : installed + " mods instalados";
+                return UiLanguage.Format(installed == 1 ? "{0} de 1 mod instalado" : "{0} de {1} mods instalados", shown, installed);
+            return installed == 1 ? UiLanguage.Text("1 mod instalado") : UiLanguage.Format("{0} mods instalados", installed);
         }
 
         private static void SetMessage(TextBlock text, string message)

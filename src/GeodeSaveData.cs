@@ -43,7 +43,7 @@ namespace KristalLauncher
                 File.WriteAllText(temporary, Serializer().Serialize(settings), new UTF8Encoding(false));
                 Installation.RequireGameClosed();
                 if (!string.Equals(ReadText(path), current, StringComparison.Ordinal))
-                    throw new IOException("Geode cambió su configuración. Recarga la lista e inténtalo de nuevo.");
+                    throw new IOException(UiLanguage.Text("Geode cambió su configuración. Recarga la lista e inténtalo de nuevo."));
 
                 if (current == null)
                     File.Move(temporary, path);
@@ -66,13 +66,13 @@ namespace KristalLauncher
                 using (var reader = new StreamReader(stream, new UTF8Encoding(false, true)))
                 {
                     if (stream.Length > MaxJsonLength)
-                        throw new InvalidDataException("El archivo de configuración de Geode es demasiado grande para editarlo.");
+                        throw new InvalidDataException(UiLanguage.Text("El archivo de configuración de Geode es demasiado grande para editarlo."));
                     return reader.ReadToEnd();
                 }
             }
             catch (FileNotFoundException) { return null; }
             catch (DirectoryNotFoundException) { return null; }
-            catch (DecoderFallbackException) { throw new InvalidDataException("No se pudo leer la configuración de Geode."); }
+            catch (DecoderFallbackException) { throw new InvalidDataException(UiLanguage.Text("No se pudo leer la configuración de Geode.")); }
         }
 
         private static Dictionary<string, object> Parse(string data)
@@ -80,7 +80,7 @@ namespace KristalLauncher
             if (data == null)
                 return new Dictionary<string, object>();
 
-            const string error = "No se pudo leer la configuración de Geode.";
+            string error = UiLanguage.Text("No se pudo leer la configuración de Geode.");
             try
             {
                 var settings = Serializer().DeserializeObject(data) as Dictionary<string, object>;

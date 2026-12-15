@@ -9,7 +9,7 @@ namespace KristalLauncher
 {
     internal sealed class LaunchSettings
     {
-        private const string RegistryPath = @"Software\Kristal Launcher";
+        internal const string RegistryPath = @"Software\Kristal Launcher";
         private const string RegistryValue = "GameLaunchProfile";
         private const string ButtonSoundValue = "ButtonSoundEnabled";
         private const string Local = "local";
@@ -26,6 +26,7 @@ namespace KristalLauncher
         private bool updating;
 
         internal string LocalExecutable { get { return activeLocal; } }
+        internal event Action ProfileChanged;
 
         internal LaunchSettings(Window window, Func<string> findSteam)
         {
@@ -42,6 +43,7 @@ namespace KristalLauncher
             localOption.Checked += delegate { if (!updating) SaveProfile(savedLocal, true); };
             ((Button)window.FindName("ChooseGameExecutable")).Click += delegate { ChooseExecutable(); };
             ConfigureButtonSound();
+            ConfigureLanguage();
         }
 
         internal string FindGameDirectory()
@@ -57,7 +59,7 @@ namespace KristalLauncher
         {
             var picker = new OpenFileDialog
             {
-                Title = "Seleccionar GeometryDash.exe",
+                Title = UiLanguage.Text("Seleccionar GeometryDash.exe"),
                 Filter = "Geometry Dash (GeometryDash.exe)|GeometryDash.exe",
                 CheckFileExists = true,
                 FileName = Installation.GameExecutableName
@@ -71,7 +73,7 @@ namespace KristalLauncher
 
             if (!IsGamePath(picker.FileName) || !File.Exists(picker.FileName))
             {
-                ShowError("Selecciona el archivo GeometryDash.exe de tu instalación.");
+                ShowError(UiLanguage.Text("Selecciona el archivo GeometryDash.exe de tu instalación."));
                 return;
             }
 
@@ -85,7 +87,7 @@ namespace KristalLauncher
             option.IsEnabled = ButtonPressSound.IsAvailable;
             if (!option.IsEnabled)
             {
-                status.Text = "Esta compilación no incluye el archivo de sonido.";
+                status.Text = UiLanguage.Text("Esta compilación no incluye el archivo de sonido.");
                 status.Visibility = Visibility.Visible;
                 return;
             }
@@ -99,7 +101,7 @@ namespace KristalLauncher
             catch (Exception problem)
             {
                 if (!IsSettingsError(problem)) throw;
-                status.Text = "No se pudo leer la preferencia de sonido guardada.";
+                status.Text = UiLanguage.Text("No se pudo leer la preferencia de sonido guardada.");
                 status.Visibility = Visibility.Visible;
             }
 
@@ -118,12 +120,55 @@ namespace KristalLauncher
                 catch (Exception problem)
                 {
                     if (!IsSettingsError(problem)) throw;
-                    status.Text = "La preferencia de sonido se aplicó solo en esta sesión.";
+                    status.Text = UiLanguage.Text("La preferencia de sonido se aplicó solo en esta sesión.");
                     status.Visibility = Visibility.Visible;
                 }
             };
             option.Checked += change;
             option.Unchecked += change;
+        }
+
+        private void ConfigureLanguage()
+        {
+            var spanish = (RadioButton)window.FindName("SpanishLanguage");
+            var english = (RadioButton)window.FindName("EnglishLanguage");
+            var status = (TextBlock)window.FindName("LanguageStatus");
+            string saved = UiLanguage.ReadPreference();
+            spanish.IsChecked = saved == UiLanguage.Spanish;
+            english.IsChecked = saved == UiLanguage.English;
+            Action<string> presentStatus = language =>
+            {
+                status.Text = UiLanguage.Text("Vuelve a abrir Kristal para aplicar el idioma.");
+                status.Visibility = language == UiLanguage.Current ? Visibility.Collapsed : Visibility.Visible;
+            };
+            presentStatus(saved);
+
+            bool restoring = false;
+            RoutedEventHandler change = delegate
+            {
+                if (restoring)
+                    return;
+
+                string desired = english.IsChecked == true ? UiLanguage.English : UiLanguage.Spanish;
+                try
+                {
+                    UiLanguage.SavePreference(desired);
+                    saved = desired;
+                    presentStatus(saved);
+                }
+                catch (Exception error)
+                {
+                    if (!IsSettingsError(error)) throw;
+                    restoring = true;
+                    spanish.IsChecked = saved == UiLanguage.Spanish;
+                    english.IsChecked = saved == UiLanguage.English;
+                    restoring = false;
+                    status.Text = UiLanguage.Text("No se pudo guardar el idioma.");
+                    status.Visibility = Visibility.Visible;
+                }
+            };
+            spanish.Checked += change;
+            english.Checked += change;
         }
 
         private void ReadProfile()
@@ -143,12 +188,13 @@ namespace KristalLauncher
             catch (Exception problem)
             {
                 if (!IsSettingsError(problem)) throw;
-                ShowError("No se pudo leer el perfil de inicio guardado.");
+                ShowError(UiLanguage.Text("No se pudo leer el perfil de inicio guardado."));
             }
         }
 
         private void SaveProfile(string localPath, bool useLocal)
         {
+            string previous = activeLocal;
             try
             {
                 using (RegistryKey key = Registry.CurrentUser.CreateSubKey(RegistryPath))
@@ -161,10 +207,13 @@ namespace KristalLauncher
             catch (Exception problem)
             {
                 if (!IsSettingsError(problem)) throw;
-                ShowError("No se pudo guardar el perfil de inicio.");
+                ShowError(UiLanguage.Text("No se pudo guardar el perfil de inicio."));
             }
 
             UpdateControls();
+            var changed = ProfileChanged;
+            if (changed != null && !string.Equals(previous, activeLocal, StringComparison.OrdinalIgnoreCase))
+                changed();
         }
 
         private void UpdateControls()
@@ -190,7 +239,7 @@ namespace KristalLauncher
                 string.Equals(Path.GetFileName(path), Installation.GameExecutableName, StringComparison.OrdinalIgnoreCase);
         }
 
-        private static bool IsSettingsError(Exception problem)
+        internal static bool IsSettingsError(Exception problem)
         {
             return problem is IOException || problem is UnauthorizedAccessException || problem is SecurityException;
         }

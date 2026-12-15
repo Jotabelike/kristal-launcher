@@ -88,7 +88,7 @@ namespace KristalLauncher
         internal async Task<NotificationAccount> ConnectAsync(string userName, SecureString password, CancellationToken cancel)
         {
             if (userName.Length < 3 || password.Length < 6)
-                throw new InvalidOperationException("Escribe el usuario y la contraseña de tu cuenta de Geometry Dash.");
+                throw new InvalidOperationException(UiLanguage.Text("Escribe el usuario y la contraseña de tu cuenta de Geometry Dash."));
 
             string credential = HashPassword(password);
             string deviceId = CreateDeviceId();
@@ -104,8 +104,8 @@ namespace KristalLauncher
                 !ReadNumber(parts[1], out player) || player == 0)
             {
                 if (response == "-11" || response == "-8" || response == "-9")
-                    throw new InvalidOperationException("Geometry Dash no aceptó el usuario o la contraseña.");
-                throw new InvalidOperationException("Geometry Dash no pudo conectar la cuenta. Inténtalo de nuevo.");
+                    throw new InvalidOperationException(UiLanguage.Text("Geometry Dash no aceptó el usuario o la contraseña."));
+                throw new InvalidOperationException(UiLanguage.Text("Geometry Dash no pudo conectar la cuenta. Inténtalo de nuevo."));
             }
             return new NotificationAccount(userName, account, player, credential, deviceId);
         }
@@ -121,7 +121,7 @@ namespace KristalLauncher
             }, cancel).ConfigureAwait(false);
 
             if (response == "-1")
-                throw new InvalidOperationException("Geometry Dash no devolvió las notificaciones. Puedes actualizar o volver a iniciar sesión desde Perfil.");
+                throw new InvalidOperationException(UiLanguage.Text("Geometry Dash no devolvió las notificaciones. Puedes actualizar o volver a iniciar sesión desde Perfil."));
             return Parse(response);
         }
 
@@ -166,7 +166,7 @@ namespace KristalLauncher
                 if (title.Length == 0 && description.Length == 0)
                     continue;
 
-                entries.Add(new GameNotification(title.Length > 0 ? title : "Notificación",
+                entries.Add(new GameNotification(title.Length > 0 ? title : UiLanguage.Text("Notificación"),
                     description, Field(values, "6"), Field(values, "7") == "1"));
             }
 

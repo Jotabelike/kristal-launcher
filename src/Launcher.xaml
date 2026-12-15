@@ -458,6 +458,7 @@
             <Setter Property="CaretBrush" Value="#EEF7FF" />
             <Setter Property="MinHeight" Value="34" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Tag" Value="Buscar mods…" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
@@ -465,7 +466,7 @@
                                 BorderThickness="1" CornerRadius="8">
                             <Grid Margin="10,0">
                                 <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
-                                <TextBlock x:Name="Placeholder" Text="Buscar mods…" Foreground="#ACC5DB"
+                                <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Foreground="#ACC5DB"
                                            Visibility="Collapsed" VerticalAlignment="Center" IsHitTestVisible="False" />
                             </Grid>
                         </Border>
@@ -682,6 +683,112 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+
+        <Geometry x:Key="MusicNoteGlyph">M7,19 V5 L19,2 V15 M7,17 C4,15 1,17 1,20 C1,23 7,23 7,19 M19,13 C16,11 13,13 13,16 C13,19 19,19 19,15</Geometry>
+        <Geometry x:Key="MusicPlayGlyph">M5,3 L17,10 5,17 Z</Geometry>
+        <Geometry x:Key="MusicPauseGlyph">M6,3 H9 V17 H6 Z M12,3 H15 V17 H12 Z</Geometry>
+        <Geometry x:Key="MusicHeartGlyph">M11,19 L2.7,10.4 C-0.7,6.6 4.9,1.5 8.3,5 L11,7.7 13.7,5 C17.1,1.5 22.7,6.6 19.3,10.4 Z</Geometry>
+
+        <Style x:Key="MusicPlayIcon" TargetType="Path">
+            <Setter Property="Data" Value="{StaticResource MusicPlayGlyph}" />
+            <Setter Property="Fill" Value="#EFF8FF" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" Value="True">
+                    <Setter Property="Data" Value="{StaticResource MusicPauseGlyph}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ActivityCapsuleToggle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource PlayFocus}" />
+            <Setter Property="Padding" Value="7,0,10,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Face" Background="{TemplateBinding Background}" CornerRadius="15" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#257CB4DC" /></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Background" Value="#4383AFE0" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ActivityProgress" TargetType="ProgressBar">
+            <Setter Property="Maximum" Value="100" />
+            <Setter Property="Background" Value="#43698EA9" />
+            <Setter Property="Foreground" Value="#B7E8FF" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid ClipToBounds="True">
+                            <Border x:Name="PART_Track" CornerRadius="3" Background="{TemplateBinding Background}" />
+                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="3" Background="{TemplateBinding Foreground}" />
+                            <Border x:Name="Glow" HorizontalAlignment="Left" Width="31" CornerRadius="3" Background="{TemplateBinding Foreground}" Visibility="Collapsed">
+                                <Border.RenderTransform><TranslateTransform X="-31" /></Border.RenderTransform>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsIndeterminate" Value="True">
+                                <Setter TargetName="PART_Indicator" Property="Visibility" Value="Hidden" />
+                                <Setter TargetName="Glow" Property="Visibility" Value="Visible" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard x:Name="Sweep">
+                                        <Storyboard RepeatBehavior="Forever">
+                                            <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                             From="-31" To="270" Duration="0:0:1.25" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions><RemoveStoryboard BeginStoryboardName="Sweep" /></Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="MusicToggle" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="MinHeight" Value="31" />
+            <Setter Property="Foreground" Value="#EDF7FF" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource PlayFocus}" />
+            <Setter Property="Padding" Value="9,3" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Surface" CornerRadius="7" Background="#262D4770" BorderBrush="{DynamicResource GlassRim}"
+                                BorderThickness="1" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource GlassTint}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource PlayTint}" />
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#C3BAE7FF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="MusicCover">
+            <Grid>
+                <Border CornerRadius="9" RenderOptions.BitmapScalingMode="HighQuality">
+                    <Border.Background><ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill" /></Border.Background>
+                </Border>
+                <Border CornerRadius="9" BorderBrush="#83D8EFFF" BorderThickness="1" IsHitTestVisible="False" />
+            </Grid>
+        </DataTemplate>
     </Window.Resources>
 
     <Border BorderThickness="1" CornerRadius="9" BorderBrush="{DynamicResource GlassRim}">
@@ -692,9 +799,7 @@
             </Grid.RowDefinitions>
 
             <Border Grid.RowSpan="2" Background="{DynamicResource DesktopTint}" CornerRadius="8" IsHitTestVisible="False" />
-            <Grid Grid.RowSpan="2" ClipToBounds="True" IsHitTestVisible="False">
-                <Border x:Name="CustomWallpaper" CornerRadius="8" />
-            </Grid>
+            <Border x:Name="CustomWallpaper" Grid.RowSpan="2" CornerRadius="8" IsHitTestVisible="False" />
             <Border x:Name="WallpaperShade" Grid.RowSpan="2" CornerRadius="8" Background="#A0050912"
                     Opacity="0" IsHitTestVisible="False" />
 
@@ -757,6 +862,7 @@
                                                 <RowDefinition Height="Auto" />
                                                 <RowDefinition Height="Auto" />
                                                 <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
                                                 <RowDefinition Height="*" />
                                                 <RowDefinition Height="Auto" />
                                                 <RowDefinition Height="Auto" />
@@ -799,17 +905,21 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Viewbox x:Name="HomeBrand" Margin="0,0,12,0" HorizontalAlignment="Left" VerticalAlignment="Top"
-                                         Stretch="Uniform" StretchDirection="DownOnly" RenderOptions.BitmapScalingMode="HighQuality">
-                                    <StackPanel Orientation="Horizontal">
-                                        <StackPanel.Effect>
-                                            <DropShadowEffect Color="#050D1A" Direction="270" ShadowDepth="3" BlurRadius="9" Opacity="0.85" />
-                                        </StackPanel.Effect>
-                                        <Rectangle x:Name="HomeBrandLogo" Width="58" Height="58" Margin="0,0,11,0" VerticalAlignment="Center" />
-                                        <TextBlock x:Name="HomeBrandName" Text="Kristal Launcher" FontFamily="Segoe UI Black, Arial Black, Segoe UI"
-                                                   FontSize="39" FontWeight="Black" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1" />
-                                    </StackPanel>
-                                </Viewbox>
+                                <StackPanel Margin="0,0,12,0" VerticalAlignment="Top">
+                                    <Viewbox x:Name="HomeBrand" HorizontalAlignment="Left" Stretch="Uniform" StretchDirection="DownOnly"
+                                             RenderOptions.BitmapScalingMode="HighQuality">
+                                        <StackPanel Orientation="Horizontal">
+                                            <StackPanel.Effect>
+                                                <DropShadowEffect Color="#050D1A" Direction="270" ShadowDepth="3" BlurRadius="9" Opacity="0.85" />
+                                            </StackPanel.Effect>
+                                            <Rectangle x:Name="HomeBrandLogo" Width="58" Height="58" Margin="0,0,11,0" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="HomeBrandName" Text="Kristal Launcher" FontFamily="Segoe UI Black, Arial Black, Segoe UI"
+                                                       FontSize="39" FontWeight="Black" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1" />
+                                        </StackPanel>
+                                    </Viewbox>
+                                    <TextBlock x:Name="GameVersions" Margin="2,4,0,0" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="#D5E7F6" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
                                 <Button x:Name="NotificationsToggle" Grid.Column="1" Style="{StaticResource NotificationIconButton}"
                                         VerticalAlignment="Top" AutomationProperties.Name="Notificaciones de Geometry Dash"
                                         ToolTip="Notificaciones">
@@ -1043,47 +1153,57 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Border Margin="0,0,8,8" CornerRadius="12" MinHeight="79" VerticalAlignment="Top"
+                                                <Border x:Name="ModCard" Margin="0,0,8,8" CornerRadius="12" MinHeight="79" VerticalAlignment="Top"
                                                         Background="{DynamicResource GlassTint}" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
                                                     <StackPanel>
-                                                        <ToggleButton x:Name="ExpandMod" IsChecked="{Binding Expanded, Mode=TwoWay}"
-                                                                      Style="{StaticResource GeodeCardToggle}" MinHeight="77"
-                                                                      AutomationProperties.Name="{Binding Name, StringFormat='Opciones de {0}'}">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions>
-                                                                    <ColumnDefinition Width="54" />
-                                                                    <ColumnDefinition Width="*" />
-                                                                </Grid.ColumnDefinitions>
-                                                                <Border Width="44" Height="44" CornerRadius="8" Background="#82101826"
-                                                                        BorderBrush="{DynamicResource GlassRim}" BorderThickness="1"
-                                                                        HorizontalAlignment="Left" VerticalAlignment="Top">
-                                                                    <Image x:Name="ModIcon" Source="{Binding Icon}" Margin="3" Stretch="Uniform"
-                                                                           RenderOptions.BitmapScalingMode="HighQuality" />
-                                                                </Border>
-                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                                    <DockPanel>
-                                                                        <Path DockPanel.Dock="Right" Margin="7,0,1,0" Data="M1,2 L5,6 L9,2"
-                                                                              Stroke="#BFDDF1" StrokeThickness="1.3" VerticalAlignment="Center"
-                                                                              RenderTransformOrigin="0.5,0.5" StrokeLineJoin="Round">
-                                                                            <Path.RenderTransform><RotateTransform x:Name="ModArrow" /></Path.RenderTransform>
-                                                                        </Path>
-                                                                        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold"
-                                                                                   Foreground="#F2F8FF" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
-                                                                    </DockPanel>
-                                                                    <DockPanel Margin="0,2,0,0">
-                                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Version}" Foreground="#CBE3F4"
-                                                                                   FontSize="12" Margin="8,0,0,0" MaxWidth="105"
-                                                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Version}" />
-                                                                        <TextBlock x:Name="ModDisabled" DockPanel.Dock="Right" Text="Desactivado"
-                                                                                   Visibility="Collapsed" Margin="6,0,0,0" FontSize="12" Foreground="#E9CAA7" />
-                                                                        <TextBlock x:Name="ModAuthors" Text="{Binding Developers}" Foreground="#CFDDEA" FontSize="12"
-                                                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Developers}" />
-                                                                    </DockPanel>
-                                                                    <TextBlock x:Name="ModDescription" Text="{Binding Description}" Margin="0,5,0,0" FontSize="12"
-                                                                               Foreground="#D9E8F5" TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" />
-                                                                </StackPanel>
-                                                            </Grid>
-                                                        </ToggleButton>
+                                                        <DockPanel>
+                                                            <Button x:Name="ViewInstalledMod" DockPanel.Dock="Right" Content="View"
+                                                                    Style="{StaticResource GeodeAction}" MinWidth="52" Margin="0,0,10,0"
+                                                                    VerticalAlignment="Center" AutomationProperties.Name="{Binding Name, StringFormat='Ver ficha de {0}'}" />
+                                                            <ToggleButton x:Name="ExpandMod" IsChecked="{Binding Expanded, Mode=TwoWay}"
+                                                                          Style="{StaticResource GeodeCardToggle}" MinHeight="77"
+                                                                          AutomationProperties.Name="{Binding Name, StringFormat='Opciones de {0}'}">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="54" />
+                                                                        <ColumnDefinition Width="*" />
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <Border Width="44" Height="44" CornerRadius="8" Background="#82101826"
+                                                                            BorderBrush="{DynamicResource GlassRim}" BorderThickness="1"
+                                                                            HorizontalAlignment="Left" VerticalAlignment="Top">
+                                                                        <Image x:Name="ModIcon" Source="{Binding Icon}" Margin="3" Stretch="Uniform"
+                                                                               RenderOptions.BitmapScalingMode="HighQuality" />
+                                                                    </Border>
+                                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                        <DockPanel>
+                                                                            <Path DockPanel.Dock="Right" Margin="7,0,1,0" Data="M1,2 L5,6 L9,2"
+                                                                                  Stroke="#BFDDF1" StrokeThickness="1.3" VerticalAlignment="Center"
+                                                                                  RenderTransformOrigin="0.5,0.5" StrokeLineJoin="Round">
+                                                                                <Path.RenderTransform><RotateTransform x:Name="ModArrow" /></Path.RenderTransform>
+                                                                            </Path>
+                                                                            <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold"
+                                                                                       Foreground="#F2F8FF" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                                                        </DockPanel>
+                                                                        <DockPanel Margin="0,2,0,0">
+                                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Version}" Foreground="#CBE3F4"
+                                                                                       FontSize="12" Margin="8,0,0,0" MaxWidth="105"
+                                                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Version}" />
+                                                                            <TextBlock x:Name="ModDisabled" DockPanel.Dock="Right" Text="Desactivado"
+                                                                                       Visibility="Collapsed" Margin="6,0,0,0" FontSize="12" Foreground="#E9CAA7" />
+                                                                            <TextBlock x:Name="ModAuthors" Text="{Binding Developers}" Foreground="#CFDDEA" FontSize="12"
+                                                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Developers}" />
+                                                                        </DockPanel>
+                                                                        <TextBlock x:Name="ModDescription" Text="{Binding Description}" Margin="0,5,0,0" FontSize="12"
+                                                                                   Foreground="#D9E8F5" TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" />
+                                                                        <Border x:Name="KristalExclusiveBadge" Visibility="Collapsed" HorizontalAlignment="Left"
+                                                                                Margin="0,4,0,0" Padding="6,1" CornerRadius="4" Background="#D2372914">
+                                                                            <TextBlock Text="Exclusivo de Kristal" FontSize="11" FontWeight="SemiBold"
+                                                                                       Foreground="#FFE2A2" TextTrimming="CharacterEllipsis" />
+                                                                        </Border>
+                                                                    </StackPanel>
+                                                                </Grid>
+                                                            </ToggleButton>
+                                                        </DockPanel>
                                                         <Border x:Name="ModActions" ClipToBounds="True" IsEnabled="False" Opacity="0"
                                                                 Margin="11,0" BorderBrush="{DynamicResource GlassRim}" BorderThickness="0,1,0,0">
                                                             <Border.LayoutTransform><ScaleTransform x:Name="ModReveal" ScaleY="0.001" /></Border.LayoutTransform>
@@ -1095,6 +1215,8 @@
                                                                             MinHeight="25" Padding="8,3" Margin="0,0,5,3" />
                                                                     <Button x:Name="RemoveMod" Content="Desinstalar" Style="{StaticResource GeodeRemoveAction}"
                                                                             Margin="0,0,5,3" AutomationProperties.Name="{Binding Name, StringFormat='Desinstalar {0}'}" />
+                                                                    <Button x:Name="ConfigureTranslation" Content="Configurar traducción" Style="{StaticResource GeodeAction}"
+                                                                            Visibility="Collapsed" MinHeight="25" Padding="8,3" Margin="0,0,0,3" />
                                                                     <Button x:Name="UpdateMod" Content="Actualizar" Style="{StaticResource GeodeAction}"
                                                                             Background="{DynamicResource PlayTint}" MinHeight="25" Padding="8,3" Margin="0,0,0,3"
                                                                             AutomationProperties.Name="{Binding Name, StringFormat='Actualizar {0}'}" />
@@ -1122,6 +1244,14 @@
                                                     <DataTrigger Binding="{Binding IsDisabled}" Value="True">
                                                         <Setter TargetName="ModDisabled" Property="Visibility" Value="Visible" />
                                                         <Setter TargetName="ToggleMod" Property="Content" Value="Reactivar" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsKristalExclusive}" Value="True">
+                                                        <Setter TargetName="ModCard" Property="BorderBrush" Value="#E5B95F" />
+                                                        <Setter TargetName="ModDescription" Property="Visibility" Value="Collapsed" />
+                                                        <Setter TargetName="KristalExclusiveBadge" Property="Visibility" Value="Visible" />
+                                                        <Setter TargetName="ToggleMod" Property="Visibility" Value="Collapsed" />
+                                                        <Setter TargetName="RemoveMod" Property="Visibility" Value="Collapsed" />
+                                                        <Setter TargetName="ConfigureTranslation" Property="Visibility" Value="Visible" />
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding IsChecked, ElementName=ExpandMod}" Value="True">
                                                         <Setter TargetName="ModActions" Property="IsEnabled" Value="True" />
@@ -1206,10 +1336,15 @@
                                                             <TextBlock Text="{Binding Description}" Foreground="#BDD0E0" FontSize="12"
                                                                        TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" />
                                                         </StackPanel>
-                                                        <Button Grid.Column="2" Content="{Binding ActionText}" IsEnabled="{Binding CanInstall}"
-                                                                Style="{StaticResource GeodeAction}" Background="{DynamicResource PlayTint}"
-                                                                VerticalAlignment="Center" MinWidth="77" Padding="8,4"
-                                                                AutomationProperties.Name="{Binding Name, StringFormat='Instalar {0}'}" />
+                                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Button x:Name="ViewIndexMod" Content="View" Style="{StaticResource GeodeAction}"
+                                                                    MinWidth="52" Padding="8,4" Margin="0,0,6,0"
+                                                                    AutomationProperties.Name="{Binding Name, StringFormat='Ver ficha de {0}'}" />
+                                                            <Button Content="{Binding ActionText}" IsEnabled="{Binding CanInstall}"
+                                                                    Style="{StaticResource GeodeAction}" Background="{DynamicResource PlayTint}"
+                                                                    MinWidth="77" Padding="8,4"
+                                                                    AutomationProperties.Name="{Binding Name, StringFormat='Instalar {0}'}" />
+                                                        </StackPanel>
                                                     </Grid>
                                                 </Border>
                                                 <DataTemplate.Triggers>
@@ -1231,14 +1366,302 @@
                     <TabItem.Header>
                         <Path Style="{StaticResource NavigationGlyph}" Data="{StaticResource ServersGlyph}" />
                     </TabItem.Header>
-                    <StackPanel Margin="30,27,24,0" VerticalAlignment="Top">
-                        <TextBlock Text="GDPS Switcher" Style="{StaticResource PageTitle}" />
-                        <TextBlock Text="Sin servidores configurados" FontSize="14" Foreground="#AEC6DB"
-                                   TextWrapping="Wrap" Margin="0,10,0,0" />
-                    </StackPanel>
+                    <Grid Margin="26,23,22,16" MaxWidth="1100">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="0,0,0,14">
+                            <Button x:Name="GdpsReload" DockPanel.Dock="Right" Content="Recargar lista" Style="{StaticResource GeodeAction}" />
+                            <TextBlock Text="GDPS Switcher" Style="{StaticResource PageTitle}" />
+                        </DockPanel>
+                        <Border Grid.Row="1" Padding="12" Margin="0,0,0,9" CornerRadius="12" BorderThickness="1"
+                                Background="{DynamicResource GlassTint}" BorderBrush="{DynamicResource GlassRim}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="3*" />
+                                    <ColumnDefinition Width="5*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="GdpsName" Style="{StaticResource GlassSearch}" Tag="Nombre del servidor"
+                                         AutomationProperties.Name="Nombre del servidor" MaxLength="64" Margin="0,0,8,0" />
+                                <TextBox x:Name="GdpsAddress" Grid.Column="1" Style="{StaticResource GlassSearch}" Tag="URL base del GDPS"
+                                         AutomationProperties.Name="URL base del GDPS" MaxLength="512" Margin="0,0,8,0" />
+                                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                    <Button x:Name="GdpsAdd" Content="Añadir servidor" Background="{DynamicResource PlayTint}"
+                                            Style="{StaticResource GeodeAction}" MinHeight="34" />
+                                    <Button x:Name="GdpsCancelEdit" Content="Cancelar" Visibility="Collapsed" Margin="6,0,0,0"
+                                            Style="{StaticResource GeodeAction}" MinHeight="34" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <TextBlock x:Name="GdpsStatus" Grid.Row="2" Foreground="#E1EDF8" TextWrapping="Wrap"
+                                   Margin="2,0,0,8" AutomationProperties.LiveSetting="Polite" />
+                        <ScrollViewer x:Name="GdpsScroll" Grid.Row="3" Style="{StaticResource GlassScrollViewer}" AutomationProperties.Name="Servidores GDPS">
+                            <ItemsControl x:Name="GdpsList" Margin="0,0,2,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border x:Name="GdpsCard" CornerRadius="12" BorderThickness="1" Background="{DynamicResource GlassTint}"
+                                                BorderBrush="{DynamicResource GlassRim}" Margin="0,0,0,8" Padding="12,10">
+                                            <DockPanel>
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                                                    <TextBlock x:Name="GdpsSelected" Text="Seleccionado" Foreground="#A3F4D8" FontWeight="SemiBold"
+                                                               VerticalAlignment="Center" Margin="10,0" Visibility="Collapsed" />
+                                                    <Button x:Name="GdpsSelect" Content="Seleccionar" Style="{StaticResource GeodeAction}"
+                                                            AutomationProperties.Name="{Binding Name, StringFormat='Seleccionar {0}'}" />
+                                                    <Button x:Name="GdpsEdit" Content="Editar" Style="{StaticResource GeodeAction}"
+                                                            Margin="6,0,0,0" AutomationProperties.Name="{Binding Name, StringFormat='Editar {0}'}" />
+                                                    <Button x:Name="GdpsRemove" Content="Quitar" Style="{StaticResource GeodeRemoveAction}"
+                                                            Margin="6,0,0,0" AutomationProperties.Name="{Binding Name, StringFormat='Quitar {0}'}" />
+                                                </StackPanel>
+                                                <Border x:Name="GdpsIcon" DockPanel.Dock="Left" Width="37" Height="37" CornerRadius="8" Margin="0,0,10,0"
+                                                        Background="#55142639" BorderThickness="1" BorderBrush="{DynamicResource GlassRim}">
+                                                    <Path Data="{StaticResource ServersGlyph}" Width="21" Height="21" Stretch="Uniform" Stroke="#D3EEFD"
+                                                          StrokeThickness="1.4" StrokeLineJoin="Round" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="#F2F8FF"
+                                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                                    <TextBlock Text="{Binding Address}" FontSize="12" Foreground="#BCD3E8" Margin="0,3,0,0"
+                                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Address}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsOfficial}" Value="True">
+                                                <Setter TargetName="GdpsRemove" Property="Visibility" Value="Collapsed" />
+                                                <Setter TargetName="GdpsEdit" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter TargetName="GdpsCard" Property="BorderBrush" Value="#8DAEECDF" />
+                                                <Setter TargetName="GdpsIcon" Property="Background" Value="#4B397367" />
+                                                <Setter TargetName="GdpsSelected" Property="Visibility" Value="Visible" />
+                                                <Setter TargetName="GdpsRemove" Property="Visibility" Value="Collapsed" />
+                                                <Setter TargetName="GdpsSelect" Property="Content" Value="Preparar perfil" />
+                                            </DataTrigger>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding IsOfficial}" Value="True" />
+                                                    <Condition Binding="{Binding IsSelected}" Value="True" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter TargetName="GdpsSelect" Property="Visibility" Value="Collapsed" />
+                                            </MultiDataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
                 </TabItem>
 
-                <TabItem x:Name="ThemesTab" Grid.Row="4" AutomationProperties.Name="Temas" ToolTip="Temas">
+                <TabItem x:Name="MusicTab" Grid.Row="3" AutomationProperties.Name="Música" ToolTip="Música">
+                    <TabItem.Header>
+                        <Path Style="{StaticResource NavigationGlyph}" Data="{StaticResource MusicNoteGlyph}" />
+                    </TabItem.Header>
+                    <Grid Margin="24,19,20,18" MaxWidth="1220">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="0,0,0,12">
+                            <Button x:Name="MusicRefresh" DockPanel.Dock="Right" Content="Actualizar" Style="{StaticResource GeodeAction}"
+                                    VerticalAlignment="Center" MinWidth="95" />
+                            <StackPanel>
+                                <TextBlock Text="Música" Style="{StaticResource PageTitle}" />
+                                <TextBlock x:Name="MusicCount" FontSize="12" Foreground="#BDD8EB" Margin="0,1,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <DockPanel Grid.Row="1" Margin="0,0,0,10">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                                <ToggleButton x:Name="MusicFavorites" Content="Favoritas" Style="{StaticResource MusicToggle}" MinWidth="84" />
+                                <Button x:Name="MusicSort" Content="Recientes" Style="{StaticResource GeodeAction}" MinWidth="82" Margin="6,0,0,0"
+                                        ToolTip="Cambiar orden de las canciones" />
+                            </StackPanel>
+                            <TextBox x:Name="MusicSearch" Style="{StaticResource GlassSearch}" Tag="Buscar canción, artista o ID…"
+                                     AutomationProperties.Name="Buscar canciones" />
+                        </DockPanel>
+
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="203" />
+                            </Grid.ColumnDefinitions>
+                            <Border Padding="5,4,3,4" CornerRadius="12" Background="#6A101B2B" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                <Grid>
+                                    <ListBox x:Name="MusicList" Background="Transparent" BorderThickness="0" Foreground="#EDF7FF"
+                                             VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"
+                                             AutomationProperties.Name="Canciones descargadas">
+                                        <ListBox.Template>
+                                            <ControlTemplate TargetType="ListBox">
+                                                <ScrollViewer x:Name="MusicListScroll" Style="{StaticResource GlassScrollViewer}" CanContentScroll="True"
+                                                              VerticalScrollBarVisibility="Visible" Focusable="False">
+                                                    <ItemsPresenter />
+                                                </ScrollViewer>
+                                            </ControlTemplate>
+                                        </ListBox.Template>
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                                <Setter Property="FocusVisualStyle" Value="{StaticResource PlayFocus}" />
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="ListBoxItem">
+                                                            <Border x:Name="Row" CornerRadius="9" Background="Transparent" Margin="2,1,4,1">
+                                                                <ContentPresenter />
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="Row" Property="Background" Value="#36426080" />
+                                                                </Trigger>
+                                                                <Trigger Property="IsSelected" Value="True">
+                                                                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource GlassTint}" />
+                                                                </Trigger>
+                                                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource PlayTint}" />
+                                                                </DataTrigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Height="56" Margin="6,1,6,1">
+                                                    <ContentControl DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource MusicCover}"
+                                                                    Width="44" Height="44" Margin="0,0,9,0" />
+                                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="7,0,0,0">
+                                                        <Button x:Name="MusicRowFavorite" Width="29" MinHeight="29" Padding="4" Margin="0,0,5,0"
+                                                                Style="{StaticResource GeodeAction}" ToolTip="Marcar como favorita" AutomationProperties.Name="Marcar como favorita">
+                                                            <Path x:Name="Heart" Data="{StaticResource MusicHeartGlyph}" Width="13" Height="13" Stretch="Uniform"
+                                                                  Stroke="#DCEFFF" StrokeThickness="1.3" StrokeLineJoin="Round" />
+                                                        </Button>
+                                                        <Button x:Name="MusicRowPlay" Width="30" MinHeight="29" Padding="5" Style="{StaticResource GeodeAction}"
+                                                                Tag="{Binding IsPlaying}" ToolTip="Reproducir o pausar" AutomationProperties.Name="Reproducir o pausar">
+                                                            <Path Style="{StaticResource MusicPlayIcon}" Width="11" Height="12" />
+                                                        </Button>
+                                                    </StackPanel>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Title}" ToolTip="{Binding Title}" TextTrimming="CharacterEllipsis"
+                                                                   FontSize="14" FontWeight="SemiBold" Foreground="#F0F8FF" />
+                                                        <DockPanel Margin="0,2,0,0">
+                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Id, StringFormat='ID {0}'}" Foreground="#B2CDE3"
+                                                                       FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="{Binding Artist}" ToolTip="{Binding Artist}" TextTrimming="CharacterEllipsis"
+                                                                       FontSize="12" Foreground="#BBD5E8" />
+                                                        </DockPanel>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                        <Setter TargetName="Heart" Property="Fill" Value="#F2A4CB" />
+                                                        <Setter TargetName="Heart" Property="Stroke" Value="#F2A4CB" />
+                                                        <Setter TargetName="MusicRowFavorite" Property="ToolTip" Value="Quitar de favoritas" />
+                                                        <Setter TargetName="MusicRowFavorite" Property="AutomationProperties.Name" Value="Quitar de favoritas" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <TextBlock x:Name="MusicEmpty" Text="Buscando canciones descargadas…" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Foreground="#CBE0F0" TextWrapping="Wrap" TextAlignment="Center" Margin="18" IsHitTestVisible="False" />
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Column="1" Margin="10,0,0,0" Padding="12,10" CornerRadius="12" BorderThickness="1"
+                                    Background="{DynamicResource GlassTint}" BorderBrush="{DynamicResource GlassRim}">
+                                <Grid x:Name="MusicNowPlaying">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Viewbox StretchDirection="DownOnly" Margin="0,0,0,7">
+                                        <Grid Width="156" Height="156">
+                                            <Border CornerRadius="9" Background="#49466189" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1" />
+                                            <Path Data="{StaticResource MusicNoteGlyph}" Width="41" Height="48" Stretch="Uniform" Stroke="#BCE7F9FF"
+                                                  StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <ContentControl x:Name="MusicNowCover" Content="{Binding}" ContentTemplate="{StaticResource MusicCover}"
+                                                            RenderTransformOrigin="0.5,0.5">
+                                                <ContentControl.RenderTransform><ScaleTransform /></ContentControl.RenderTransform>
+                                            </ContentControl>
+                                        </Grid>
+                                    </Viewbox>
+                                    <StackPanel Grid.Row="1">
+                                        <TextBlock x:Name="MusicNowTitle" Text="Elige una canción" FontSize="15" FontWeight="SemiBold" Foreground="#F1F8FF"
+                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                        <TextBlock x:Name="MusicNowArtist" Foreground="#C5DEEF" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                        <DockPanel Margin="0,6,0,0" Visibility="{Binding Visibility, ElementName=MusicCopyId}">
+                                            <Button x:Name="MusicCopyId" DockPanel.Dock="Left" Content="Copiar ID" Visibility="Collapsed"
+                                                    Style="{StaticResource GeodeAction}" MinHeight="24" Padding="7,2" />
+                                            <TextBlock Text="{Binding Id, StringFormat='ID {0}'}" Foreground="#C5DEEF" FontSize="11"
+                                                       Margin="8,0,0,0" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Border Grid.Row="3" Margin="0,10,0,0" Padding="12,6,12,7" CornerRadius="12"
+                                Background="{DynamicResource GlassTint}" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,3">
+                                    <TextBlock x:Name="MusicElapsed" DockPanel.Dock="Left" Text="0:00" Width="37" Foreground="#D9EBF8" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="MusicDuration" DockPanel.Dock="Right" Text="0:00" Width="37" TextAlignment="Right"
+                                               Foreground="#D9EBF8" VerticalAlignment="Center" />
+                                    <Slider x:Name="MusicSeek" Style="{StaticResource OpacitySlider}" IsMoveToPointEnabled="True" Maximum="1"
+                                            AutomationProperties.Name="Posición de reproducción" />
+                                </DockPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="MusicStatus" Foreground="#D1E5F5" FontSize="12" Margin="0,0,8,0" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" AutomationProperties.LiveSetting="Polite" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <ToggleButton x:Name="MusicShuffle" Width="30" Padding="3" Style="{StaticResource MusicToggle}" ToolTip="Aleatorio" AutomationProperties.Name="Aleatorio">
+                                            <Path Width="14" Height="12" Stretch="Uniform" Stroke="#DCEEFF" StrokeThickness="1.5" StrokeLineJoin="Round"
+                                                  Data="M1,4 H4 C7,4 9,12 12,12 H17 M14,9 L17,12 14,15 M1,12 H4 C7,12 9,4 12,4 H17 M14,1 L17,4 14,7" />
+                                        </ToggleButton>
+                                        <Button x:Name="MusicPrevious" Width="31" Margin="5,0" Padding="4" Style="{StaticResource GeodeAction}" ToolTip="Canción anterior" AutomationProperties.Name="Canción anterior">
+                                            <Path Width="12" Height="11" Stretch="Uniform" Fill="#EAF6FF" Data="M2,2 H4 V16 H2 Z M17,2 L5,9 17,16 Z" />
+                                        </Button>
+                                        <Button x:Name="MusicPlayPause" Width="48" Height="35" Padding="7" Style="{StaticResource GeodeAction}" Background="{DynamicResource PlayTint}">
+                                            <Path Style="{StaticResource MusicPlayIcon}" Width="15" Height="15" />
+                                        </Button>
+                                        <Button x:Name="MusicNext" Width="31" Margin="5,0" Padding="4" Style="{StaticResource GeodeAction}" ToolTip="Canción siguiente" AutomationProperties.Name="Canción siguiente">
+                                            <Path Width="12" Height="11" Stretch="Uniform" Fill="#EAF6FF" Data="M15,2 H17 V16 H15 Z M2,2 L14,9 2,16 Z" />
+                                        </Button>
+                                        <Button x:Name="MusicRepeat" Width="30" Padding="4" FontSize="16">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource GeodeAction}">
+                                                    <Setter Property="Background" Value="#42304769" />
+                                                    <Style.Triggers>
+                                                        <Trigger Property="Tag" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource PlayTint}" />
+                                                        </Trigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                    </StackPanel>
+                                    <DockPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="105" Margin="9,0,0,0">
+                                        <Path DockPanel.Dock="Left" Width="15" Height="13" Margin="0,0,7,0" Stretch="Uniform" Stroke="#DCEEFF" StrokeThickness="1.5"
+                                              Data="M1,7 H5 L10,2 V16 L5,11 H1 Z M13,5 C17,7 17,11 13,13" />
+                                        <Slider x:Name="MusicVolume" Style="{StaticResource OpacitySlider}" Maximum="100" Value="65" IsMoveToPointEnabled="True"
+                                                AutomationProperties.Name="Volumen" />
+                                    </DockPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <TabItem x:Name="ThemesTab" Grid.Row="5" AutomationProperties.Name="Temas" ToolTip="Temas">
                     <TabItem.Header>
                         <Path x:Name="ThemesIcon" Style="{StaticResource NavigationGlyph}" Data="{StaticResource ThemesGlyph}" />
                     </TabItem.Header>
@@ -1408,7 +1831,7 @@
                                                 <Slider x:Name="BackgroundBlurStrength" Grid.Row="1" Grid.ColumnSpan="2" Maximum="100"
                                                         IsSnapToTickEnabled="True" TickFrequency="1" LargeChange="10" Margin="0,5,0,0"
                                                         Style="{StaticResource OpacitySlider}" AutomationProperties.Name="Intensidad del desenfoque del fondo"
-                                                        ToolTip="Ajusta cuánto acrílico del escritorio se ve y el desenfoque de la imagen personalizada." />
+                                                        ToolTip="Ajusta cuánto se mezcla el acrílico del escritorio con el fondo de Kristal." />
                                             </Grid>
                                         </StackPanel>
                                     </Border>
@@ -1420,7 +1843,7 @@
                     </ScrollViewer>
                 </TabItem>
 
-                <TabItem x:Name="SettingsTab" Grid.Row="5" AutomationProperties.Name="Ajustes" ToolTip="Ajustes">
+                <TabItem x:Name="SettingsTab" Grid.Row="6" AutomationProperties.Name="Ajustes" ToolTip="Ajustes">
                     <TabItem.Header>
                         <Path Style="{StaticResource NavigationGlyph}" Data="{StaticResource SettingsGlyph}" />
                     </TabItem.Header>
@@ -1439,16 +1862,44 @@
                             <TextBlock x:Name="LocalGamePath" Foreground="#BBD2E7" TextWrapping="Wrap" Margin="19,0,0,0" />
                             <TextBlock x:Name="LaunchSettingsError" Visibility="Collapsed" Foreground="#FFD2CA" TextWrapping="Wrap"
                                        AutomationProperties.LiveSetting="Polite" Margin="0,10,0,0" />
+                            <TextBlock Text="Traducción del juego" Style="{StaticResource ThemeHeading}" Margin="0,22,0,9" />
+                            <Border Padding="12,10" CornerRadius="12" Background="{DynamicResource GlassTint}"
+                                    BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                <DockPanel>
+                                    <Grid DockPanel.Dock="Right" Width="48" Height="48" Margin="12,0,0,0" VerticalAlignment="Center"
+                                          ToolTip="Avance de la traducción" AutomationProperties.Name="50 % de traducción">
+                                        <Ellipse Width="42" Height="42" Stroke="#5878A0B9" StrokeThickness="3" />
+                                        <Path Data="M24,3 A21,21 0 0 1 24,45" Stroke="#A9E4FF" StrokeThickness="3"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                        <TextBlock Text="50%" Foreground="#F0F9FF" FontSize="12" FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <CheckBox x:Name="SpanishGameEnabled" Content="Español en Geometry Dash" IsEnabled="False"
+                                                  Style="{StaticResource EffectToggle}" FontSize="14" FontWeight="SemiBold" />
+                                        <TextBlock Text="En desarrollo" Foreground="#BFD8EB" FontSize="12" Margin="0,4,0,0" />
+                                        <TextBlock x:Name="SpanishGameStatus" Foreground="#C4DDF0" FontSize="12" Margin="0,5,0,0"
+                                                   TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
                             <TextBlock Text="Sonido" Style="{StaticResource ThemeHeading}" Margin="0,22,0,12" />
                             <CheckBox x:Name="ButtonSoundEnabled" Content="Sonido de los botones" Foreground="#EEF7FF"
                                       HorizontalAlignment="Left" />
                             <TextBlock x:Name="ButtonSoundStatus" Visibility="Collapsed" Foreground="#BBD2E7" TextWrapping="Wrap"
                                        AutomationProperties.LiveSetting="Polite" Margin="0,8,0,0" />
+                            <TextBlock Text="Idioma" Style="{StaticResource ThemeHeading}" Margin="0,22,0,12" />
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="SpanishLanguage" GroupName="InterfaceLanguage" Content="Español" Foreground="#EEF7FF" Margin="0,0,18,0" />
+                                <RadioButton x:Name="EnglishLanguage" GroupName="InterfaceLanguage" Content="English" Foreground="#EEF7FF" />
+                            </StackPanel>
+                            <TextBlock x:Name="LanguageStatus" Visibility="Collapsed" Foreground="#BBD2E7" TextWrapping="Wrap"
+                                       AutomationProperties.LiveSetting="Polite" Margin="0,8,0,0" />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
 
-                <TabItem x:Name="ProfileTab" Grid.Row="6" AutomationProperties.Name="Perfil" ToolTip="Perfil">
+                <TabItem x:Name="ProfileTab" Grid.Row="7" AutomationProperties.Name="Perfil" ToolTip="Perfil">
                     <TabItem.Header>
                         <Grid Width="34" Height="32">
                             <Path x:Name="ProfileNavigationGlyph" Style="{StaticResource NavigationGlyph}" Data="{StaticResource ProfileGlyph}" />
@@ -1550,6 +2001,244 @@
                     </ScrollViewer>
                 </TabItem>
             </TabControl>
+
+            <Border x:Name="GeodeDetailsOverlay" Grid.Row="1" Visibility="Collapsed" Background="#B307101C" CornerRadius="0,0,8,8"
+                    KeyboardNavigation.TabNavigation="Cycle" AutomationProperties.Name="Ficha del mod">
+                <Border Margin="24,18" MaxWidth="1000" Padding="17,14,17,17" CornerRadius="15"
+                        BorderBrush="{DynamicResource GlassRim}" BorderThickness="1" Background="#F3122032">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="0,0,0,13">
+                            <Button x:Name="GeodeDetailsClose" DockPanel.Dock="Right" Content="✕" Width="33" MinHeight="31"
+                                    Style="{StaticResource GeodeAction}" Margin="10,0,0,0" VerticalAlignment="Top"
+                                    ToolTip="Cerrar (Esc)" AutomationProperties.Name="Cerrar ficha del mod" />
+                            <Border DockPanel.Dock="Left" Width="49" Height="49" CornerRadius="9" Margin="0,0,12,0"
+                                    Background="{DynamicResource GlassTint}" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                <Image x:Name="GeodeDetailsIcon" Margin="5" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="GeodeDetailsTitle" FontSize="23" FontWeight="SemiBold" Foreground="#F0F7FF"
+                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                           AutomationProperties.HeadingLevel="Level1" />
+                                <TextBlock x:Name="GeodeDetailsAuthor" FontSize="13" Foreground="#BBD7EB" TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="235" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Margin="0,0,12,0" Padding="11,9" CornerRadius="11" Background="{DynamicResource GlassTint}"
+                                    BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                <ScrollViewer x:Name="GeodeDetailsDataScroll" Style="{StaticResource GlassScrollViewer}"
+                                              Focusable="True" AutomationProperties.Name="Datos del mod">
+                                    <StackPanel Margin="0,0,5,0">
+                                        <TextBlock x:Name="GeodeDetailsId" Foreground="#AEC9E0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,13" />
+                                        <DockPanel Margin="0,0,0,8">
+                                            <TextBlock x:Name="GeodeDetailsVersion" DockPanel.Dock="Right" Margin="8,0,0,0" MaxWidth="133"
+                                                       FontWeight="SemiBold" Foreground="#F0F7FF" TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                            <TextBlock Text="Versión" Foreground="#CADFF0" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,0,8">
+                                            <TextBlock x:Name="GeodeDetailsDownloads" DockPanel.Dock="Right" FontWeight="SemiBold" Foreground="#F0F7FF" />
+                                            <TextBlock Text="Descargas" Foreground="#CADFF0" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,0,8">
+                                            <TextBlock x:Name="GeodeDetailsReleased" DockPanel.Dock="Right" Foreground="#F0F7FF" />
+                                            <TextBlock Text="Publicado" Foreground="#CADFF0" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,0,8">
+                                            <TextBlock x:Name="GeodeDetailsUpdated" DockPanel.Dock="Right" Foreground="#F0F7FF" />
+                                            <TextBlock Text="Actualizado" Foreground="#CADFF0" />
+                                        </DockPanel>
+                                        <TextBlock x:Name="GeodeDetailsState" FontWeight="SemiBold" Foreground="#ABE1FF" TextWrapping="Wrap"
+                                                   Margin="0,3,0,0" />
+                                        <StackPanel x:Name="GeodeDetailsTagsGroup" Visibility="Collapsed" Margin="0,13,0,0">
+                                            <TextBlock Text="Etiquetas" Foreground="#CADFF0" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                            <ItemsControl x:Name="GeodeDetailsTags">
+                                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border CornerRadius="5" Padding="6,2" Margin="0,0,5,5" Background="#51416181"
+                                                                BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                                            <TextBlock Text="{Binding}" FontSize="11" Foreground="#E1F0FA" />
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                        <Button x:Name="GeodeDetailsWebsite" Content="Ver en Geode ↗" Style="{StaticResource GeodeAction}"
+                                                HorizontalAlignment="Left" Margin="0,14,0,0" Visibility="Collapsed" />
+                                        <TextBlock x:Name="GeodeDetailsStatus" Foreground="#C1D8EA" FontSize="12" TextWrapping="Wrap"
+                                                   Margin="0,10,0,0" AutomationProperties.LiveSetting="Polite" />
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Border>
+
+                            <TabControl x:Name="GeodeDetailsTabs" Grid.Column="1" TabStripPlacement="Top" SelectedIndex="0"
+                                        ItemContainerStyle="{StaticResource GeodeCategory}" AutomationProperties.Name="Información del mod">
+                                <TabControl.Template>
+                                    <ControlTemplate TargetType="TabControl">
+                                        <Grid>
+                                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                            <Grid Margin="0,0,-5,8">
+                                                <Border x:Name="SelectionCapsule" Width="1" Height="36" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                        CornerRadius="9" Visibility="Hidden" IsHitTestVisible="False" Background="{DynamicResource GlassTint}"
+                                                        BorderBrush="{DynamicResource GlassRim}" BorderThickness="1" />
+                                                <UniformGrid Columns="2" IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                            </Grid>
+                                            <Border Grid.Row="1" Padding="12,10,8,10" CornerRadius="11" Background="#7E0B1422"
+                                                    BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                                <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
+                                            </Border>
+                                        </Grid>
+                                    </ControlTemplate>
+                                </TabControl.Template>
+                                <TabItem Header="Descripción">
+                                    <ScrollViewer x:Name="GeodeDescriptionScroll" Style="{StaticResource GlassScrollViewer}" Focusable="True"
+                                                  AutomationProperties.Name="Descripción del mod">
+                                        <TextBlock x:Name="GeodeDetailsDescription" FontSize="14" Foreground="#E2EFF9" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                    </ScrollViewer>
+                                </TabItem>
+                                <TabItem Header="Cambios">
+                                    <ScrollViewer x:Name="GeodeChangesScroll" Style="{StaticResource GlassScrollViewer}" Focusable="True"
+                                                  AutomationProperties.Name="Historial de cambios">
+                                        <TextBlock x:Name="GeodeDetailsChanges" FontSize="14" Foreground="#E2EFF9" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                    </ScrollViewer>
+                                </TabItem>
+                            </TabControl>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Border>
+
+            <StackPanel Grid.RowSpan="2" Orientation="Horizontal" Margin="224,6,122,0" HorizontalAlignment="Center" VerticalAlignment="Top">
+                <Border x:Name="MusicCapsule" Margin="0,0,4,0" Width="210" Height="33" VerticalAlignment="Top"
+                        CornerRadius="16" BorderThickness="1" Background="#F0111B2D" BorderBrush="{DynamicResource GlassRim}"
+                        ClipToBounds="True" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Local"
+                        AutomationProperties.Name="Canción actual" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="31" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <Border Grid.RowSpan="2" CornerRadius="15" Background="{DynamicResource GlassTint}" IsHitTestVisible="False" />
+                        <ToggleButton x:Name="MusicCapsuleToggle" Style="{StaticResource ActivityCapsuleToggle}"
+                                      ToolTip="Mostrar controles de música" AutomationProperties.Name="Mostrar controles de música">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="22" /><ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource PlayTint}"
+                                        BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                    <Path Data="{StaticResource MusicNoteGlyph}" Width="11" Height="12" Stretch="Uniform" Stroke="#EEFAFF"
+                                          StrokeThickness="1.15" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                </Border>
+                                <Grid x:Name="MusicCapsuleSummary" Grid.Column="1">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="17" /><ColumnDefinition Width="13" /></Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="MusicCapsuleTitle" Margin="7,0,5,0" Foreground="#F0F8FF" FontSize="12"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                                        <Rectangle x:Name="MusicEqualizerLeft" Width="2.4" Height="10" RadiusX="1" RadiusY="1" VerticalAlignment="Bottom"
+                                                   Fill="#B4EBFF" RenderTransformOrigin="0.5,1">
+                                            <Rectangle.RenderTransform><ScaleTransform ScaleY="0.42" /></Rectangle.RenderTransform>
+                                        </Rectangle>
+                                        <Rectangle x:Name="MusicEqualizerMiddle" Width="2.4" Height="12" RadiusX="1" RadiusY="1" Margin="2,0"
+                                                   VerticalAlignment="Bottom" Fill="#B4EBFF" RenderTransformOrigin="0.5,1">
+                                            <Rectangle.RenderTransform><ScaleTransform ScaleY="0.55" /></Rectangle.RenderTransform>
+                                        </Rectangle>
+                                        <Rectangle x:Name="MusicEqualizerRight" Width="2.4" Height="9" RadiusX="1" RadiusY="1" VerticalAlignment="Bottom"
+                                                   Fill="#B4EBFF" RenderTransformOrigin="0.5,1">
+                                            <Rectangle.RenderTransform><ScaleTransform ScaleY="0.36" /></Rectangle.RenderTransform>
+                                        </Rectangle>
+                                    </StackPanel>
+                                    <Path x:Name="MusicCapsuleArrow" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Data="M1,1 L5,5 9,1" Stroke="#C4DEF2" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round" RenderTransformOrigin="0.5,0.5">
+                                        <Path.RenderTransform><RotateTransform /></Path.RenderTransform>
+                                    </Path>
+                                </Grid>
+                            </Grid>
+                        </ToggleButton>
+                        <Grid x:Name="MusicCapsuleControls" Grid.Row="1" Margin="11,1,11,9" Visibility="Collapsed" Opacity="0">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                            <TextBlock x:Name="MusicCapsuleArtist" Foreground="#C5DEEF" FontSize="12" TextTrimming="CharacterEllipsis"
+                                       HorizontalAlignment="Center" Margin="3,0,3,4" />
+                            <DockPanel Grid.Row="1" Margin="1,0,1,5">
+                                <TextBlock x:Name="MusicCapsuleElapsed" DockPanel.Dock="Left" Text="0:00" Foreground="#CDE6F5" FontSize="11"
+                                           Width="34" VerticalAlignment="Center" />
+                                <TextBlock x:Name="MusicCapsuleDuration" DockPanel.Dock="Right" Text="0:00" Foreground="#CDE6F5" FontSize="11"
+                                           Width="34" TextAlignment="Right" VerticalAlignment="Center" />
+                                <Slider x:Name="MusicCapsulePosition" Style="{StaticResource OpacitySlider}" Height="20" Minimum="0" Maximum="1"
+                                        IsMoveToPointEnabled="True" AutomationProperties.Name="Posición de reproducción" />
+                            </DockPanel>
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Button x:Name="MusicCapsulePrevious" Width="33" MinHeight="28" Padding="4" Style="{StaticResource GeodeAction}"
+                                        ToolTip="Canción anterior" AutomationProperties.Name="Canción anterior">
+                                    <Path Width="12" Height="11" Stretch="Uniform" Fill="#EAF6FF" Data="M2,2 H4 V16 H2 Z M17,2 L5,9 17,16 Z" />
+                                </Button>
+                                <Button x:Name="MusicCapsulePlayPause" Width="45" MinHeight="30" Margin="7,0" Padding="6"
+                                        Style="{StaticResource GeodeAction}" Background="{DynamicResource PlayTint}">
+                                    <Path Style="{StaticResource MusicPlayIcon}" Width="13" Height="13" />
+                                </Button>
+                                <Button x:Name="MusicCapsuleNext" Width="33" MinHeight="28" Padding="4" Style="{StaticResource GeodeAction}"
+                                        ToolTip="Canción siguiente" AutomationProperties.Name="Canción siguiente">
+                                    <Path Width="12" Height="11" Stretch="Uniform" Fill="#EAF6FF" Data="M15,2 H17 V16 H15 Z M2,2 L14,9 2,16 Z" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="DownloadCapsule" Margin="4,0,0,0" Width="155" Height="33" VerticalAlignment="Top"
+                        CornerRadius="16" BorderThickness="1" Background="#F0111B2D" BorderBrush="{DynamicResource GlassRim}"
+                        ClipToBounds="True" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Local"
+                        AutomationProperties.Name="Descarga de Geode" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="31" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <Border Grid.RowSpan="2" CornerRadius="15" Background="{DynamicResource GlassTint}" IsHitTestVisible="False" />
+                        <ToggleButton x:Name="DownloadCapsuleToggle" Style="{StaticResource ActivityCapsuleToggle}"
+                                      ToolTip="Mostrar progreso de descarga" AutomationProperties.Name="Mostrar progreso de descarga">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="22" /><ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource PlayTint}"
+                                        BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                    <Path x:Name="DownloadCapsuleIcon" Data="M6,1 V9 M2,5 L6,9 10,5 M2,11 H10" Width="11" Height="12" Stretch="Uniform" Stroke="#EEFAFF"
+                                          StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                </Border>
+                                <Grid x:Name="DownloadCapsuleSummary" Grid.Column="1">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="13" /></Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="DownloadCapsuleTitle" Margin="7,0,5,0" Foreground="#F0F8FF" FontSize="12"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                    <TextBlock x:Name="DownloadCapsuleBadge" Grid.Column="1" Foreground="#BCE7FF" FontSize="10" Margin="1,0,4,0"
+                                               VerticalAlignment="Center" />
+                                    <Path x:Name="DownloadCapsuleArrow" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Data="M1,1 L5,5 9,1" Stroke="#C4DEF2" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round" RenderTransformOrigin="0.5,0.5">
+                                        <Path.RenderTransform><RotateTransform /></Path.RenderTransform>
+                                    </Path>
+                                </Grid>
+                            </Grid>
+                        </ToggleButton>
+                        <Grid x:Name="DownloadCapsuleControls" Grid.Row="1" Margin="13,5,13,9" Visibility="Collapsed" Opacity="0">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="DownloadCapsuleStatus" Foreground="#DBEDFC" TextWrapping="Wrap" FontSize="12"
+                                           AutomationProperties.LiveSetting="Polite" />
+                                <ProgressBar x:Name="DownloadCapsuleProgress" Style="{StaticResource ActivityProgress}" Margin="0,8,0,5" Height="5"
+                                             AutomationProperties.Name="Progreso de descarga" />
+                                <TextBlock x:Name="DownloadCapsuleBytes" Foreground="#BFD8ED" FontSize="11" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </StackPanel>
 
             <Border x:Name="StartupCover" Grid.Row="1" CornerRadius="0,0,8,8" ClipToBounds="True">
                 <Border.Resources>

@@ -169,7 +169,7 @@ namespace KristalLauncher
                         if (article.Image == null && ImageFile.IsMatch(parts[1]))
                             article.Image = parts[1];
                         if (parts.Length >= 6)
-                            article.AddLink(parts[5], parts[4] == "1" ? "Ver video" : "Abrir enlace");
+                            article.AddLink(parts[5], UiLanguage.Text(parts[4] == "1" ? "Ver video" : "Abrir enlace"));
                         break;
                     case "2":
                         if (parts.Length >= 3)
@@ -318,7 +318,7 @@ namespace KristalLauncher
             if (Uri.TryCreate(NewsFeed.ReadText(encoded), UriKind.Absolute, out address) &&
                 address.Scheme == Uri.UriSchemeHttps && !string.IsNullOrWhiteSpace(address.Host) &&
                 !Links.Exists(link => link.Address == address))
-                Links.Add(new NewsLink(string.IsNullOrWhiteSpace(title) ? "Abrir enlace" : title, address));
+                Links.Add(new NewsLink(string.IsNullOrWhiteSpace(title) ? UiLanguage.Text("Abrir enlace") : title, address));
         }
     }
 

@@ -37,25 +37,25 @@ namespace KristalLauncher
                 Icons = new List<EquippedIcon>()
             };
 
-            profile.AddStatistic("Estrellas", Number(fields, "3"), "GJ_starsIcon_001.png");
-            profile.AddStatistic("Lunas", Number(fields, "52"), "GJ_moonsIcon_001.png");
-            profile.AddStatistic("Monedas secretas", Number(fields, "13"), "GJ_coinsIcon_001.png");
-            profile.AddStatistic("Monedas de usuario", Number(fields, "17"), "GJ_coinsIcon2_001.png");
-            profile.AddStatistic("Demonios", Number(fields, "4"), "GJ_demonIcon_001.png");
-            profile.AddStatistic("Diamantes", Number(fields, "46"), "GJ_diamondsIcon_001.png");
-            profile.AddStatistic("Puntos de creador", Number(fields, "8"), "GJ_hammerIcon_001.png");
-            profile.AddStatistic("Seguidores", Number(fields, "67"), "GJ_followIcon_001.png", "GJ_GameSheet04");
+            profile.AddStatistic(UiLanguage.Text("Estrellas"), Number(fields, "3"), "GJ_starsIcon_001.png");
+            profile.AddStatistic(UiLanguage.Text("Lunas"), Number(fields, "52"), "GJ_moonsIcon_001.png");
+            profile.AddStatistic(UiLanguage.Text("Monedas secretas"), Number(fields, "13"), "GJ_coinsIcon_001.png");
+            profile.AddStatistic(UiLanguage.Text("Monedas de usuario"), Number(fields, "17"), "GJ_coinsIcon2_001.png");
+            profile.AddStatistic(UiLanguage.Text("Demonios"), Number(fields, "4"), "GJ_demonIcon_001.png");
+            profile.AddStatistic(UiLanguage.Text("Diamantes"), Number(fields, "46"), "GJ_diamondsIcon_001.png");
+            profile.AddStatistic(UiLanguage.Text("Puntos de creador"), Number(fields, "8"), "GJ_hammerIcon_001.png");
+            profile.AddStatistic(UiLanguage.Text("Seguidores"), Number(fields, "67"), "GJ_followIcon_001.png", "GJ_GameSheet04");
             int? rank = Number(fields, "30");
             if (rank > 0)
-                profile.AddStatistic("Rango global", rank, "GJ_trophyIcon_001.png", "GJ_GameSheet04", "#");
+                profile.AddStatistic(UiLanguage.Text("Rango global"), rank, "GJ_trophyIcon_001.png", "GJ_GameSheet04", "#");
 
-            profile.AddIcon("Cubo", "player", Number(fields, "21"));
-            profile.AddIcon("Nave", "ship", Number(fields, "22"));
-            profile.AddIcon("Bola", "player_ball", Number(fields, "23"));
-            profile.AddIcon("OVNI", "bird", Number(fields, "24"));
-            profile.AddIcon("Onda", "dart", Number(fields, "25"));
+            profile.AddIcon(UiLanguage.Text("Cubo"), "player", Number(fields, "21"));
+            profile.AddIcon(UiLanguage.Text("Nave"), "ship", Number(fields, "22"));
+            profile.AddIcon(UiLanguage.Text("Bola"), "player_ball", Number(fields, "23"));
+            profile.AddIcon(UiLanguage.Text("OVNI"), "bird", Number(fields, "24"));
+            profile.AddIcon(UiLanguage.Text("Onda"), "dart", Number(fields, "25"));
             profile.AddIcon("Robot", "robot", Number(fields, "26"));
-            profile.AddIcon("Araña", "spider", Number(fields, "43"));
+            profile.AddIcon(UiLanguage.Text("Araña"), "spider", Number(fields, "43"));
             profile.AddIcon("Swing", "swing", Number(fields, "53"));
             profile.AddIcon("Jetpack", "jetpack", Number(fields, "54"));
             return profile;
@@ -64,7 +64,7 @@ namespace KristalLauncher
         private void AddStatistic(string name, int? value, string frame, string sheet = "GJ_GameSheet03", string prefix = "")
         {
             if (value.HasValue)
-                Statistics.Add(new ProfileStatistic(name, prefix + value.Value.ToString("N0", CultureInfo.CurrentCulture), sheet, frame));
+                Statistics.Add(new ProfileStatistic(name, prefix + value.Value.ToString("N0", UiLanguage.Culture), sheet, frame));
         }
 
         private void AddIcon(string name, string prefix, int? id)

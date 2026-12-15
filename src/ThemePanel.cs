@@ -10,7 +10,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
@@ -35,7 +34,6 @@ namespace KristalLauncher
         private readonly Brush emptyPreview;
         private readonly DispatcherTimer saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(280) };
         private readonly Dictionary<string, object> originalResources = new Dictionary<string, object>();
-        private readonly BlurEffect wallpaperBlur = new BlurEffect { KernelType = KernelType.Gaussian, RenderingBias = RenderingBias.Quality };
         private ThemePalette selected;
         private ThemePalette custom;
         private RadioButton customChoice;
@@ -66,8 +64,8 @@ namespace KristalLauncher
 
             string[] saved = new string[0];
             try { saved = store.ReadSettings(); }
-            catch (IOException) { ShowError("No se pudieron leer tus preferencias de apariencia."); }
-            catch (UnauthorizedAccessException) { ShowError("No se pudieron leer tus preferencias de apariencia."); }
+            catch (IOException) { ShowError(UiLanguage.Text("No se pudieron leer tus preferencias de apariencia.")); }
+            catch (UnauthorizedAccessException) { ShowError(UiLanguage.Text("No se pudieron leer tus preferencias de apariencia.")); }
 
             string id = saved.Length > 0 ? saved[0] : ThemePalette.DefaultId;
             Color customColor;
@@ -90,7 +88,7 @@ namespace KristalLauncher
             catch (Exception problem)
             {
                 if (!ImageReadFailed(problem)) throw;
-                ShowError("No se pudo cargar tu imagen de fondo guardada.");
+                ShowError(UiLanguage.Text("No se pudo cargar tu imagen de fondo guardada."));
             }
 
             choose.Click += ChooseWallpaper;
@@ -198,7 +196,7 @@ namespace KristalLauncher
             next.Click += delegate { row.ScrollToHorizontalOffset(row.HorizontalOffset + row.ViewportWidth * 0.72); };
 
             double initialOffset = 0;
-            new HorizontalDrag(row, () => row.ScrollableWidth > 0,
+            new PointerDrag(row, () => row.ScrollableWidth > 0,
                 () => initialOffset = row.HorizontalOffset,
                 distance => row.ScrollToHorizontalOffset(initialOffset - distance));
 
@@ -243,8 +241,8 @@ namespace KristalLauncher
         {
             var dialog = new OpenFileDialog
             {
-                Title = "Elegir imagen de fondo",
-                Filter = "Imágenes (PNG, JPG, BMP)|*.png;*.jpg;*.jpeg;*.bmp",
+                Title = UiLanguage.Text("Elegir imagen de fondo"),
+                Filter = UiLanguage.Text("Imágenes (PNG, JPG, BMP)|*.png;*.jpg;*.jpeg;*.bmp"),
                 RestoreDirectory = true
             };
             if (dialog.ShowDialog(window) == true)
@@ -266,7 +264,7 @@ namespace KristalLauncher
             {
                 if (!ImageReadFailed(problem)) throw;
                 if (!closed)
-                    ShowError("No se pudo cargar o guardar la imagen de fondo.");
+                    ShowError(UiLanguage.Text("No se pudo cargar o guardar la imagen de fondo."));
             }
             finally
             {
@@ -284,8 +282,8 @@ namespace KristalLauncher
                 SetWallpaper(null);
                 ShowError(null);
             }
-            catch (IOException) { ShowError("No se pudo quitar la imagen de fondo."); }
-            catch (UnauthorizedAccessException) { ShowError("No se pudo quitar la imagen de fondo."); }
+            catch (IOException) { ShowError(UiLanguage.Text("No se pudo quitar la imagen de fondo.")); }
+            catch (UnauthorizedAccessException) { ShowError(UiLanguage.Text("No se pudo quitar la imagen de fondo.")); }
         }
 
         private void SetWallpaper(BitmapSource image)
@@ -293,10 +291,9 @@ namespace KristalLauncher
             wallpaper.Background = image == null ? null : new ImageBrush(image) { Stretch = Stretch.UniformToFill };
             preview.Background = wallpaper.Background ?? emptyPreview;
             Find<FrameworkElement>("WallpaperPreviewIcon").Visibility = image == null ? Visibility.Visible : Visibility.Collapsed;
-            Find<TextBlock>("WallpaperStatus").Text = image == null ? "Sin imagen" : "Imagen personalizada";
+            Find<TextBlock>("WallpaperStatus").Text = image == null ? UiLanguage.Text("Sin imagen") : UiLanguage.Text("Imagen personalizada");
             UpdateWallpaperControls();
             UpdateWallpaperOpacity();
-            UpdateWallpaperBlur();
         }
 
         private void UpdateWallpaperControls()
@@ -317,15 +314,6 @@ namespace KristalLauncher
             bool glassEnabled = liquidGlass.IsChecked == true;
             blurStrength.IsEnabled = glassEnabled;
             backdrop.Update(glassEnabled, (int)blurStrength.Value);
-            UpdateWallpaperBlur();
-        }
-
-        private void UpdateWallpaperBlur()
-        {
-            bool blur = liquidGlass.IsChecked == true && blurStrength.Value > 0 && wallpaper.Background != null && !SystemParameters.HighContrast;
-            if (blur)
-                wallpaperBlur.Radius = blurStrength.Value * 0.30;
-            wallpaper.Effect = blur ? wallpaperBlur : null;
         }
 
         private void ScheduleSave()
@@ -342,8 +330,8 @@ namespace KristalLauncher
                 string customColor = custom == null ? null : ThemeColorPicker.FormatHex(custom.BaseColor);
                 store.SaveSettings(selected.Id, (int)opacity.Value, customColor, liquidGlass.IsChecked == true, (int)blurStrength.Value);
             }
-            catch (IOException) { ShowError("No se pudieron guardar tus preferencias de apariencia."); }
-            catch (UnauthorizedAccessException) { ShowError("No se pudieron guardar tus preferencias de apariencia."); }
+            catch (IOException) { ShowError(UiLanguage.Text("No se pudieron guardar tus preferencias de apariencia.")); }
+            catch (UnauthorizedAccessException) { ShowError(UiLanguage.Text("No se pudieron guardar tus preferencias de apariencia.")); }
         }
 
         private static int ReadPercentage(string[] settings, int index, int fallback)

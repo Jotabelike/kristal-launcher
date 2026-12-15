@@ -25,7 +25,7 @@ namespace KristalLauncher
             catch (Exception error)
             {
                 if (!IsStorageError(error)) throw;
-                StorageMessage = "No se pudo recuperar tu sesión guardada. Vuelve a iniciar sesión.";
+                StorageMessage = UiLanguage.Text("No se pudo recuperar tu sesión guardada. Vuelve a iniciar sesión.");
             }
         }
 
@@ -45,7 +45,7 @@ namespace KristalLauncher
             catch (Exception error)
             {
                 if (!IsStorageError(error)) throw;
-                StorageMessage = "La sesión está activa. Ocurrió un problema al actualizar la sesión guardada.";
+                StorageMessage = UiLanguage.Text("La sesión está activa. Ocurrió un problema al actualizar la sesión guardada.");
             }
 
             Account = connected;
@@ -58,7 +58,7 @@ namespace KristalLauncher
             catch (Exception error)
             {
                 if (!IsStorageError(error)) throw;
-                throw new InvalidOperationException("No se pudo eliminar tu sesión guardada. Inténtalo de nuevo.", error);
+                throw new InvalidOperationException(UiLanguage.Text("No se pudo eliminar tu sesión guardada. Inténtalo de nuevo."), error);
             }
 
             Account = null;

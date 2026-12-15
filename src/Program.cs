@@ -3,17 +3,17 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Interop;
-using System.Windows.Markup;
 using System.Windows.Media.Imaging;
 
 [assembly: AssemblyTitle("Kristal Launcher")]
 [assembly: AssemblyProduct("Kristal Launcher")]
-[assembly: AssemblyVersion("0.43.0.0")]
+[assembly: AssemblyVersion("0.44.0.0")]
 
 namespace KristalLauncher
 {
@@ -39,7 +39,7 @@ namespace KristalLauncher
             }
             catch (Exception error)
             {
-                MessageBox.Show("No se pudo abrir el launcher.\n\n" + error.Message,
+                MessageBox.Show(UiLanguage.Text("No se pudo abrir el launcher.\n\n") + error.Message,
                     "Kristal Launcher", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -50,6 +50,8 @@ namespace KristalLauncher
         private readonly Func<string> findSteam;
         private readonly Func<ProcessStartInfo, Process> open;
         private readonly LaunchSettings launchSettings;
+        private readonly GameTranslation gameTranslation;
+        private readonly GdpsPanel gdps;
         private readonly GeodePanel geode;
         private readonly GameSession gameSession;
 
@@ -62,7 +64,7 @@ namespace KristalLauncher
 
             var resources = Assembly.GetExecutingAssembly();
             using (Stream layout = resources.GetManifestResourceStream("Launcher.xaml"))
-                Window = (Window)XamlReader.Load(layout);
+                Window = UiLanguage.LoadWindow(layout);
             ButtonPressSound.Enable(resources);
 
             Version version = resources.GetName().Version;
@@ -81,7 +83,12 @@ namespace KristalLauncher
             new NavigationCapsule((TabControl)Window.FindName("Navigation"));
             var themes = new ThemePanel(Window);
             launchSettings = new LaunchSettings(Window, findSteam);
-            geode = new GeodePanel(Window, launchSettings.FindGameDirectory);
+            gameTranslation = new GameTranslation(Window, launchSettings.FindGameDirectory);
+            launchSettings.ProfileChanged += gameTranslation.Refresh;
+            ConnectGameVersions();
+            var capsuleGroup = new ActivityCapsuleGroup();
+            var music = new MusicPanel(Window, launchSettings.FindGameDirectory, capsuleGroup: capsuleGroup);
+            geode = new GeodePanel(Window, launchSettings.FindGameDirectory, downloads: new DownloadCapsule(Window, capsuleGroup));
             var notifications = new GameNotifications();
             var accountSession = new GameAccountSession(notifications, new NotificationAccountStore());
             new ProfilePanel(Window, accountSession, notifications, launchSettings.FindGameDirectory);
@@ -99,6 +106,7 @@ namespace KristalLauncher
             var launchActions = (FrameworkElement)Window.FindName("LaunchActions");
             var launchMods = (FrameworkElement)Window.FindName("LaunchModIndicator");
             var play = Button("Play");
+            gdps = new GdpsPanel(Window, launchSettings.FindGameDirectory, () => !play.IsEnabled);
             double fullPlayWidth = play.Width;
             Func<double> contentWidth = () => gameContent.ActualWidth - gameLayout.Margin.Left - gameLayout.Margin.Right;
             Action fitLaunch = delegate
@@ -131,7 +139,7 @@ namespace KristalLauncher
             Window.Resources["GeodeMark"] = geodeLogo;
             ((Image)Window.FindName("GeodeIcon")).Source = geodeLogo;
 
-            gameSession = new GameSession(Window, SetGameStarting, ShowLaunchError);
+            gameSession = new GameSession(Window, SetGameStarting, ShowLaunchError, music.StopPlayback);
             Window.Closed += delegate { gameSession.Dispose(); };
             var lighting = new GameAmbientLight((Canvas)Window.FindName("GameGlows"), (FrameworkElement)Window.FindName("HomeBrand"),
                 (Border)Window.FindName("NewsSection"), play);
@@ -154,9 +162,38 @@ namespace KristalLauncher
                 ((FrameworkElement)Window.FindName("MaximizeIcon")).Visibility = maximized ? Visibility.Collapsed : Visibility.Visible;
                 ((FrameworkElement)Window.FindName("RestoreIcon")).Visibility = maximized ? Visibility.Visible : Visibility.Collapsed;
                 Button maximize = Button("Maximize");
-                maximize.ToolTip = maximized ? "Restaurar" : "Maximizar";
+                maximize.ToolTip = maximized ? UiLanguage.Text("Restaurar") : UiLanguage.Text("Maximizar");
                 AutomationProperties.SetName(maximize, (string)maximize.ToolTip);
             };
+        }
+
+        private void ConnectGameVersions()
+        {
+            var label = (TextBlock)Window.FindName("GameVersions");
+            var navigation = (TabControl)Window.FindName("Navigation");
+            var home = (TabItem)Window.FindName("GameTab");
+            int revision = 0;
+            Action refresh = async delegate
+            {
+                int current = ++revision;
+                string text = await Task.Run(() =>
+                {
+                    string game, geode;
+                    GeodeUpdates.ReadInstalledVersions(launchSettings.FindGameDirectory(), out game, out geode);
+                    return "Geometry Dash " + (game ?? "—") + "  ·  Geode " + (geode ?? "—");
+                });
+                if (current == revision)
+                    label.Text = text;
+            };
+
+            Window.Loaded += delegate { if (home.IsSelected) refresh(); };
+            Window.Activated += delegate { if (Window.IsLoaded && home.IsSelected) refresh(); };
+            navigation.SelectionChanged += delegate(object sender, SelectionChangedEventArgs args)
+            {
+                if (args.Source == navigation && Window.IsLoaded && home.IsSelected)
+                    refresh();
+            };
+            Window.Closed += delegate { revision++; };
         }
 
         private static BitmapSource ReadImage(Assembly resources, string name)
@@ -167,9 +204,15 @@ namespace KristalLauncher
 
         private void Play()
         {
+            if (gameTranslation.IsBusy)
+            {
+                ShowLaunchError(UiLanguage.Text("Espera a que termine la configuración de la traducción."));
+                return;
+            }
+
             if (geode.IsInstalling)
             {
-                ShowLaunchError("Espera a que termine la instalación de Geode antes de iniciar.");
+                ShowLaunchError(UiLanguage.Text("Espera a que termine la instalación de Geode antes de iniciar."));
                 return;
             }
 
@@ -177,13 +220,21 @@ namespace KristalLauncher
             string executable = local ?? findSteam();
             if (executable == null)
             {
-                ShowLaunchError("Instala Steam o elige una instalación local en Ajustes.");
+                ShowLaunchError(UiLanguage.Text("Instala Steam o elige una instalación local en Ajustes."));
                 return;
             }
 
             if (local != null && !File.Exists(local))
             {
-                ShowLaunchError("GeometryDash.exe ya no está en la ruta guardada. Actualízala en Ajustes.");
+                ShowLaunchError(UiLanguage.Text("GeometryDash.exe ya no está en la ruta guardada. Actualízala en Ajustes."));
+                return;
+            }
+
+            try { gdps.ValidateLaunch(launchSettings.FindGameDirectory()); }
+            catch (Exception error)
+            {
+                if (!GdpsPanel.IsError(error)) throw;
+                ShowLaunchError(error.Message);
                 return;
             }
 
@@ -194,7 +245,7 @@ namespace KristalLauncher
         {
             Button("Play").IsEnabled = !starting;
             var label = (TextBlock)Window.FindName("PlayLabel");
-            label.Text = starting ? "Abriendo…" : "Iniciar";
+            label.Text = starting ? UiLanguage.Text("Abriendo…") : UiLanguage.Text("Iniciar");
             AutomationProperties.SetName(Button("Play"), label.Text);
         }
 

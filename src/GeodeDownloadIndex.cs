@@ -33,12 +33,12 @@ namespace KristalLauncher
 
         internal void ShowState(bool installed, bool canInstall)
         {
-            SetAction(installed ? "Instalado" : "Instalar", !installed && canInstall);
+            SetAction(installed ? UiLanguage.Text("Instalado") : UiLanguage.Text("Instalar"), !installed && canInstall);
         }
 
         internal void ShowInstalling()
         {
-            SetAction("Instalando…", false);
+            SetAction(UiLanguage.Text("Instalando…"), false);
         }
 
         private void SetAction(string label, bool canInstall)
@@ -63,6 +63,16 @@ namespace KristalLauncher
         internal bool HasTarget;
     }
 
+    internal sealed class GeodeModDetails
+    {
+        internal string About;
+        internal string Changes;
+        internal string Downloads;
+        internal string Released;
+        internal string Updated;
+        internal string[] Tags;
+    }
+
     internal static class GeodeDownloadIndex
     {
         internal const int PageSize = 12;
@@ -84,13 +94,13 @@ namespace KristalLauncher
             int count;
             object rawCount;
             if (!payload.TryGetValue("count", out rawCount) || !(rawCount is int) || (count = (int)rawCount) < 0)
-                throw new InvalidDataException("El índice de Geode devolvió una lista incompleta.");
+                throw new InvalidDataException(UiLanguage.Text("El índice de Geode devolvió una lista incompleta."));
 
             var result = new GeodeIndexPage { Total = count, HasTarget = target != null };
             foreach (var mod in Rows(payload, "data"))
             {
                 string id = Text(mod, "id");
-                if (!ValidPackageId(id))
+                if (!ValidPackageId(id) || GameTranslation.IsManaged(id))
                     continue;
 
                 var release = Rows(mod, "versions").FirstOrDefault(version =>
@@ -136,21 +146,71 @@ namespace KristalLauncher
             }
         }
 
-        internal static async Task<int> Install(string game, GeodeIndexMod mod, string savePath, CancellationToken cancel)
+        internal static async Task<GeodeModDetails> ReadDetails(string id, CancellationToken cancel)
+        {
+            if (!GeodeUpdates.ValidId(id))
+                throw new InvalidDataException(UiLanguage.Text("El identificador del mod no es válido."));
+
+            var payload = await GetPayload(GeodeUpdates.Api + Uri.EscapeDataString(id), cancel).ConfigureAwait(false);
+            if (!string.Equals(Text(payload, "id"), id, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException(UiLanguage.Text("Geode devolvió la ficha de otro mod."));
+
+            object downloads, tags;
+            payload.TryGetValue("download_count", out downloads);
+            payload.TryGetValue("tags", out tags);
+            long count;
+            var culture = UiLanguage.Culture;
+            return new GeodeModDetails
+            {
+                About = Text(payload, "about"),
+                Changes = Text(payload, "changelog"),
+                Downloads = long.TryParse(Convert.ToString(downloads, CultureInfo.InvariantCulture), out count) && count >= 0 ? count.ToString("N0", culture) : null,
+                Released = FormatDate(Text(payload, "created_at"), culture),
+                Updated = FormatDate(Text(payload, "updated_at"), culture),
+                Tags = (tags as object[] ?? new object[0]).OfType<string>().Select(tag => tag.Trim())
+                    .Where(tag => tag.Length > 0 && tag.Length <= 36).Distinct(StringComparer.OrdinalIgnoreCase).Take(16).ToArray()
+            };
+        }
+
+        private static string FormatDate(string value, CultureInfo culture)
+        {
+            DateTimeOffset date;
+            return DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out date) ?
+                date.ToLocalTime().ToString("d MMM yyyy", culture) : null;
+        }
+
+        internal static async Task<int> Install(string game, GeodeIndexMod mod, string savePath, CancellationToken cancel,
+            IProgress<GeodeTransfer> progress = null)
         {
             Installation.RequireGameClosed();
             var catalog = await Task.Run(() => GeodeCatalog.Read(game, savePath), cancel).ConfigureAwait(false);
             if (catalog.Error != null)
                 throw new InvalidOperationException(catalog.Error);
             if (catalog.Mods.Any(existing => string.Equals(existing.Id, mod.Id, StringComparison.OrdinalIgnoreCase)))
-                throw new InvalidOperationException("«" + mod.Name + "» ya está instalado. Puedes administrarlo en Instalados.");
+                throw new InvalidOperationException(UiLanguage.Format("«{0}» ya está instalado. Puedes administrarlo en Instalados.", mod.Name));
             if (catalog.SettingsError != null)
                 throw new InvalidOperationException(catalog.SettingsError);
 
             string target = ListTarget(await GeodeUpdates.ReadTarget(game, cancel).ConfigureAwait(false));
             var plan = new InstallPlan(catalog, target, cancel);
             await plan.Add(mod.Id, "=" + mod.Version, isDependency: false).ConfigureAwait(false);
-            return await plan.Download().ConfigureAwait(false);
+            return await plan.Download(progress).ConfigureAwait(false);
+        }
+
+        internal static async Task EnsureDependency(GeodeCatalog catalog, string id, string requirement, CancellationToken cancel)
+        {
+            var existing = catalog.Mods.Find(mod => string.Equals(mod.Id, id, StringComparison.OrdinalIgnoreCase));
+            if (existing != null)
+            {
+                if (existing.IsDisabled || !GeodeUpdates.Satisfies(existing.Version, requirement))
+                    throw new InvalidOperationException(UiLanguage.Format("«{0}» requiere la versión {1} activa. Revísala en Instalados antes de continuar.", id, requirement));
+                return;
+            }
+
+            var target = ListTarget(await GeodeUpdates.ReadTarget(catalog.GameDirectory, cancel).ConfigureAwait(false));
+            var plan = new InstallPlan(catalog, target, cancel);
+            await plan.Add(id, requirement).ConfigureAwait(false);
+            await plan.Download(null).ConfigureAwait(false);
         }
 
         private sealed class InstallPlan
@@ -175,42 +235,41 @@ namespace KristalLauncher
             internal async Task Add(string id, string requirement, bool isDependency = true)
             {
                 if (!ValidPackageId(id))
-                    throw new InvalidDataException("Geode devolvió una dependencia con un identificador no válido.");
+                    throw new InvalidDataException(UiLanguage.Text("Geode devolvió una dependencia con un identificador no válido."));
                 GeodeMod existing;
                 if (installed.TryGetValue(id, out existing))
                 {
                     if (existing.IsDisabled || !GeodeUpdates.Satisfies(existing.Version, requirement))
-                        throw new InvalidOperationException("«" + id + "» requiere la versión " + requirement +
-                            " activa. Revísala en Instalados antes de continuar.");
+                        throw new InvalidOperationException(UiLanguage.Format("«{0}» requiere la versión {1} activa. Revísala en Instalados antes de continuar.", id, requirement));
                     return;
                 }
                 if (isDependency && GeodeSaveData.IsDisabled(settings, id))
-                    throw new InvalidOperationException("Geode tiene «" + id + "» desactivado. Instálalo y reactívalo en Instalados.");
+                    throw new InvalidOperationException(UiLanguage.Format("Geode tiene «{0}» desactivado. Instálalo y reactívalo en Instalados.", id));
 
                 Package chosen;
                 if (packages.TryGetValue(id, out chosen))
                 {
                     if (!GeodeUpdates.Satisfies(chosen.Version, requirement))
-                        throw new InvalidOperationException("Los mods requieren versiones distintas de «" + id + "».");
+                        throw new InvalidOperationException(UiLanguage.Format("Los mods requieren versiones distintas de «{0}».", id));
                     if (!ordered.Contains(chosen))
-                        throw new InvalidOperationException("Geode devolvió una dependencia circular de «" + id + "».");
+                        throw new InvalidOperationException(UiLanguage.Format("Geode devolvió una dependencia circular de «{0}».", id));
                     return;
                 }
                 if (packages.Count >= MaxPackages)
-                    throw new InvalidOperationException("El mod supera el número de dependencias que Kristal puede instalar a la vez.");
+                    throw new InvalidOperationException(UiLanguage.Text("El mod supera el número de dependencias que Kristal puede instalar a la vez."));
 
                 string exact = requirement.StartsWith("=", StringComparison.Ordinal) ? requirement.Substring(1).TrimStart('v', 'V') : null;
                 string address = GeodeUpdates.Api + Uri.EscapeDataString(id);
                 if (exact == null)
                     exact = await FindVersion(address, id, requirement).ConfigureAwait(false);
                 if (!GeodeUpdates.ValidVersion(exact))
-                    throw new InvalidDataException("Geode no proporcionó una versión compatible de «" + id + "».");
+                    throw new InvalidDataException(UiLanguage.Format("Geode no proporcionó una versión compatible de «{0}».", id));
                 var details = await GetPayload(address + "/versions/" + Uri.EscapeDataString(exact) + DetailTarget(target), cancel).ConfigureAwait(false);
                 if (!Compatible(details, id, requirement) || !GeodeUpdates.IsSameVersion(Text(details, "version"), exact))
-                    throw new InvalidOperationException("La versión de «" + id + "» no es compatible con tu instalación de Geode.");
+                    throw new InvalidOperationException(UiLanguage.Format("La versión de «{0}» no es compatible con tu instalación de Geode.", id));
                 string hash = Text(details, "hash");
                 if (!GeodeUpdates.ValidDigest(hash))
-                    throw new InvalidDataException("Geode no publicó la huella del paquete «" + id + "».");
+                    throw new InvalidDataException(UiLanguage.Format("Geode no publicó la huella del paquete «{0}».", id));
 
                 var package = new Package(id, exact, hash, new Uri(address + "/versions/" + Uri.EscapeDataString(exact) + "/download"), details);
                 packages.Add(id, package);
@@ -232,7 +291,7 @@ namespace KristalLauncher
                     if (versions.Count < 25)
                         break;
                 }
-                throw new InvalidOperationException("No hay una versión compatible de «" + id + "» para instalar como dependencia.");
+                throw new InvalidOperationException(UiLanguage.Format("No hay una versión compatible de «{0}» para instalar como dependencia.", id));
             }
 
             private bool Compatible(Dictionary<string, object> details, string id, string requirement)
@@ -248,7 +307,7 @@ namespace KristalLauncher
                     GeodeUpdates.Satisfies(FilterValue(target, "geode"), ">=" + loader);
             }
 
-            internal async Task<int> Download()
+            internal async Task<int> Download(IProgress<GeodeTransfer> progress)
             {
                 CheckConflicts(installed);
                 string folder = Path.Combine(catalog.GameDirectory, "geode", "mods");
@@ -261,18 +320,20 @@ namespace KristalLauncher
                         package.Temporary = Path.Combine(folder, ".k-" + Guid.NewGuid().ToString("N") + ".tmp");
                         package.Destination = Path.Combine(folder, package.Id + ".geode");
                         staged.Add(package);
-                        await GeodeUpdates.DownloadVerified(package.Address, package.Hash, package.Temporary, cancel).ConfigureAwait(false);
+                        await GeodeUpdates.DownloadVerified(package.Address, package.Hash, package.Temporary, cancel,
+                            staged.Count, ordered.Count, progress).ConfigureAwait(false);
                         GeodeCatalog.VerifyPackage(package.Id, package.Version, package.Temporary);
                     }
                     cancel.ThrowIfCancellationRequested();
+                    if (progress != null) progress.Report(new GeodeTransfer(ordered.Count, ordered.Count, 0, null, applying: true));
                     Installation.RequireGameClosed();
                     if (!string.Equals(ListTarget(await GeodeUpdates.ReadTarget(catalog.GameDirectory, cancel).ConfigureAwait(false)),
                         target, StringComparison.Ordinal))
-                        throw new InvalidOperationException("Cambió la versión de Geode o Geometry Dash. Vuelve a cargar el catálogo.");
+                        throw new InvalidOperationException(UiLanguage.Text("Cambió la versión de Geode o Geometry Dash. Vuelve a cargar el catálogo."));
                     var current = GeodeCatalog.Read(catalog.GameDirectory, catalog.SavePath);
                     if (current.Error != null || current.SettingsError != null || ordered.Any(package =>
                         current.Mods.Any(mod => string.Equals(mod.Id, package.Id, StringComparison.OrdinalIgnoreCase))))
-                        throw new IOException("La lista de mods cambió durante la descarga. Recárgala y vuelve a intentarlo.");
+                        throw new IOException(UiLanguage.Text("La lista de mods cambió durante la descarga. Recárgala y vuelve a intentarlo."));
                     CheckConflicts(current.Mods.ToDictionary(mod => mod.Id, StringComparer.OrdinalIgnoreCase));
                     foreach (Package package in ordered)
                         foreach (var dependency in GeodeUpdates.RequiredDependencies(package.Details))
@@ -283,7 +344,7 @@ namespace KristalLauncher
                             GeodeMod stillInstalled = current.Mods.Find(mod => mod.Id == id);
                             if (stillInstalled == null || stillInstalled.IsDisabled ||
                                 !GeodeUpdates.Satisfies(stillInstalled.Version, Text(dependency, "version")))
-                                throw new IOException("Cambió una dependencia instalada. Recarga la lista y vuelve a intentarlo.");
+                                throw new IOException(UiLanguage.Text("Cambió una dependencia instalada. Recarga la lista y vuelve a intentarlo."));
                         }
                     cancel.ThrowIfCancellationRequested();
                     Installation.RequireGameClosed();
@@ -305,7 +366,7 @@ namespace KristalLauncher
                         catch (UnauthorizedAccessException) { restored = false; }
                     }
                     if (!restored)
-                        throw new IOException("La instalación se interrumpió y algunos archivos siguen en la carpeta de mods. Revisa Instalados.", error);
+                        throw new IOException(UiLanguage.Text("La instalación se interrumpió y algunos archivos siguen en la carpeta de mods. Revisa Instalados."), error);
                     throw;
                 }
                 finally
@@ -332,8 +393,7 @@ namespace KristalLauncher
                         string version = installedMods.TryGetValue(id, out existing) && !existing.IsDisabled ? existing.Version :
                             packages.TryGetValue(id, out planned) ? planned.Version : null;
                         if (version != null && GeodeUpdates.Satisfies(version, Text(conflict, "version")))
-                            throw new InvalidOperationException("«" + package.Id + "» es incompatible con «" + id +
-                                "» " + version + ". Revisa esos mods en Instalados.");
+                            throw new InvalidOperationException(UiLanguage.Format("«{0}» es incompatible con «{1}» {2}. Revisa esos mods en Instalados.", package.Id, id, version));
                     }
             }
         }
@@ -387,7 +447,7 @@ namespace KristalLauncher
         {
             var payload = GeodeUpdates.ParsePayload(await GeodeUpdates.GetJson(url, cancel).ConfigureAwait(false)) as Dictionary<string, object>;
             if (payload == null)
-                throw new InvalidDataException("Geode devolvió un formato inesperado.");
+                throw new InvalidDataException(UiLanguage.Text("Geode devolvió un formato inesperado."));
             return payload;
         }
 
