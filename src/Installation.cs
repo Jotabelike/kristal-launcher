@@ -43,6 +43,12 @@ namespace KristalLauncher
 
         internal static void RequireGameClosed()
         {
+            if (IsGameRunning())
+                throw new IOException(UiLanguage.Text("Cierra Geometry Dash antes de aplicar este cambio."));
+        }
+
+        internal static bool IsGameRunning()
+        {
             int session;
             using (Process current = Process.GetCurrentProcess())
                 session = current.SessionId;
@@ -55,7 +61,7 @@ namespace KristalLauncher
                     try
                     {
                         if (game.SessionId == session && !game.HasExited)
-                            throw new IOException(UiLanguage.Text("Cierra Geometry Dash antes de aplicar este cambio."));
+                            return true;
                     }
                     catch (InvalidOperationException) { }
                     catch (Win32Exception) { throw new IOException(UiLanguage.Text("No se pudo verificar que Geometry Dash esté cerrado.")); }
@@ -65,6 +71,7 @@ namespace KristalLauncher
             {
                 foreach (Process game in games) game.Dispose();
             }
+            return false;
         }
 
         internal static string FindGameDirectory(string steamExecutable)

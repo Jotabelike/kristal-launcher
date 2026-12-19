@@ -161,7 +161,7 @@ namespace KristalLauncher
                 visible = found;
                 SyncInstalled();
                 results.ItemsSource = found.Mods;
-                indexScroll.ScrollToTop();
+                SmoothScroll.ResetTop(indexScroll);
                 Fade(results, 0.45, 1, 170);
                 status.Text = found.Mods.Count == 0 ? UiLanguage.Text("No hay mods que coincidan con esta búsqueda.") : UiLanguage.Format("{0} mods en el catálogo", found.Total);
                 hint.Visibility = found.HasTarget ? Visibility.Collapsed : Visibility.Visible;
@@ -175,7 +175,7 @@ namespace KristalLauncher
                 {
                     results.ItemsSource = null;
                     hint.Visibility = Visibility.Collapsed;
-                    indexScroll.ScrollToTop();
+                    SmoothScroll.ResetTop(indexScroll);
                     pageNumber.Text = string.Empty;
                     status.Text = UiLanguage.Text("No se pudo consultar el índice de Geode. Puedes reintentar con Recargar catálogo.");
                 }

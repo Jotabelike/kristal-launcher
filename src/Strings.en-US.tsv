@@ -348,21 +348,26 @@ Descargando paquete {0} de {1}…	Downloading package {0} of {1}…
 Traducción del juego	Game translation
 Español en Geometry Dash	Spanish in Geometry Dash
 En desarrollo	In development
+Se aplica al iniciar desde Kristal.	Applies when launching from Kristal.
 Avance de la traducción	Translation progress
 50 % de traducción	50% translated
 Instala Geode en el perfil activo para usar la traducción.	Install Geode for the active profile to use this translation.
 Esta compilación no incluye el paquete de traducción.	This build does not include the translation package.
 No se pudo leer el estado de la traducción.	Could not read the translation status.
 Aplicando el ajuste de traducción…	Applying the translation setting…
-La traducción se cargará la próxima vez que abras el juego.	The translation will load the next time you open the game.
+La traducción se cargará la próxima vez que inicies desde Kristal.	The translation will load the next time you start from Kristal.
 La traducción está desactivada.	The translation is off.
 No se pudo preparar la dependencia de la traducción. Inténtalo de nuevo.	Could not prepare the translation dependency. Please try again.
 La traducción requiere Geometry Dash 2.2091 y Geode 6.1.0 o posterior.	The translation requires Geometry Dash 2.2091 and Geode 6.1.0 or later.
-Ya hay otra versión de Modo Espanhol en esta instalación.	A different version of Modo Espanhol is already installed.
+Ya hay otra instalación de Modo Espanhol en Geode.	Another installation of Modo Espanhol is present in Geode.
+Activa Node IDs en Geode para iniciar con la traducción.	Enable Node IDs in Geode to launch with the translation.
+No se pudo preparar la limpieza de la traducción.	Could not prepare the translation session cleanup.
 El paquete de traducción no coincide con la versión integrada.	The translation package does not match the bundled version.
 Espera a que termine la configuración de la traducción.	Wait for the translation setup to finish.
 Exclusivo de Kristal	Kristal exclusive
 Configurar traducción	Configure translation
+Integrado · Desactivado	Built-in · Disabled
+Integrado · Activo	Built-in · Enabled
 Nombre del servidor	Server name
 URL base del GDPS	GDPS base URL
 Añadir servidor	Add server
@@ -409,3 +414,26 @@ Quitando servidor…	Removing server…
 Servidor quitado. Su partida sigue guardada.	Server removed. Its save data is still on disk.
 No se pudo instalar el componente desde Geode. Inténtalo de nuevo.	Could not install the Geode component. Try again.
 El servidor activo ya no está en la lista. Selecciona otro servidor.	The active server is no longer listed. Select another server.
+Nueva versión	New version
+Actualizaciones del launcher	Launcher updates
+Actualizar y reiniciar	Update and restart
+Buscando nuevas versiones…	Checking for new versions…
+Tienes la versión más reciente.	You're up to date.
+Hay una nueva versión disponible ({0}).	A new version is available ({0}).
+No se pudo consultar GitHub. Inténtalo de nuevo.	Could not reach GitHub. Try again.
+Cierra Geometry Dash y termina las descargas de mods antes de actualizar Kristal.	Close Geometry Dash and finish downloading mods before updating Kristal.
+Descargando actualización…	Downloading update…
+Descargando actualización… {0:0}%	Downloading update… {0:0}%
+Reiniciando Kristal para actualizar…	Restarting Kristal to update…
+No se pudo descargar la actualización. Inténtalo de nuevo.	Could not download the update. Try again.
+Espera a que Kristal termine de actualizarse.	Wait for Kristal to finish updating.
+GitHub devolvió un listado de versiones no válido.	GitHub returned an invalid release list.
+GitHub devolvió una dirección de descarga no válida.	GitHub returned an invalid download address.
+El archivo de actualización está incompleto.	The update file is incomplete.
+GitHub no proporcionó una descarga válida.	GitHub did not provide a valid download.
+El archivo de actualización no coincide con la huella publicada en GitHub.	The update file does not match the checksum published on GitHub.
+No se pudo iniciar el instalador de actualización.	Could not start the update installer.
+Kristal sigue abierto. Intenta actualizar de nuevo.	Kristal is still open. Try updating again.
+No se pudo aplicar la actualización.	Could not apply the update.
+El instalador terminó con el código {0}.	The installer exited with code {0}.
+El ejecutable descargado no corresponde a la versión anunciada de Kristal.	The downloaded executable does not match the announced version of Kristal.

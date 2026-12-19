@@ -813,6 +813,14 @@
                                    VerticalAlignment="Center" Foreground="#D3E2F2" />
                         <TextBlock x:Name="LauncherVersion" FontSize="11" Margin="8,0,0,0"
                                    VerticalAlignment="Center" Foreground="#AFC8E1" />
+                        <Button x:Name="LauncherUpdateNotice" Style="{StaticResource GeodeAction}" Width="26" MinHeight="25"
+                                Padding="5" Margin="7,0,0,0" Visibility="Collapsed" Background="#486BACD9"
+                                ToolTip="Nueva versión" AutomationProperties.Name="Nueva versión"
+                                shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                            <Path Width="13" Height="13" Stretch="Uniform" Stroke="#C7F0FF" StrokeThickness="1.6"
+                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M6,1 L6,10 M2,6 L6,10 10,6 M1,13 L11,13" />
+                        </Button>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                                 shell:WindowChrome.IsHitTestVisibleInChrome="True">
@@ -1850,6 +1858,24 @@
                     <ScrollViewer Style="{StaticResource GlassScrollViewer}" AutomationProperties.Name="Ajustes">
                         <StackPanel Margin="30,27,24,24" MaxWidth="520" HorizontalAlignment="Left">
                             <TextBlock Text="Ajustes" Style="{StaticResource PageTitle}" Margin="0,0,0,20" />
+                            <StackPanel x:Name="LauncherUpdateSection" Margin="0,0,0,22">
+                                <TextBlock Text="Actualizaciones del launcher" Style="{StaticResource ThemeHeading}" Margin="0,0,0,9" />
+                                <Border Padding="12" CornerRadius="12" Background="{DynamicResource GlassTint}"
+                                        BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                    <StackPanel>
+                                        <TextBlock x:Name="LauncherUpdateStatus" Text="Buscando nuevas versiones…" Foreground="#DAEBFC"
+                                                   TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,10" />
+                                        <ProgressBar x:Name="LauncherUpdateProgress" Style="{StaticResource ActivityProgress}" Height="5"
+                                                     Visibility="Collapsed" Margin="0,0,0,12" AutomationProperties.Name="Descargando actualización…" />
+                                        <WrapPanel>
+                                            <Button x:Name="LauncherUpdateCheck" Style="{StaticResource GeodeAction}" Content="Buscar actualizaciones"
+                                                    Margin="0,0,8,0" />
+                                            <Button x:Name="LauncherUpdateInstall" Style="{StaticResource GeodeAction}" Content="Actualizar y reiniciar"
+                                                    Background="{DynamicResource PlayTint}" Foreground="#13233A" Visibility="Collapsed" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
                             <TextBlock Text="Perfil de inicio" Style="{StaticResource ThemeHeading}" Margin="0,0,0,12" />
                             <RadioButton x:Name="SteamLaunchProfile" GroupName="GameLaunchProfile" Content="Steam (arranque automático)"
                                          Foreground="#EEF7FF" Margin="0,0,0,10" />
@@ -1878,6 +1904,7 @@
                                         <CheckBox x:Name="SpanishGameEnabled" Content="Español en Geometry Dash" IsEnabled="False"
                                                   Style="{StaticResource EffectToggle}" FontSize="14" FontWeight="SemiBold" />
                                         <TextBlock Text="En desarrollo" Foreground="#BFD8EB" FontSize="12" Margin="0,4,0,0" />
+                                        <TextBlock Text="Se aplica al iniciar desde Kristal." Foreground="#BFD8EB" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" />
                                         <TextBlock x:Name="SpanishGameStatus" Foreground="#C4DDF0" FontSize="12" Margin="0,5,0,0"
                                                    TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                                     </StackPanel>

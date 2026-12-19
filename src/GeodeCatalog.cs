@@ -165,14 +165,17 @@ namespace KristalLauncher
         internal GeodeModDetails ReadDocumentation(GeodeMod mod)
         {
             using (var stream = OpenInstalledPackage(mod))
+                return ReadDocumentation(stream, mod.PackagePath);
+        }
+
+        internal static GeodeModDetails ReadDocumentation(Stream stream, string path = null)
+        {
             using (var archive = new ZipArchive(stream, ZipArchiveMode.Read))
-            {
                 return new GeodeModDetails
                 {
-                    About = ReadDocumentationEntry(mod.PackagePath, archive.GetEntry("about.md")),
-                    Changes = ReadDocumentationEntry(mod.PackagePath, archive.GetEntry("changelog.md"))
+                    About = ReadDocumentationEntry(path, archive.GetEntry("about.md")),
+                    Changes = ReadDocumentationEntry(path, archive.GetEntry("changelog.md"))
                 };
-            }
         }
 
         private static string ReadDocumentationEntry(string path, ZipArchiveEntry entry)
@@ -250,32 +253,12 @@ namespace KristalLauncher
                 {
                     long length = stream.Length;
                     DateTime modified = File.GetLastWriteTimeUtc(path);
-                    byte[] bytes = ReadEntry(path, archive.GetEntry("mod.json"), MetadataLimit);
-                    if (bytes == null)
-                        return null;
-
-                    var data = serializer.DeserializeObject(Utf8.GetString(bytes).TrimStart('\uFEFF')) as Dictionary<string, object>;
-                    if (data == null)
-                        return null;
-
-                    string id = Text(data, "id");
-                    string name = Text(data, "name");
-                    string version = Text(data, "version");
-                    if (id.Length == 0 || name.Length == 0 || version.Length == 0)
-                        return null;
-
-                    return new GeodeMod
-                    {
-                        Id = id,
-                        Name = name,
-                        Version = version,
-                        Developers = Developers(data),
-                        Description = Text(data, "description"),
-                        Icon = readIcon ? ReadIcon(path, archive) : null,
-                        PackagePath = path,
-                        PackageLength = length,
-                        PackageWriteTimeUtc = modified
-                    };
+                    var mod = ReadMetadata(archive, path, serializer, readIcon);
+                    if (mod == null) return null;
+                    mod.PackagePath = path;
+                    mod.PackageLength = length;
+                    mod.PackageWriteTimeUtc = modified;
+                    return mod;
                 }
             }
             catch (Exception error)
@@ -285,6 +268,37 @@ namespace KristalLauncher
                     error is SecurityException)) throw;
                 return null;
             }
+        }
+
+        internal static GeodeMod ReadBundledMod(Stream stream)
+        {
+            using (var archive = new ZipArchive(stream, ZipArchiveMode.Read))
+                return ReadMetadata(archive, null, ModSerializer(), true);
+        }
+
+        private static GeodeMod ReadMetadata(ZipArchive archive, string path, JavaScriptSerializer serializer, bool readIcon)
+        {
+            byte[] bytes = ReadEntry(path, archive.GetEntry("mod.json"), MetadataLimit);
+            if (bytes == null)
+                return null;
+            var data = serializer.DeserializeObject(Utf8.GetString(bytes).TrimStart('\uFEFF')) as Dictionary<string, object>;
+            if (data == null)
+                return null;
+            string id = Text(data, "id");
+            string name = Text(data, "name");
+            string version = Text(data, "version");
+            if (id.Length == 0 || name.Length == 0 || version.Length == 0)
+                return null;
+
+            return new GeodeMod
+            {
+                Id = id,
+                Name = name,
+                Version = version,
+                Developers = Developers(data),
+                Description = Text(data, "description"),
+                Icon = readIcon ? ReadIcon(path, archive) : null
+            };
         }
 
         private static string Developers(Dictionary<string, object> data)
@@ -319,7 +333,7 @@ namespace KristalLauncher
             }
             catch (InvalidDataException)
             {
-                return ReadWithWindowsTar(path, entry.FullName, length);
+                return path == null ? null : ReadWithWindowsTar(path, entry.FullName, length);
             }
         }
 

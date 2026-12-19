@@ -13,17 +13,19 @@ using System.Windows.Media.Imaging;
 
 [assembly: AssemblyTitle("Kristal Launcher")]
 [assembly: AssemblyProduct("Kristal Launcher")]
-[assembly: AssemblyVersion("0.44.0.0")]
+[assembly: AssemblyVersion("0.45.0.0")]
 
 namespace KristalLauncher
 {
     internal static class Program
     {
-        private const string InstanceName = @"Local\KristalLauncher-05380CB9-E8B8-4BA7-A362-F1760E71D6D0";
+        internal const string InstanceName = @"Local\KristalLauncher-05380CB9-E8B8-4BA7-A362-F1760E71D6D0";
 
         [STAThread]
-        private static void Main()
+        private static void Main(string[] args)
         {
+            if (TranslationSession.TryRunCleanup(args) || LauncherUpdateInstaller.TryRun(args))
+                return;
             try
             {
                 bool firstInstance;
@@ -54,6 +56,7 @@ namespace KristalLauncher
         private readonly GdpsPanel gdps;
         private readonly GeodePanel geode;
         private readonly GameSession gameSession;
+        private readonly LauncherUpdatePanel launcherUpdates;
 
         internal Window Window { get; private set; }
 
@@ -65,6 +68,7 @@ namespace KristalLauncher
             var resources = Assembly.GetExecutingAssembly();
             using (Stream layout = resources.GetManifestResourceStream("Launcher.xaml"))
                 Window = UiLanguage.LoadWindow(layout);
+            SmoothScroll.Enable(Window);
             ButtonPressSound.Enable(resources);
 
             Version version = resources.GetName().Version;
@@ -139,8 +143,10 @@ namespace KristalLauncher
             Window.Resources["GeodeMark"] = geodeLogo;
             ((Image)Window.FindName("GeodeIcon")).Source = geodeLogo;
 
-            gameSession = new GameSession(Window, SetGameStarting, ShowLaunchError, music.StopPlayback);
+            gameSession = new GameSession(Window, SetGameStarting, ShowLaunchError, music.StopPlayback, gameTranslation.EndSession);
             Window.Closed += delegate { gameSession.Dispose(); };
+            launcherUpdates = new LauncherUpdatePanel(Window, version,
+                () => play.IsEnabled && !gameTranslation.IsBusy && !gdps.IsBusy && !geode.IsBusy);
             var lighting = new GameAmbientLight((Canvas)Window.FindName("GameGlows"), (FrameworkElement)Window.FindName("HomeBrand"),
                 (Border)Window.FindName("NewsSection"), play);
             new NewsPanel(Window, newsFeed ?? new NewsFeed(), lighting.SetNewsImage);
@@ -204,6 +210,11 @@ namespace KristalLauncher
 
         private void Play()
         {
+            if (launcherUpdates.IsInstalling)
+            {
+                ShowLaunchError(UiLanguage.Text("Espera a que Kristal termine de actualizarse."));
+                return;
+            }
             if (gameTranslation.IsBusy)
             {
                 ShowLaunchError(UiLanguage.Text("Espera a que termine la configuración de la traducción."));
@@ -230,7 +241,8 @@ namespace KristalLauncher
                 return;
             }
 
-            try { gdps.ValidateLaunch(launchSettings.FindGameDirectory()); }
+            string gameDirectory = launchSettings.FindGameDirectory();
+            try { gdps.ValidateLaunch(gameDirectory); }
             catch (Exception error)
             {
                 if (!GdpsPanel.IsError(error)) throw;
@@ -238,7 +250,7 @@ namespace KristalLauncher
                 return;
             }
 
-            gameSession.Start(executable, local != null, open);
+            gameSession.Start(executable, local != null, open, () => gameTranslation.PrepareSession(gameDirectory));
         }
 
         private void SetGameStarting(bool starting)

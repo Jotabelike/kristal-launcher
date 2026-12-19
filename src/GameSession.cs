@@ -16,6 +16,7 @@ namespace KristalLauncher
         private readonly Action<bool> setWaiting;
         private readonly Action<string> showError;
         private readonly Action onGameStart;
+        private readonly Action releaseSession;
         private readonly DispatcherTimer timer;
         private readonly Stopwatch launchTime = new Stopwatch();
         private readonly Stopwatch handoffTime = new Stopwatch();
@@ -27,19 +28,20 @@ namespace KristalLauncher
         private string localExecutable;
         private bool launcherReturned;
 
-        internal GameSession(Window launcher, Action<bool> setWaiting, Action<string> showError, Action onGameStart)
+        internal GameSession(Window launcher, Action<bool> setWaiting, Action<string> showError, Action onGameStart, Action releaseSession = null)
         {
             this.launcher = launcher;
             this.setWaiting = setWaiting;
             this.showError = showError;
             this.onGameStart = onGameStart;
+            this.releaseSession = releaseSession;
             using (Process current = Process.GetCurrentProcess())
                 sessionId = current.SessionId;
             timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
             timer.Tick += delegate { CheckGame(); };
         }
 
-        internal void Start(string executable, bool useLocal, Func<ProcessStartInfo, Process> open)
+        internal void Start(string executable, bool useLocal, Func<ProcessStartInfo, Process> open, Action prepareSession = null)
         {
             if (timer.IsEnabled && !launcherReturned)
                 return;
@@ -60,6 +62,14 @@ namespace KristalLauncher
                 if (otherInstallation)
                 {
                     End(UiLanguage.Text("Cierra la otra instalación de Geometry Dash antes de iniciar este perfil."));
+                    return;
+                }
+
+                try { if (prepareSession != null) prepareSession(); }
+                catch (Exception error)
+                {
+                    if (!GameTranslation.ExpectedError(error)) throw;
+                    End(error.Message);
                     return;
                 }
 
@@ -130,6 +140,7 @@ namespace KristalLauncher
             else if (!launcherReturned && restartGap.Elapsed >= RestartGrace)
             {
                 launcherReturned = true;
+                if (releaseSession != null) releaseSession();
                 setWaiting(false);
                 ShowLauncher();
             }
@@ -280,6 +291,7 @@ namespace KristalLauncher
         public void Dispose()
         {
             timer.Stop();
+            if (releaseSession != null) releaseSession();
             launchTime.Reset();
             handoffTime.Reset();
             restartGap.Reset();

@@ -184,7 +184,6 @@ namespace KristalLauncher
         private void ConfigureGradientRow()
         {
             var row = Find<ScrollViewer>("GradientScroll");
-            var page = Find<ScrollViewer>("ThemesScroll");
             var previous = Find<Button>("PreviousGradient");
             var next = Find<Button>("NextGradient");
             row.ScrollChanged += delegate
@@ -192,22 +191,14 @@ namespace KristalLauncher
                 previous.IsEnabled = row.HorizontalOffset > 0.5;
                 next.IsEnabled = row.HorizontalOffset < row.ScrollableWidth - 0.5;
             };
-            previous.Click += delegate { row.ScrollToHorizontalOffset(row.HorizontalOffset - row.ViewportWidth * 0.72); };
-            next.Click += delegate { row.ScrollToHorizontalOffset(row.HorizontalOffset + row.ViewportWidth * 0.72); };
+            previous.Click += delegate { SmoothScroll.Move(row, -row.ViewportWidth * 0.72, horizontal: true); };
+            next.Click += delegate { SmoothScroll.Move(row, row.ViewportWidth * 0.72, horizontal: true); };
 
             double initialOffset = 0;
             new PointerDrag(row, () => row.ScrollableWidth > 0,
                 () => initialOffset = row.HorizontalOffset,
                 distance => row.ScrollToHorizontalOffset(initialOffset - distance));
 
-            row.PreviewMouseWheel += delegate (object sender, MouseWheelEventArgs args)
-            {
-                if ((Keyboard.Modifiers & ModifierKeys.Shift) != 0)
-                    row.ScrollToHorizontalOffset(row.HorizontalOffset - args.Delta);
-                else
-                    page.RaiseEvent(new MouseWheelEventArgs(args.MouseDevice, args.Timestamp, args.Delta) { RoutedEvent = Mouse.MouseWheelEvent });
-                args.Handled = true;
-            };
         }
 
         private void SelectPalette(ThemePalette palette)

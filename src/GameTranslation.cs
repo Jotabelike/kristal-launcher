@@ -19,6 +19,7 @@ namespace KristalLauncher
         private const string NodeIdsRequirement = ">=v1.20.0";
         private const string ResourceName = "game-spanish.geode";
         private const string ArchiveHash = "E3182F299B29B7A6C849CA4EB13E6067F61FFBEA58EBE8851F20D6AB67D169B8";
+        private static readonly object preferenceLock = new object();
 
         private readonly Func<string> findGameDirectory;
         private readonly string savePath;
@@ -30,6 +31,7 @@ namespace KristalLauncher
         private bool active;
         private bool refreshPending;
         private string directory;
+        private TranslationSession sessionPackage;
 
         internal bool IsBusy { get; private set; }
 
@@ -46,14 +48,44 @@ namespace KristalLauncher
             {
                 if (args.Source == navigation && settings.IsSelected) Refresh();
             };
-            window.Loaded += delegate { if (settings.IsSelected) Refresh(); };
-            window.Activated += delegate { if (settings.IsSelected) Refresh(); };
-            window.Closed += delegate { closed = true; lifetime.Cancel(); };
+            window.Loaded += delegate { Refresh(); };
+            window.Activated += delegate { Refresh(); };
+            window.Closed += delegate { closed = true; lifetime.Cancel(); EndSession(); };
         }
 
         internal static bool IsManaged(string id)
         {
             return string.Equals(id, ModId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        internal static GeodeMod ReadCard(string game, string savePath)
+        {
+            if (!HasGeode(game) || !HasResource()) return null;
+            try
+            {
+                GeodeMod mod;
+                using (Stream package = OpenBundledPackage())
+                    mod = GeodeCatalog.ReadBundledMod(package);
+                if (mod == null || !IsManaged(mod.Id)) return null;
+                mod.IsDisabled = !ReadEnabled(game, savePath ?? GeodeSaveData.DefaultPath());
+                return mod;
+            }
+            catch (Exception error)
+            {
+                if (!ExpectedError(error) && !(error is ArgumentException)) throw;
+                return null;
+            }
+        }
+
+        internal static GeodeModDetails ReadDocumentation()
+        {
+            using (Stream package = OpenBundledPackage())
+                return package == null ? null : GeodeCatalog.ReadDocumentation(package);
+        }
+
+        private static Stream OpenBundledPackage()
+        {
+            return typeof(GameTranslation).Assembly.GetManifestResourceStream(ResourceName);
         }
 
         internal async void Refresh()
@@ -80,17 +112,11 @@ namespace KristalLauncher
                     return;
                 }
 
-                var catalog = await Task.Run(() => GeodeCatalog.Read(game, savePath, readIcons: false), lifetime.Token);
+                bool enabled = await Task.Run(() => ReadEnabled(game, savePath), lifetime.Token);
                 if (closed || current != revision) return;
-                var existing = catalog.Mods.Find(mod => IsManaged(mod.Id));
-                if (catalog.SettingsError != null)
-                {
-                    status.Text = catalog.SettingsError;
-                    return;
-                }
-                active = existing != null && !existing.IsDisabled;
+                active = enabled;
                 toggle.IsChecked = active;
-                toggle.IsEnabled = existing != null || HasResource();
+                toggle.IsEnabled = HasResource();
                 status.Text = toggle.IsEnabled ? "" : UiLanguage.Text("Esta compilación no incluye el paquete de traducción.");
             }
             catch (Exception error)
@@ -115,7 +141,7 @@ namespace KristalLauncher
                 await Task.Run(() => Apply(game, savePath, desired, lifetime.Token), lifetime.Token);
                 active = desired;
                 if (!closed)
-                    status.Text = UiLanguage.Text(desired ? "La traducción se cargará la próxima vez que abras el juego." :
+                    status.Text = UiLanguage.Text(desired ? "La traducción se cargará la próxima vez que inicies desde Kristal." :
                         "La traducción está desactivada.");
             }
             catch (Exception error)
@@ -147,72 +173,159 @@ namespace KristalLauncher
             if (!HasGeode(game))
                 throw new InvalidOperationException(UiLanguage.Text("Instala Geode en el perfil activo para usar la traducción."));
 
-            if (enabled)
-            {
-                string installedGame, installedLoader;
-                GeodeUpdates.ReadInstalledVersions(game, out installedGame, out installedLoader);
-                if (installedGame != GameVersion || !GeodeUpdates.Satisfies(installedLoader ?? "", LoaderRequirement))
-                    throw new InvalidOperationException(UiLanguage.Text("La traducción requiere Geometry Dash 2.2091 y Geode 6.1.0 o posterior."));
-            }
-
-            string mods = Path.Combine(game, "geode", "mods");
-            if (enabled) Directory.CreateDirectory(mods);
-            var catalog = GeodeCatalog.Read(game, savePath, readIcons: false);
-            if (catalog.SettingsError != null)
-                throw new IOException(catalog.SettingsError);
-            if (catalog.Error != null && enabled)
-                throw new IOException(catalog.Error);
-
-            var existing = catalog.Mods.Find(mod => IsManaged(mod.Id));
+            ReadEnabled(game, savePath);
             if (!enabled)
             {
                 cancel.ThrowIfCancellationRequested();
-                GeodeSaveData.SetEnabled(savePath, ModId, false);
+                SavePreference(game, false);
                 return;
             }
-            if (existing != null && !GeodeUpdates.IsSameVersion(existing.Version, ModVersion))
-                throw new InvalidOperationException(UiLanguage.Text("Ya hay otra versión de Modo Espanhol en esta instalación."));
-            if (existing == null && !HasResource())
-                throw new InvalidOperationException(UiLanguage.Text("Esta compilación no incluye el paquete de traducción."));
 
+            CheckCompatibility(game);
+            string mods = Path.Combine(game, "geode", "mods");
+            Directory.CreateDirectory(mods);
+            var catalog = ReadCatalog(game, savePath);
             await GeodeDownloadIndex.EnsureDependency(catalog, NodeIds, NodeIdsRequirement, cancel).ConfigureAwait(false);
             cancel.ThrowIfCancellationRequested();
-            if (existing == null)
-                InstallBundledPackage(mods, savePath, cancel);
-            else if (existing.IsDisabled)
-                GeodeSaveData.SetEnabled(savePath, ModId, true);
+            Installation.RequireGameClosed();
+            SavePreference(game, true);
         }
 
-        private static void InstallBundledPackage(string mods, string savePath, CancellationToken cancel)
+        internal void PrepareSession(string game)
         {
-            string destination = Path.Combine(mods, ModId + ".geode");
-            string temp = Path.Combine(mods, ".k-localization-" + Guid.NewGuid().ToString("N") + ".tmp");
+            if (game == null || !ReadEnabled(game, savePath))
+                return;
+
+            Installation.RequireGameClosed();
+            CheckCompatibility(game);
+            var catalog = ReadCatalog(game, savePath);
+            var nodeIds = catalog.Mods.Find(mod => mod.Id == NodeIds);
+            if (nodeIds == null || nodeIds.IsDisabled || !GeodeUpdates.Satisfies(nodeIds.Version, NodeIdsRequirement))
+                throw new InvalidOperationException(UiLanguage.Text("Activa Node IDs en Geode para iniciar con la traducción."));
+
+            string mods = Path.Combine(game, "geode", "mods");
+            string stage = Path.Combine(mods, ".k-translation-" + Guid.NewGuid().ToString("N") + ".tmp");
+            TranslationSession session = null;
             try
             {
                 using (Stream package = typeof(GameTranslation).Assembly.GetManifestResourceStream(ResourceName))
-                using (var sha = SHA256.Create())
                 {
-                    string hash = BitConverter.ToString(sha.ComputeHash(package)).Replace("-", "");
-                    if (!string.Equals(hash, ArchiveHash, StringComparison.OrdinalIgnoreCase))
+                    if (!MatchesArchive(package))
                         throw new InvalidDataException(UiLanguage.Text("El paquete de traducción no coincide con la versión integrada."));
                     package.Position = 0;
-                    using (var staged = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                        package.CopyTo(staged);
+                    using (var output = new FileStream(stage, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                        package.CopyTo(output);
                 }
-                GeodeCatalog.VerifyPackage(ModId, ModVersion, temp);
-                cancel.ThrowIfCancellationRequested();
+                GeodeCatalog.VerifyPackage(ModId, ModVersion, stage);
                 Installation.RequireGameClosed();
-                bool disabled = GeodeSaveData.IsDisabled(GeodeSaveData.Read(savePath), ModId);
-                File.Move(temp, destination);
-                if (disabled)
+                if (GeodeSaveData.IsDisabled(GeodeSaveData.Read(savePath), ModId))
                     GeodeSaveData.SetEnabled(savePath, ModId, true);
+                session = new TranslationSession(mods);
+                Installation.RequireGameClosed();
+                File.Move(stage, session.PackagePath);
+                sessionPackage = session;
+                session = null;
             }
             finally
             {
-                try { File.Delete(temp); }
+                if (session != null) session.Dispose();
+                try { File.Delete(stage); }
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
             }
+        }
+
+        internal void EndSession()
+        {
+            if (sessionPackage == null) return;
+            sessionPackage.Dispose();
+            sessionPackage = null;
+        }
+
+        private static GeodeCatalog ReadCatalog(string game, string savePath)
+        {
+            var catalog = GeodeCatalog.Read(game, savePath, readIcons: false);
+            if (catalog.SettingsError != null || catalog.Error != null)
+                throw new IOException(catalog.SettingsError ?? catalog.Error);
+            if (catalog.Mods.Exists(mod => IsManaged(mod.Id)))
+                throw new InvalidOperationException(UiLanguage.Text("Ya hay otra instalación de Modo Espanhol en Geode."));
+            return catalog;
+        }
+
+        private static void CheckCompatibility(string game)
+        {
+            if (!HasResource())
+                throw new InvalidOperationException(UiLanguage.Text("Esta compilación no incluye el paquete de traducción."));
+            if (!HasGeode(game))
+                throw new InvalidOperationException(UiLanguage.Text("Instala Geode en el perfil activo para usar la traducción."));
+            string installedGame, installedLoader;
+            GeodeUpdates.ReadInstalledVersions(game, out installedGame, out installedLoader);
+            if (installedGame != GameVersion || !GeodeUpdates.Satisfies(installedLoader ?? "", LoaderRequirement))
+                throw new InvalidOperationException(UiLanguage.Text("La traducción requiere Geometry Dash 2.2091 y Geode 6.1.0 o posterior."));
+        }
+
+        private static string PreferencePath(string game)
+        {
+            return Path.Combine(game, "geode", "config", "kristal-launcher", "spanish.enabled");
+        }
+
+        private static bool ReadEnabled(string game, string savePath)
+        {
+            lock (preferenceLock)
+            {
+                string preference = PreferencePath(game);
+                bool? enabled = File.Exists(preference) ? File.ReadAllText(preference) == "1" : (bool?)null;
+                string mods = Path.Combine(game, "geode", "mods");
+                TranslationSession.CollectAbandoned(mods);
+                string legacy = Path.Combine(mods, ModId + ".geode");
+                if (!HasResource() || !File.Exists(legacy))
+                    return enabled ?? false;
+                using (var original = new FileStream(legacy, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+                {
+                    if (!MatchesArchive(original))
+                        return enabled ?? false;
+                    bool value = enabled ?? !GeodeSaveData.IsDisabled(GeodeSaveData.Read(savePath), ModId);
+                    if (!Installation.IsGameRunning())
+                    {
+                        using (Stream bundled = typeof(GameTranslation).Assembly.GetManifestResourceStream(ResourceName))
+                            if (!MatchesArchive(bundled))
+                                throw new InvalidDataException(UiLanguage.Text("El paquete de traducción no coincide con la versión integrada."));
+                        Installation.RequireGameClosed();
+                        if (!enabled.HasValue) SavePreference(game, value);
+                        File.Delete(legacy);
+                    }
+                    return value;
+                }
+            }
+        }
+
+        private static void SavePreference(string game, bool enabled)
+        {
+            lock (preferenceLock)
+            {
+                string path = PreferencePath(game);
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                try
+                {
+                    File.WriteAllText(temporary, enabled ? "1" : "0");
+                    if (File.Exists(path)) File.Replace(temporary, path, null);
+                    else File.Move(temporary, path);
+                }
+                finally
+                {
+                    try { File.Delete(temporary); }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                }
+            }
+        }
+
+        internal static bool MatchesArchive(Stream package)
+        {
+            using (var sha = SHA256.Create())
+                return string.Equals(BitConverter.ToString(sha.ComputeHash(package)).Replace("-", ""),
+                    ArchiveHash, StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool HasGeode(string game)
@@ -225,7 +338,7 @@ namespace KristalLauncher
             return typeof(GameTranslation).Assembly.GetManifestResourceInfo(ResourceName) != null;
         }
 
-        private static bool ExpectedError(Exception error)
+        internal static bool ExpectedError(Exception error)
         {
             return LaunchSettings.IsSettingsError(error) || error is InvalidDataException || error is InvalidOperationException ||
                 error is HttpRequestException || error is OperationCanceledException;

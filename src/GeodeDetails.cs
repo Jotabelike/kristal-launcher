@@ -97,9 +97,11 @@ namespace KristalLauncher
             SetText("GeodeDetailsVersion", local == null ? index.Version : local.Version);
             if (installedMod == null)
                 SetText("GeodeDetailsState", UiLanguage.Text("Disponible en el catálogo"));
+            else if (exclusive)
+                SetText("GeodeDetailsState", UiLanguage.Text(installedMod.IsDisabled ? "Integrado · Desactivado" : "Integrado · Activo") +
+                    "\n" + UiLanguage.Text("Exclusivo de Kristal"));
             else
                 SetText("GeodeDetailsState", (installedMod.IsDisabled ? UiLanguage.Text("Instalado · Desactivado") : UiLanguage.Text("Instalado · Activo")) +
-                    (exclusive ? "\n" + UiLanguage.Text("Exclusivo de Kristal") : "") +
                     (installedMod.UpdateVersion == null ? "" : "\n" + UiLanguage.Format("Actualización disponible: {0}", installedMod.UpdateVersion)));
             var mark = window.TryFindResource("GeodeMark") as ImageSource;
             icon.SetBinding(Image.SourceProperty, new Binding("Icon") { Source = (object)local ?? index, TargetNullValue = mark, FallbackValue = mark });
@@ -108,12 +110,12 @@ namespace KristalLauncher
             bool validId = GeodeUpdates.ValidId(id);
             website.Tag = validId ? new Uri("https://geode-sdk.org/mods/" + Uri.EscapeDataString(id)) : null;
             website.Visibility = validId && index != null ? Visibility.Visible : Visibility.Collapsed;
-            SetText("GeodeDetailsStatus", exclusive ? "" : UiLanguage.Text("Consultando el índice de Geode…"));
+            SetText("GeodeDetailsStatus", exclusive ? UiLanguage.Text("Se aplica al iniciar desde Kristal.") : UiLanguage.Text("Consultando el índice de Geode…"));
             Render(description, summary, UiLanguage.Text("Este mod no tiene descripción."));
             changes.Text = UiLanguage.Text("Consultando el historial…");
             tabs.SelectedIndex = 0;
-            Find<ScrollViewer>("GeodeDescriptionScroll").ScrollToTop();
-            Find<ScrollViewer>("GeodeChangesScroll").ScrollToTop();
+            SmoothScroll.ResetTop(Find<ScrollViewer>("GeodeDescriptionScroll"));
+            SmoothScroll.ResetTop(Find<ScrollViewer>("GeodeChangesScroll"));
             overlay.Visibility = Visibility.Visible;
             navigation.IsEnabled = false;
             close.Focus();
@@ -125,6 +127,15 @@ namespace KristalLauncher
             GeodeModDetails package = null;
             try
             {
+                if (exclusive)
+                {
+                    package = await Task.Run(() => GameTranslation.ReadDocumentation(), request.Token);
+                    if (active != request) return;
+                    Render(description, FirstText(package == null ? null : package.About, summary), UiLanguage.Text("Se aplica al iniciar desde Kristal."));
+                    Render(changes, package == null ? null : package.Changes, UiLanguage.Text("Historial de cambios no disponible."));
+                    return;
+                }
+
                 if (local != null && catalog != null)
                 {
                     try { package = await Task.Run(() => catalog.ReadDocumentation(local), request.Token); }
@@ -140,12 +151,6 @@ namespace KristalLauncher
                         if (!string.IsNullOrWhiteSpace(package.Changes))
                             Render(changes, package.Changes, null);
                     }
-                }
-
-                if (exclusive)
-                {
-                    Render(changes, package == null ? null : package.Changes, UiLanguage.Text("Historial de cambios no disponible."));
-                    return;
                 }
 
                 var entry = await GeodeDownloadIndex.ReadDetails(id, request.Token);

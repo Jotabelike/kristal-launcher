@@ -110,7 +110,7 @@ namespace KristalLauncher
             current = null;
             page = 0;
             rows.ItemsSource = null;
-            scroll.ScrollToTop();
+            SmoothScroll.ResetTop(scroll);
             SetStatus(session.Account == null ? UiLanguage.Text("Inicia sesión en Perfil para ver tus notificaciones.") : null);
             UpdateControls();
             if (overlay.IsVisible)
@@ -140,7 +140,7 @@ namespace KristalLauncher
                     current = fetched;
                     rows.ItemsSource = fetched.Entries;
                     if (!keepScroll)
-                        scroll.ScrollToTop();
+                        SmoothScroll.ResetTop(scroll);
                     SetStatus(fetched.Total == 0 ? UiLanguage.Text("Aún no tienes notificaciones.") : account.UserName);
                 }
                 catch (Exception error)

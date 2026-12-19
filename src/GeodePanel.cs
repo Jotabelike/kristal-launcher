@@ -31,9 +31,11 @@ namespace KristalLauncher
         private readonly CancellationTokenSource lifetime = new CancellationTokenSource();
         private readonly Dictionary<string, string> available = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private GeodeCatalog catalog;
+        private GeodeMod translationCard;
         private bool loading;
         private bool closed;
         internal bool IsInstalling { get { return browser.IsInstalling; } }
+        internal bool IsBusy { get { return loading || browser.IsInstalling; } }
 
         internal GeodePanel(Window window, Func<string> findGameDirectory, string savePath = null, DownloadCapsule downloads = null)
         {
@@ -111,10 +113,16 @@ namespace KristalLauncher
 
         private async Task ReadCatalog()
         {
-            GeodeCatalog updated = await Task.Run(() => GeodeCatalog.Read(findGameDirectory(), savePath));
+            var loaded = await Task.Run(() =>
+            {
+                string directory = findGameDirectory();
+                return Tuple.Create(GeodeCatalog.Read(directory, savePath), GameTranslation.ReadCard(directory, savePath));
+            });
             if (closed)
                 return;
 
+            GeodeCatalog updated = loaded.Item1;
+            GeodeMod bundled = loaded.Item2;
             if (catalog == null || !string.Equals(catalog.GameDirectory, updated.GameDirectory, StringComparison.OrdinalIgnoreCase))
                 available.Clear();
             else
@@ -122,8 +130,11 @@ namespace KristalLauncher
                 var expanded = new HashSet<string>(catalog.Mods.Where(mod => mod.Expanded).Select(mod => mod.Id), StringComparer.OrdinalIgnoreCase);
                 foreach (var mod in updated.Mods)
                     mod.Expanded = expanded.Contains(mod.Id);
+                if (bundled != null && translationCard != null)
+                    bundled.Expanded = translationCard.Expanded;
             }
             catalog = updated;
+            translationCard = bundled;
             launchIndicator.Show(catalog);
             DisplayAvailableUpdates();
             browser.SyncInstalled();
@@ -290,7 +301,12 @@ namespace KristalLauncher
                 return;
 
             string query = search.Text.Trim();
-            var listed = catalog.Mods;
+            var listed = catalog.Mods.Where(mod => !GameTranslation.IsManaged(mod.Id)).ToList();
+            if (translationCard != null)
+            {
+                listed.Add(translationCard);
+                listed.Sort((left, right) => StringComparer.CurrentCultureIgnoreCase.Compare(left.Name, right.Name));
+            }
             List<GeodeMod> shown = query.Length == 0 ? listed : listed.Where(mod =>
                 Contains(mod.Name, query) || Contains(mod.Id, query) || Contains(mod.Developers, query) ||
                 (mod.IsKristalExclusive && Contains(UiLanguage.Text("Español en Geometry Dash"), query))).ToList();

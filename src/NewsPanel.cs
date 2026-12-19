@@ -52,7 +52,7 @@ namespace KristalLauncher
             position = (TextBlock)window.FindName("NewsPosition");
             swipe = new PointerDrag(stage, CanMove, FinishSlide, Drag, EndDrag, focusOnDown: true, rightInset: 10);
             stage.PreviewKeyDown += OnPreviewKeyDown;
-            stage.PreviewMouseWheel += delegate { RestartRotation(); };
+            stage.AddHandler(UIElement.PreviewMouseWheelEvent, new MouseWheelEventHandler(delegate { RestartRotation(); }), true);
             stage.IsVisibleChanged += delegate { RestartRotation(); };
             rotation.Tick += delegate
             {
@@ -280,7 +280,7 @@ namespace KristalLauncher
                 imageChanged(null);
             incoming.Visibility = Visibility.Visible;
             incoming.IsHitTestVisible = true;
-            incoming.ScrollToTop();
+            SmoothScroll.ResetTop(incoming);
             status.Visibility = Visibility.Collapsed;
             SetPosition(index);
 
