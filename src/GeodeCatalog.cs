@@ -23,6 +23,11 @@ namespace KristalLauncher
         public string Description { get; internal set; }
         public BitmapSource Icon { get; internal set; }
         public string UpdateVersion { get; internal set; }
+        public bool CanManage { get { return !ManagementBlocked; } }
+        internal bool ManagementBlocked;
+        public bool UpdateQueued { get; internal set; }
+        public bool CanQueueUpdate { get { return !UpdateQueued; } }
+        public string UpdateActionText { get { return UiLanguage.Text(UpdateQueued ? "En cola" : "Actualizar"); } }
         public bool Expanded { get; set; }
         public bool IsDisabled { get; internal set; }
         public bool IsKristalExclusive { get { return GameTranslation.IsManaged(Id); } }

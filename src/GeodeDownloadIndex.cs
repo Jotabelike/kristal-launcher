@@ -38,7 +38,7 @@ namespace KristalLauncher
 
         internal void ShowInstalling()
         {
-            SetAction(UiLanguage.Text("Instalando…"), false);
+            SetAction(UiLanguage.Text("En cola"), false);
         }
 
         private void SetAction(string label, bool canInstall)
@@ -197,7 +197,7 @@ namespace KristalLauncher
             return await plan.Download(progress).ConfigureAwait(false);
         }
 
-        internal static async Task EnsureDependency(GeodeCatalog catalog, string id, string requirement, CancellationToken cancel)
+        internal static async Task EnsureDependency(GeodeCatalog catalog, string id, string requirement, CancellationToken cancel, IProgress<GeodeTransfer> progress = null)
         {
             var existing = catalog.Mods.Find(mod => string.Equals(mod.Id, id, StringComparison.OrdinalIgnoreCase));
             if (existing != null)
@@ -210,7 +210,7 @@ namespace KristalLauncher
             var target = ListTarget(await GeodeUpdates.ReadTarget(catalog.GameDirectory, cancel).ConfigureAwait(false));
             var plan = new InstallPlan(catalog, target, cancel);
             await plan.Add(id, requirement).ConfigureAwait(false);
-            await plan.Download(null).ConfigureAwait(false);
+            await plan.Download(progress).ConfigureAwait(false);
         }
 
         private sealed class InstallPlan

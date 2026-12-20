@@ -1,7 +1,9 @@
 param(
     [string] $OutputPath = (Join-Path $PSScriptRoot 'Kristal Launcher Setup.exe'),
     [string] $LauncherPath,
-    [string] $CompilerPath
+    [string] $CompilerPath,
+    [string] $SigningCertificateThumbprint,
+    [string] $TimestampServer = 'http://timestamp.digicert.com'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -43,7 +45,7 @@ try {
     if ($LauncherPath) {
         $payload = (Get-Item -LiteralPath $LauncherPath).FullName
     } else {
-        $null = & (Join-Path $PSScriptRoot 'Build.ps1') -OutputPath $compiledLauncher
+        $null = & (Join-Path $PSScriptRoot 'Build.ps1') -OutputPath $compiledLauncher -SigningCertificateThumbprint $SigningCertificateThumbprint -TimestampServer $TimestampServer
         $payload = $compiledLauncher
     }
 
@@ -54,6 +56,13 @@ try {
     if ($payload -eq $output) {
         throw 'Usa una ruta distinta para el instalador y el launcher.'
     }
+    if ($SigningCertificateThumbprint) {
+        $signature = Get-AuthenticodeSignature -LiteralPath $payload
+        if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate -or
+            $signature.SignerCertificate.Thumbprint -ne $SigningCertificateThumbprint.Replace(' ', '').ToUpperInvariant()) {
+            throw 'Compila primero el launcher con el mismo certificado de firma y una marca de tiempo válida.'
+        }
+    }
 
     $version = [Reflection.AssemblyName]::GetAssemblyName($payload).Version
     $productVersion = if ($version.Revision -eq 0) { $version.ToString(3) } else { $version.ToString(4) }
@@ -61,6 +70,9 @@ try {
     & $compiler "/DLauncherFile=$payload" "/DProductVersion=$productVersion" "/DFileVersion=$version" "/O$workspace" '/FSetup' $script
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $compiledInstaller -PathType Leaf)) {
         throw 'No se pudo compilar el instalador de Kristal Launcher.'
+    }
+    if ($SigningCertificateThumbprint) {
+        $null = & (Join-Path $PSScriptRoot 'Sign-Kristal.ps1') -Path $compiledInstaller -CertificateThumbprint $SigningCertificateThumbprint -TimestampServer $TimestampServer
     }
 
     $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($output))

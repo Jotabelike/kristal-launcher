@@ -12,6 +12,7 @@
     </shell:WindowChrome.WindowChrome>
 
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="DownloadVisibility" />
         <SolidColorBrush x:Key="ChromeForeground" Color="#94B1CE" />
         <LinearGradientBrush x:Key="GlassRim" StartPoint="0,0" EndPoint="1,1">
             <GradientStop Color="#ABAFDEFF" Offset="0" />
@@ -253,6 +254,11 @@
             M4,14 H20 Q22,14 22,16 V19 Q22,21 20,21 H4 Q2,21 2,19 V16 Q2,14 4,14 Z
             M6,6.5 H7 M6,17.5 H7 M16,6.5 H18 M16,17.5 H18
         </Geometry>
+        <Geometry x:Key="TexturePacksGlyph">
+            M3,5 Q3,3 5,3 H18 Q20,3 20,5 V17 Q20,19 18,19 H5 Q3,19 3,17 Z
+            M6,15 L10,10 13,13 16,9 19,13 M15.5,6.5 A1.5,1.5 0 1 0 15.6,6.5
+            M7,22 H20 Q23,22 23,19 V7
+        </Geometry>
         <Geometry x:Key="SettingsGlyph">
             M9.9,2.5 H14.1 L14.6,5.4 16.3,6.4 19.1,5.4 21.2,9.1 19,11 V13
             L21.2,14.9 19.1,18.6 16.3,17.6 14.6,18.6 14.1,21.5 H9.9
@@ -281,6 +287,8 @@
             <Setter Property="StrokeStartLineCap" Value="Round" />
             <Setter Property="StrokeEndLineCap" Value="Round" />
         </Style>
+
+
 
         <Style x:Key="PageTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="27" />
@@ -375,6 +383,15 @@
             </Setter>
         </Style>
 
+        <ControlTemplate x:Key="SectionCategoryBar" TargetType="TabControl">
+            <Grid>
+                <Border x:Name="SelectionCapsule" Width="1" Height="36" HorizontalAlignment="Left" VerticalAlignment="Center"
+                        CornerRadius="9" Visibility="Hidden" IsHitTestVisible="False"
+                        Background="{DynamicResource GlassTint}" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1" />
+                <UniformGrid Rows="1" IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+            </Grid>
+        </ControlTemplate>
+
         <Style x:Key="GeodeAction" TargetType="Button" BasedOn="{StaticResource GlassAction}">
             <Setter Property="Background" Value="#42A2BECF" />
             <Setter Property="BorderBrush" Value="{DynamicResource GlassRim}" />
@@ -431,6 +448,30 @@
             <Setter Property="BorderBrush" Value="#63D98A97" />
         </Style>
 
+        <Style x:Key="WorkshopSecondaryAction" TargetType="Button" BasedOn="{StaticResource GeodeAction}">
+            <Setter Property="Background" Value="#69112133" />
+            <Setter Property="Foreground" Value="#EFF7FF" />
+        </Style>
+
+        <Style x:Key="WorkshopDownloadAction" TargetType="Button" BasedOn="{StaticResource GeodeAction}">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#E6486683" Offset="0" />
+                        <GradientStop Color="#ED233D60" Offset="1" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <LinearGradientBrush x:Key="WorkshopFeaturedRim" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FFFFE7A6" Offset="0" />
+            <GradientStop Color="#FFD7A54B" Offset="0.47" />
+            <GradientStop Color="#FFFFD780" Offset="1" />
+        </LinearGradientBrush>
+
         <Style x:Key="GeodeCardToggle" TargetType="ToggleButton">
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource PlayFocus}" />
@@ -477,6 +518,119 @@
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Surface" Property="BorderBrush" Value="#B9D9EE" />
                                 <Setter TargetName="Placeholder" Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GlassComboBoxItem" TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="#EFF7FF" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="ItemSurface" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}" Margin="1,1">
+                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemSurface" Property="Background" Value="#477AAACD" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemSurface" Property="Background" Value="#56698CB5" />
+                                <Setter TargetName="ItemSurface" Property="BorderBrush" Value="{DynamicResource GlassRim}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ItemSurface" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GlassComboBox" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="#EFF7FF" />
+            <Setter Property="Background" Value="{DynamicResource GlassTint}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GlassRim}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="10,5,29,5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource PlayFocus}" />
+            <Setter Property="ItemContainerStyle" Value="{StaticResource GlassComboBoxItem}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid x:Name="ComboRoot">
+                            <ToggleButton x:Name="DropToggle" Focusable="False" ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                          Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border CornerRadius="8" Background="#8B101C2E">
+                                            <Border x:Name="ComboFace" CornerRadius="8" Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                                                <Grid>
+                                                    <Border x:Name="ComboGlow" CornerRadius="7" Background="#308BB5D7" Opacity="0" />
+                                                    <Path x:Name="Chevron" Data="M1,1 L5,5 9,1" Width="10" Height="5" Stretch="Uniform"
+                                                          Stroke="#E3F2FF" StrokeThickness="1.5" StrokeLineJoin="Round"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" RenderTransformOrigin="0.5,0.5"
+                                                          HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,11,0">
+                                                        <Path.RenderTransform><RotateTransform Angle="0" /></Path.RenderTransform>
+                                                    </Path>
+                                                </Grid>
+                                            </Border>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ComboGlow" Property="Opacity" Value="1" />
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="ComboGlow" Property="Opacity" Value="1" />
+                                                <Setter TargetName="ComboFace" Property="BorderBrush" Value="#A5D8F3" />
+                                                <Trigger.EnterActions>
+                                                    <BeginStoryboard><Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="Chevron" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                         To="180" Duration="0:0:0.16" />
+                                                    </Storyboard></BeginStoryboard>
+                                                </Trigger.EnterActions>
+                                                <Trigger.ExitActions>
+                                                    <BeginStoryboard><Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="Chevron" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                         To="0" Duration="0:0:0.16" />
+                                                    </Storyboard></BeginStoryboard>
+                                                </Trigger.ExitActions>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" TextElement.Foreground="{TemplateBinding Foreground}"
+                                              Margin="{TemplateBinding Padding}" VerticalAlignment="Center" IsHitTestVisible="False" />
+                            <Popup x:Name="PART_Popup" Placement="Bottom" Focusable="False" AllowsTransparency="True" PopupAnimation="Fade"
+                                   PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" IsOpen="{TemplateBinding IsDropDownOpen}">
+                                <Border Margin="0,4,0,0" CornerRadius="9" Background="#F018263A"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <Border CornerRadius="9" Background="{DynamicResource GlassTint}"
+                                            BorderBrush="{DynamicResource GlassRim}" BorderThickness="1" Padding="4"
+                                            MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                        <ScrollViewer Style="{StaticResource GlassScrollViewer}" Focusable="False">
+                                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                        </ScrollViewer>
+                                    </Border>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ComboRoot" Property="Opacity" Value="0.45" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -735,19 +889,23 @@
                             </Border>
                         </Grid>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsIndeterminate" Value="True">
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsIndeterminate" Value="True" />
+                                    <Condition Property="IsVisible" Value="True" />
+                                </MultiTrigger.Conditions>
                                 <Setter TargetName="PART_Indicator" Property="Visibility" Value="Hidden" />
                                 <Setter TargetName="Glow" Property="Visibility" Value="Visible" />
-                                <Trigger.EnterActions>
+                                <MultiTrigger.EnterActions>
                                     <BeginStoryboard x:Name="Sweep">
                                         <Storyboard RepeatBehavior="Forever">
                                             <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
                                                              From="-31" To="270" Duration="0:0:1.25" />
                                         </Storyboard>
                                     </BeginStoryboard>
-                                </Trigger.EnterActions>
-                                <Trigger.ExitActions><RemoveStoryboard BeginStoryboardName="Sweep" /></Trigger.ExitActions>
-                            </Trigger>
+                                </MultiTrigger.EnterActions>
+                                <MultiTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="Sweep" /></MultiTrigger.ExitActions>
+                            </MultiTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -789,6 +947,120 @@
                 <Border CornerRadius="9" BorderBrush="#83D8EFFF" BorderThickness="1" IsHitTestVisible="False" />
             </Grid>
         </DataTemplate>
+        <DataTemplate x:Key="TexturePackCardTemplate">
+            <Border x:Name="TextureCard" Margin="0,0,0,8" Padding="10" Background="{DynamicResource GlassTint}"
+                    BorderBrush="{DynamicResource GlassRim}" BorderThickness="1" CornerRadius="12">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="52" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Border Width="44" Height="44" HorizontalAlignment="Left" CornerRadius="10" Background="#4E45688B"
+                            BorderBrush="{DynamicResource GlassRim}" BorderThickness="1" ClipToBounds="True">
+                        <Grid>
+                            <Path x:Name="TextureFallback" Style="{StaticResource NavigationGlyph}" Data="{StaticResource TexturePacksGlyph}"
+                                  Stroke="#D7EDFF" Width="25" Height="25" Visibility="Collapsed" />
+                            <Image Source="{Binding Icon}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,5,0">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" Foreground="#F0F7FF"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                        <TextBlock Text="{Binding Details}" Foreground="#BCD5E9" FontSize="11" Margin="0,3,0,0"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Details}" />
+                        <TextBlock x:Name="TextureUpdateVersion" Text="{Binding UpdateLabel}" Foreground="#B4F1D6" FontSize="11" FontWeight="SemiBold"
+                                   Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding UpdateLabel}" Visibility="Collapsed" />
+                    </StackPanel>
+                    <Border x:Name="TexturePriority" Grid.Column="2" CornerRadius="7" Background="#396F9FC7" Padding="7,4"
+                            VerticalAlignment="Center" Visibility="Collapsed">
+                        <TextBlock Text="{Binding Priority}" Foreground="#E4F5FF" FontSize="12" FontWeight="SemiBold"/>
+                    </Border>
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,9,0,0" HorizontalAlignment="Right">
+                        <Button x:Name="TextureUpdate" Tag="update" Content="{Binding UpdateActionText}" IsEnabled="{Binding CanQueueUpdate}" Style="{StaticResource WorkshopDownloadAction}"
+                                Visibility="Collapsed" Padding="7,4" Margin="0,0,5,0" />
+                        <Button x:Name="TextureActivate" Tag="activate" Content="Activar" Style="{StaticResource GeodeAction}"
+                                Background="{DynamicResource PlayTint}" Foreground="#13233A" IsEnabled="{Binding CanActivateNow}" Margin="0,0,5,0"/>
+                        <Button x:Name="TextureDeactivate" Tag="deactivate" Content="Desactivar" Style="{StaticResource GeodeAction}"
+                                IsEnabled="{Binding CanManage}" Visibility="Collapsed" Margin="0,0,5,0"/>
+                        <Button x:Name="TextureUp" Tag="up" Style="{StaticResource GeodeAction}" Width="30" Padding="5"
+                                IsEnabled="{Binding CanMoveUpNow}" ToolTip="Subir prioridad" AutomationProperties.Name="Subir prioridad" Visibility="Collapsed" Margin="0,0,5,0">
+                            <Path Width="10" Height="11" Stretch="Uniform" Stroke="#EAF6FF" StrokeThickness="1.5"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M5,10 V1 M1,5 L5,1 9,5"/>
+                        </Button>
+                        <Button x:Name="TextureDown" Tag="down" Style="{StaticResource GeodeAction}" Width="30" Padding="5"
+                                IsEnabled="{Binding CanMoveDownNow}" ToolTip="Bajar prioridad" AutomationProperties.Name="Bajar prioridad" Visibility="Collapsed" Margin="0,0,5,0">
+                            <Path Width="10" Height="11" Stretch="Uniform" Stroke="#EAF6FF" StrokeThickness="1.5"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M5,1 V10 M1,6 L5,10 9,6"/>
+                        </Button>
+                        <Button Tag="remove" Style="{StaticResource GeodeRemoveAction}" Width="30" Padding="5" IsEnabled="{Binding CanManage}"
+                                ToolTip="Quitar paquete" AutomationProperties.Name="Quitar paquete">
+                            <Path Width="11" Height="11" Stretch="Uniform" Stroke="#FFD2CA" StrokeThickness="1.4"
+                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M1,3 H11 M4,3 V1 H8 V3 M3,3 L3.5,11 H8.5 L9,3 M5,5 V9 M7,5 V9"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                    <Setter TargetName="TextureFallback" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasUpdate}" Value="True">
+                    <Setter TargetName="TextureUpdate" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="TextureUpdateVersion" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter TargetName="TextureCard" Property="BorderBrush" Value="#9A9EE7D7"/>
+                    <Setter TargetName="TexturePriority" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="TextureActivate" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="TextureDeactivate" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="TextureUp" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="TextureDown" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="WorkshopPackCardTemplate">
+            <Border x:Name="WorkshopCard" Margin="0,0,10,10" CornerRadius="13" Padding="9" BorderThickness="1"
+                    BorderBrush="{DynamicResource GlassRim}" Background="{DynamicResource GlassTint}">
+                <StackPanel>
+                    <Border Height="127" CornerRadius="9" Background="#A0132033" BorderBrush="#3E9FC6E3" BorderThickness="1" ClipToBounds="True">
+                        <Grid>
+                            <Path x:Name="WorkshopCoverFallback" Style="{StaticResource NavigationGlyph}" Data="{StaticResource TexturePacksGlyph}"
+                                  Width="43" Height="43" Stroke="#91C2E4" Visibility="Collapsed"/>
+                            <Image Source="{Binding Cover}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <Border x:Name="WorkshopFeaturedBadge" Background="#EC3B2A16" BorderBrush="{StaticResource WorkshopFeaturedRim}" BorderThickness="1"
+                                    CornerRadius="5" Padding="6,3" Margin="6" HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M6,0 L7.8,4 12,4.4 8.8,7.3 9.7,12 6,9.5 2.3,12 3.2,7.3 0,4.4 4.2,4 Z"
+                                          Fill="#FFFFD780" Width="10" Height="10" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Destacado" FontSize="10" FontWeight="SemiBold" Foreground="#FFFFE2A3"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{Binding Name}" Foreground="#F0F7FF" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding Name}" Margin="2,9,2,3"/>
+                    <TextBlock Text="{Binding Details}" Foreground="#BED5E9" FontSize="11" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding Details}" Margin="2,0,2,6"/>
+                    <DockPanel Margin="2,0,2,7">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding DownloadLabel}" Foreground="#B9D6E9" FontSize="10" Margin="5,0,0,0"/>
+                        <TextBlock Text="{Binding Compatibility}" Foreground="#ABD5F2" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                    <Grid Margin="0,2,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <Button Content="Ver" Tag="preview" Style="{StaticResource WorkshopSecondaryAction}" HorizontalAlignment="Stretch" MinHeight="30" Margin="0,0,7,0"/>
+                        <Button x:Name="WorkshopCardDownload" Grid.Column="1" Content="{Binding ActionText}" Tag="download" Style="{StaticResource WorkshopDownloadAction}"
+                                IsEnabled="{Binding CanDownload}" MinHeight="30"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Cover}" Value="{x:Null}"><Setter TargetName="WorkshopCoverFallback" Property="Visibility" Value="Visible"/></DataTrigger>
+                <DataTrigger Binding="{Binding Featured}" Value="True">
+                    <Setter TargetName="WorkshopFeaturedBadge" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="WorkshopCard" Property="BorderBrush" Value="{StaticResource WorkshopFeaturedRim}"/>
+                    <Setter TargetName="WorkshopCard" Property="BorderThickness" Value="1.5"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
     </Window.Resources>
 
     <Border BorderThickness="1" CornerRadius="9" BorderBrush="{DynamicResource GlassRim}">
@@ -813,14 +1085,6 @@
                                    VerticalAlignment="Center" Foreground="#D3E2F2" />
                         <TextBlock x:Name="LauncherVersion" FontSize="11" Margin="8,0,0,0"
                                    VerticalAlignment="Center" Foreground="#AFC8E1" />
-                        <Button x:Name="LauncherUpdateNotice" Style="{StaticResource GeodeAction}" Width="26" MinHeight="25"
-                                Padding="5" Margin="7,0,0,0" Visibility="Collapsed" Background="#486BACD9"
-                                ToolTip="Nueva versión" AutomationProperties.Name="Nueva versión"
-                                shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                            <Path Width="13" Height="13" Stretch="Uniform" Stroke="#C7F0FF" StrokeThickness="1.6"
-                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                  Data="M6,1 L6,10 M2,6 L6,10 10,6 M1,13 L11,13" />
-                        </Button>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                                 shell:WindowChrome.IsHitTestVisibleInChrome="True">
@@ -867,6 +1131,7 @@
                                         <Grid IsItemsHost="True" KeyboardNavigation.TabNavigation="Local"
                                               KeyboardNavigation.DirectionalNavigation="Contained">
                                             <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
                                                 <RowDefinition Height="Auto" />
                                                 <RowDefinition Height="Auto" />
                                                 <RowDefinition Height="Auto" />
@@ -1105,17 +1370,7 @@
                         <TextBlock Text="Geode" Style="{StaticResource PageTitle}" />
                         <TabControl x:Name="GeodeCategories" Grid.Row="1" TabStripPlacement="Top" SelectedIndex="0"
                                     Margin="0,12,-5,13" ItemContainerStyle="{StaticResource GeodeCategory}"
-                                    AutomationProperties.Name="Categorías de Geode">
-                            <TabControl.Template>
-                                <ControlTemplate TargetType="TabControl">
-                                    <Grid>
-                                        <Border x:Name="SelectionCapsule" Width="1" Height="36" HorizontalAlignment="Left"
-                                                VerticalAlignment="Center" CornerRadius="9" Visibility="Hidden" IsHitTestVisible="False"
-                                                Background="{DynamicResource GlassTint}" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1" />
-                                        <UniformGrid Columns="4" IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
-                                    </Grid>
-                                </ControlTemplate>
-                            </TabControl.Template>
+                                    Template="{StaticResource SectionCategoryBar}" AutomationProperties.Name="Categorías de Geode">
                             <TabItem x:Name="GeodeInstalledCategory" Header="Instalados" />
                             <TabItem x:Name="GeodeFeaturedCategory" Header="Destacados" />
                             <TabItem x:Name="GeodeDownloadCategory" Header="Descargar" />
@@ -1131,6 +1386,8 @@
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
                                     <Button x:Name="CheckModUpdates" Content="Buscar actualizaciones" Style="{StaticResource GeodeAction}"
                                             Background="{DynamicResource PlayTint}" Margin="0,0,7,0" />
+                                    <Button x:Name="UpdateAllMods" Content="Actualizar todo" Style="{StaticResource WorkshopDownloadAction}"
+                                            Margin="0,0,7,0" IsEnabled="False" />
                                     <Button x:Name="RefreshMods" Content="Recargar lista" Style="{StaticResource GeodeAction}" />
                                 </StackPanel>
                                 <TextBox x:Name="SearchMods" Style="{StaticResource GlassSearch}" AutomationProperties.Name="Buscar mods instalados" />
@@ -1220,12 +1477,12 @@
                                                                            TextWrapping="Wrap" Text="{Binding UpdateVersion, StringFormat='Nueva versión {0}'}" />
                                                                 <WrapPanel>
                                                                     <Button x:Name="ToggleMod" Content="Desactivar" Style="{StaticResource GeodeAction}"
-                                                                            MinHeight="25" Padding="8,3" Margin="0,0,5,3" />
+                                                                            IsEnabled="{Binding CanManage}" MinHeight="25" Padding="8,3" Margin="0,0,5,3" />
                                                                     <Button x:Name="RemoveMod" Content="Desinstalar" Style="{StaticResource GeodeRemoveAction}"
-                                                                            Margin="0,0,5,3" AutomationProperties.Name="{Binding Name, StringFormat='Desinstalar {0}'}" />
+                                                                            IsEnabled="{Binding CanManage}" Margin="0,0,5,3" AutomationProperties.Name="{Binding Name, StringFormat='Desinstalar {0}'}" />
                                                                     <Button x:Name="ConfigureTranslation" Content="Configurar traducción" Style="{StaticResource GeodeAction}"
                                                                             Visibility="Collapsed" MinHeight="25" Padding="8,3" Margin="0,0,0,3" />
-                                                                    <Button x:Name="UpdateMod" Content="Actualizar" Style="{StaticResource GeodeAction}"
+                                                                    <Button x:Name="UpdateMod" Content="{Binding UpdateActionText}" IsEnabled="{Binding CanQueueUpdate}" Style="{StaticResource GeodeAction}"
                                                                             Background="{DynamicResource PlayTint}" MinHeight="25" Padding="8,3" Margin="0,0,0,3"
                                                                             AutomationProperties.Name="{Binding Name, StringFormat='Actualizar {0}'}" />
                                                                 </WrapPanel>
@@ -1669,7 +1926,220 @@
                     </Grid>
                 </TabItem>
 
-                <TabItem x:Name="ThemesTab" Grid.Row="5" AutomationProperties.Name="Temas" ToolTip="Temas">
+                <TabItem x:Name="TexturePacksTab" Grid.Row="4" AutomationProperties.Name="Texture Packs" ToolTip="Texture Packs">
+                    <TabItem.Header><Path Style="{StaticResource NavigationGlyph}" Data="{StaticResource TexturePacksGlyph}" /></TabItem.Header>
+                    <Grid Margin="24,21,20,18" MaxWidth="1150">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <TextBlock Text="Texture Packs" Style="{StaticResource PageTitle}" />
+                        <TabControl x:Name="TextureSectionCategories" Grid.Row="1" TabStripPlacement="Top" SelectedIndex="0"
+                                    Margin="0,12,-5,13" ItemContainerStyle="{StaticResource GeodeCategory}"
+                                    Template="{StaticResource SectionCategoryBar}" AutomationProperties.Name="Secciones de texturas">
+                            <TabItem x:Name="TextureLibraryCategory" Header="Biblioteca"/>
+                            <TabItem x:Name="TextureWorkshopCategory" Header="Workshop"/>
+                        </TabControl>
+                        <Grid x:Name="TextureLibraryView" Grid.Row="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="0,0,0,10">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button x:Name="InstallTextureLoader" Content="Instalar Texture Loader"
+                                        Style="{StaticResource GeodeAction}" Background="{DynamicResource PlayTint}" Foreground="#13233A"
+                                        Margin="8,0,6,0" Visibility="Collapsed" />
+                                <Button x:Name="OpenTextureFolder" Content="Abrir carpeta" Style="{StaticResource GeodeAction}" Margin="0,0,6,0"/>
+                                <Button x:Name="CheckTextureUpdates" Content="Buscar actualizaciones" Style="{StaticResource GeodeAction}" Margin="0,0,6,0"/>
+                                <Button x:Name="UpdateAllTextures" Content="Actualizar todo" Style="{StaticResource WorkshopDownloadAction}" Margin="0,0,6,0" IsEnabled="False"/>
+                                <Button x:Name="ReloadTextures" Content="Recargar lista" Style="{StaticResource GeodeAction}" />
+                            </StackPanel>
+                            <TextBlock x:Name="TextureLoaderStatus" Foreground="#BCD8EE" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12" />
+                        </DockPanel>
+                        <Grid Grid.Row="1" Margin="0,0,0,7">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Button x:Name="ImportTextureFile" Content="Importar archivo" Style="{StaticResource GeodeAction}"
+                                    Background="{DynamicResource PlayTint}" Foreground="#13233A" Margin="0,0,6,0" />
+                            <Button x:Name="ImportTextureFolder" Grid.Column="1" Content="Importar carpeta" Style="{StaticResource GeodeAction}" Margin="0,0,8,0"/>
+                            <TextBox x:Name="SearchTexturePacks" Grid.Column="2" Style="{StaticResource GlassSearch}" Tag="Buscar texturas…"
+                                     AutomationProperties.Name="Buscar texturas…" />
+                        </Grid>
+                        <DockPanel Grid.Row="2" Margin="0,0,0,8">
+                            <Button x:Name="DownloadTexturePack" DockPanel.Dock="Right" Content="Descargar paquete" Style="{StaticResource GeodeAction}" Margin="6,0,0,0"/>
+                            <TextBox x:Name="TextureDownloadAddress" Style="{StaticResource GlassSearch}" Tag="Enlace directo HTTPS de un ZIP o APK"
+                                     AutomationProperties.Name="Enlace directo HTTPS de un ZIP o APK" MaxLength="2048"/>
+                        </DockPanel>
+                        <StackPanel Grid.Row="3" Margin="2,0,0,9">
+                            <TextBlock x:Name="TexturePackStatus" Foreground="#D9EBFA" TextWrapping="Wrap" FontSize="12" AutomationProperties.LiveSetting="Polite"/>
+                            <TextBlock x:Name="TextureUpdateStatus" Foreground="#B4F1D6" TextWrapping="Wrap" FontSize="12" AutomationProperties.LiveSetting="Polite">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <ProgressBar x:Name="TexturePackProgress" Style="{StaticResource ActivityProgress}" Height="5" Visibility="Collapsed" Margin="0,6,0,0"/>
+                        </StackPanel>
+                        <Grid Grid.Row="4">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border CornerRadius="13" Padding="12,10,9,8" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1"
+                                    Background="#47101B2D">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                    <DockPanel Margin="0,0,0,10">
+                                        <TextBlock x:Name="AvailableTextureCount" DockPanel.Dock="Right" Foreground="#B6D9EF" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Disponibles" Style="{StaticResource ThemeHeading}" />
+                                    </DockPanel>
+                                    <ScrollViewer x:Name="AvailableTextureScroll" Grid.Row="1" Style="{StaticResource GlassScrollViewer}" AutomationProperties.Name="Texturas disponibles">
+                                        <ItemsControl x:Name="AvailableTexturePacks" ItemTemplate="{StaticResource TexturePackCardTemplate}" />
+                                    </ScrollViewer>
+                                    <TextBlock x:Name="AvailableTexturesEmpty" Grid.Row="1" Text="Importa un paquete para empezar." TextWrapping="Wrap"
+                                               Foreground="#BBD2E7" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Margin="10" IsHitTestVisible="False"/>
+                                </Grid>
+                            </Border>
+                            <Border Grid.Column="2" CornerRadius="13" Padding="12,10,9,8" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1"
+                                    Background="#47101B2D">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock x:Name="ActiveTextureCount" DockPanel.Dock="Right" Foreground="#A8E5D3" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Activos" Style="{StaticResource ThemeHeading}" />
+                                    </DockPanel>
+                                    <TextBlock Grid.Row="1" Text="La primera textura tiene mayor prioridad." Foreground="#BBD2E7" FontSize="11"
+                                               TextWrapping="Wrap" Margin="0,0,0,9"/>
+                                    <ScrollViewer x:Name="ActiveTextureScroll" Grid.Row="2" Style="{StaticResource GlassScrollViewer}" AutomationProperties.Name="Texturas activas">
+                                        <ItemsControl x:Name="ActiveTexturePacks" ItemTemplate="{StaticResource TexturePackCardTemplate}" />
+                                    </ScrollViewer>
+                                    <TextBlock x:Name="ActiveTexturesEmpty" Grid.Row="2" Text="Texturas originales del juego" TextWrapping="Wrap"
+                                               Foreground="#BBD2E7" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Margin="10" IsHitTestVisible="False"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                        </Grid>
+                        <Grid x:Name="TextureWorkshopView" Grid.Row="2" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="158"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBox x:Name="WorkshopSearch" Style="{StaticResource GlassSearch}" Tag="Buscar en Workshop…" AutomationProperties.Name="Buscar en Workshop…" Margin="0,0,7,0"/>
+                                <ComboBox x:Name="WorkshopSort" Grid.Column="1" SelectedIndex="0" Style="{StaticResource GlassComboBox}"
+                                          AutomationProperties.Name="Orden del catálogo" Margin="0,0,7,0">
+                                    <ComboBoxItem Content="Todos" Tag="all"/>
+                                    <ComboBoxItem Content="Destacados" Tag="featured"/>
+                                    <ComboBoxItem Content="Más descargados" Tag="downloads"/>
+                                    <ComboBoxItem Content="Recientes" Tag="recent"/>
+                                </ComboBox>
+                                <Button x:Name="WorkshopReload" Grid.Column="2" Content="Recargar lista" Style="{StaticResource WorkshopSecondaryAction}"/>
+                            </Grid>
+                            <DockPanel Grid.Row="1" Margin="2,0,2,9">
+                                <CheckBox x:Name="WorkshopCompatible" Content="Solo compatibles" Style="{StaticResource EffectToggle}"
+                                          DockPanel.Dock="Right" Foreground="#D9EBFA" FontSize="12" Margin="6,0,0,0"/>
+                                <TextBlock Text="Catálogo de Texture Workshop · Uproxide" Foreground="#AFC8E1" FontSize="11" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <StackPanel Grid.Row="2" Margin="2,0,2,7">
+                                <TextBlock x:Name="WorkshopStatus" Foreground="#D9EBFA" TextWrapping="Wrap" FontSize="12" AutomationProperties.LiveSetting="Polite"/>
+                                <TextBlock x:Name="WorkshopInstallationStatus" Text="Instala Geode para administrar las texturas." Foreground="#D9EBFA"
+                                           TextWrapping="Wrap" FontSize="12" Visibility="Collapsed"/>
+                                <TextBlock Text="{Binding Text, ElementName=TexturePackStatus}" Visibility="{Binding Visibility, ElementName=TexturePackProgress}"
+                                           Foreground="#D9EBFA" FontSize="12" TextWrapping="Wrap"/>
+                                <ProgressBar Style="{StaticResource ActivityProgress}" Height="5" Margin="0,5,0,0"
+                                             Visibility="{Binding Visibility, ElementName=TexturePackProgress}"
+                                             IsIndeterminate="{Binding IsIndeterminate, ElementName=TexturePackProgress}"
+                                             Value="{Binding Value, ElementName=TexturePackProgress}"/>
+                            </StackPanel>
+                            <ScrollViewer x:Name="WorkshopScroll" Grid.Row="3" Style="{StaticResource GlassScrollViewer}" AutomationProperties.Name="Catálogo de texturas">
+                                <ItemsControl x:Name="WorkshopResults" ItemTemplate="{StaticResource WorkshopPackCardTemplate}" Margin="0,0,2,0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel ItemWidth="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <TextBlock x:Name="WorkshopEmpty" Grid.Row="3" Text="No se encontraron paquetes de texturas." Foreground="#BBD2E7"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False"/>
+                            <DockPanel Grid.Row="4" Margin="0,8,0,0">
+                                <Button x:Name="WorkshopPrevious" DockPanel.Dock="Left" Content="Anterior" Style="{StaticResource WorkshopSecondaryAction}" Width="88"/>
+                                <Button x:Name="WorkshopNext" DockPanel.Dock="Right" Content="Siguiente" Style="{StaticResource WorkshopSecondaryAction}" Width="88"/>
+                                <TextBlock x:Name="WorkshopPages" Foreground="#BCD8EE" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12"/>
+                            </DockPanel>
+                            <Grid x:Name="WorkshopPreviewOverlay" Grid.RowSpan="5" Background="#A8091020" Visibility="Collapsed">
+                                <Border x:Name="WorkshopPreviewCard" CornerRadius="15" Background="#F0142135"
+                                        Padding="15" Margin="9" MaxWidth="680" MaxHeight="480">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource GlassRim}"/>
+                                            <Setter Property="BorderThickness" Value="1"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Featured}" Value="True">
+                                                    <Setter Property="BorderBrush" Value="{StaticResource WorkshopFeaturedRim}"/>
+                                                    <Setter Property="BorderThickness" Value="1.5"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Grid>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                        <DockPanel Margin="0,0,0,12">
+                                            <Button x:Name="WorkshopPreviewClose" DockPanel.Dock="Right" Style="{StaticResource WorkshopSecondaryAction}" Width="31" Padding="5"
+                                                    ToolTip="Cerrar" AutomationProperties.Name="Cerrar">
+                                                <Path Data="M1,1 L9,9 M9,1 L1,9" Width="10" Height="10" Stroke="#E4F2FF" StrokeThickness="1.5" Stretch="Uniform"/>
+                                            </Button>
+                                            <TextBlock x:Name="WorkshopPreviewName" Style="{StaticResource PageTitle}" FontSize="23" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <Grid Grid.Row="1">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="44*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="56*"/></Grid.ColumnDefinitions>
+                                            <Grid>
+                                                <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                                <Border CornerRadius="11" Background="#53101D31" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1" ClipToBounds="True">
+                                                    <Grid>
+                                                        <Image x:Name="WorkshopPreviewImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <TextBlock x:Name="WorkshopPreviewEmpty" Foreground="#BBD2E7" TextWrapping="Wrap"
+                                                                   Margin="12" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
+                                                    </Grid>
+                                                </Border>
+                                                <DockPanel Grid.Row="1" Margin="0,8,0,0">
+                                                    <Button x:Name="WorkshopPreviewPrevious" DockPanel.Dock="Left" Style="{StaticResource WorkshopSecondaryAction}" Width="30" Padding="5"
+                                                            ToolTip="Anterior" AutomationProperties.Name="Anterior">
+                                                        <Path Data="M8,1 L2,6 8,11" Width="8" Height="11" Stroke="#E5F3FF" StrokeThickness="1.5" Stretch="Uniform" StrokeLineJoin="Round"/>
+                                                    </Button>
+                                                    <Button x:Name="WorkshopPreviewNext" DockPanel.Dock="Right" Style="{StaticResource WorkshopSecondaryAction}" Width="30" Padding="5"
+                                                            ToolTip="Siguiente" AutomationProperties.Name="Siguiente">
+                                                        <Path Data="M2,1 L8,6 2,11" Width="8" Height="11" Stroke="#E5F3FF" StrokeThickness="1.5" Stretch="Uniform" StrokeLineJoin="Round"/>
+                                                    </Button>
+                                                    <TextBlock x:Name="WorkshopPreviewPosition" Foreground="#BBD2E7" FontSize="11" TextAlignment="Center" TextWrapping="Wrap"
+                                                               VerticalAlignment="Center"/>
+                                                </DockPanel>
+                                            </Grid>
+                                            <Grid Grid.Column="2">
+                                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                                <TextBlock x:Name="WorkshopPreviewDetails" TextWrapping="Wrap" Foreground="#B4E1F8" FontSize="12" Margin="0,0,0,8"/>
+                                                <ScrollViewer x:Name="WorkshopDescriptionScroll" Grid.Row="1" Style="{StaticResource GlassScrollViewer}">
+                                                    <TextBlock x:Name="WorkshopPreviewDescription" TextWrapping="Wrap" Foreground="#E0EDF8" FontSize="13" Margin="0,0,5,0"/>
+                                                </ScrollViewer>
+                                            </Grid>
+                                        </Grid>
+                                        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+                                            <Button x:Name="WorkshopPreviewDownload" DockPanel.Dock="Right" Content="{Binding ActionText}" IsEnabled="{Binding CanDownload}"
+                                                    Style="{StaticResource WorkshopDownloadAction}" MinWidth="112" MinHeight="32" Margin="8,0,0,0"/>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Text, ElementName=TexturePackStatus}" Visibility="{Binding Visibility, ElementName=TexturePackProgress}"
+                                                           Foreground="#D9EBFA" FontSize="12" TextWrapping="Wrap"/>
+                                                <ProgressBar Style="{StaticResource ActivityProgress}" Height="5" Margin="0,5,0,0"
+                                                             Visibility="{Binding Visibility, ElementName=TexturePackProgress}"
+                                                             IsIndeterminate="{Binding IsIndeterminate, ElementName=TexturePackProgress}"
+                                                             Value="{Binding Value, ElementName=TexturePackProgress}"/>
+                                                <TextBlock Text="{Binding Text, ElementName=WorkshopStatus}" Foreground="#BBD2E7" FontSize="11" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+
+                <TabItem x:Name="ThemesTab" Grid.Row="6" AutomationProperties.Name="Temas" ToolTip="Temas">
                     <TabItem.Header>
                         <Path x:Name="ThemesIcon" Style="{StaticResource NavigationGlyph}" Data="{StaticResource ThemesGlyph}" />
                     </TabItem.Header>
@@ -1851,7 +2321,7 @@
                     </ScrollViewer>
                 </TabItem>
 
-                <TabItem x:Name="SettingsTab" Grid.Row="6" AutomationProperties.Name="Ajustes" ToolTip="Ajustes">
+                <TabItem x:Name="SettingsTab" Grid.Row="7" AutomationProperties.Name="Ajustes" ToolTip="Ajustes">
                     <TabItem.Header>
                         <Path Style="{StaticResource NavigationGlyph}" Data="{StaticResource SettingsGlyph}" />
                     </TabItem.Header>
@@ -1876,6 +2346,23 @@
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
+                            <TextBlock Text="Perfiles de juego" Style="{StaticResource ThemeHeading}" Margin="0,0,0,9" />
+                            <Border Padding="12" CornerRadius="12" Background="{DynamicResource GlassTint}"
+                                    BorderBrush="{DynamicResource GlassRim}" BorderThickness="1" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <ComboBox x:Name="GameProfileList" DisplayMemberPath="Name" Style="{StaticResource GlassComboBox}"
+                                              AutomationProperties.Name="Perfil de inicio" Margin="0,0,0,8" />
+                                    <TextBox x:Name="GameProfileName" Style="{StaticResource GlassSearch}" Tag="Nombre del perfil"
+                                             MaxLength="48" AutomationProperties.Name="Nombre del perfil" Margin="0,0,0,8" />
+                                    <WrapPanel>
+                                        <Button x:Name="AddGameProfile" Content="Crear perfil" Style="{StaticResource GeodeAction}" Margin="0,0,6,5" />
+                                        <Button x:Name="RenameGameProfile" Content="Renombrar" Style="{StaticResource GeodeAction}" Margin="0,0,6,5" />
+                                        <Button x:Name="RemoveGameProfile" Content="Eliminar perfil" Style="{StaticResource GeodeAction}" Margin="0,0,0,5" />
+                                    </WrapPanel>
+                                    <TextBlock Text="Cada perfil conserva su instalación, modo de inicio, mods activados y ajustes de los mods." Foreground="#BBD2E7"
+                                               FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
                             <TextBlock Text="Perfil de inicio" Style="{StaticResource ThemeHeading}" Margin="0,0,0,12" />
                             <RadioButton x:Name="SteamLaunchProfile" GroupName="GameLaunchProfile" Content="Steam (arranque automático)"
                                          Foreground="#EEF7FF" Margin="0,0,0,10" />
@@ -1888,6 +2375,49 @@
                             <TextBlock x:Name="LocalGamePath" Foreground="#BBD2E7" TextWrapping="Wrap" Margin="19,0,0,0" />
                             <TextBlock x:Name="LaunchSettingsError" Visibility="Collapsed" Foreground="#FFD2CA" TextWrapping="Wrap"
                                        AutomationProperties.LiveSetting="Polite" Margin="0,10,0,0" />
+                            <CheckBox x:Name="SafeModeLaunch" Content="Modo seguro de Geode" Style="{StaticResource EffectToggle}" FontSize="14"
+                                      FontWeight="SemiBold" Margin="0,14,0,5" />
+                            <TextBlock Text="Inicia con los mods desactivados temporalmente y en el servidor oficial." Foreground="#BBD2E7"
+                                       FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10" />
+                            <TextBlock Text="Copias de seguridad" Style="{StaticResource ThemeHeading}" Margin="0,15,0,9" />
+                            <Border Padding="12" CornerRadius="12" Background="{DynamicResource GlassTint}"
+                                    BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                <StackPanel>
+                                    <CheckBox x:Name="AutomaticBackups" Content="Copias automáticas" Style="{StaticResource EffectToggle}"
+                                              FontSize="14" FontWeight="SemiBold" Margin="0,0,0,5" />
+                                    <TextBlock Text="Guarda partidas, niveles y ajustes de Geode antes de iniciar y al cerrar el juego."
+                                               Foreground="#BBD2E7" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                    <ComboBox x:Name="GameBackups" DisplayMemberPath="Label" Style="{StaticResource GlassComboBox}"
+                                              AutomationProperties.Name="Copias de seguridad" Margin="0,0,0,8" />
+                                    <WrapPanel>
+                                        <Button x:Name="CreateGameBackup" Content="Crear copia" Style="{StaticResource GeodeAction}" Margin="0,0,6,5" />
+                                        <Button x:Name="RestoreGameBackup" Content="Restaurar copia" Style="{StaticResource GeodeAction}" Margin="0,0,6,5" />
+                                        <Button x:Name="OpenBackupFolder" Content="Ver carpeta" Style="{StaticResource GeodeAction}" Margin="0,0,0,5" />
+                                    </WrapPanel>
+                                    <TextBlock x:Name="GameBackupStatus" Foreground="#C4DDF0" TextWrapping="Wrap" FontSize="12"
+                                               Margin="0,5,0,0" AutomationProperties.LiveSetting="Polite" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="Diagnóstico y reparación" Style="{StaticResource ThemeHeading}" Margin="0,22,0,9" />
+                            <Border Padding="12" CornerRadius="12" Background="{DynamicResource GlassTint}"
+                                    BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                <StackPanel>
+                                    <WrapPanel>
+                                        <Button x:Name="DiagnoseInstallation" Content="Analizar instalación" Style="{StaticResource GeodeAction}" Margin="0,0,6,6" />
+                                        <Button x:Name="VerifySteamFiles" Content="Verificar con Steam" Style="{StaticResource GeodeAction}" Margin="0,0,6,6" />
+                                        <Button x:Name="RepairGeode" Content="Reparar Geode" Style="{StaticResource GeodeAction}" Margin="0,0,0,6" />
+                                    </WrapPanel>
+                                    <TextBlock x:Name="DiagnosisStatus" Foreground="#C4DDF0" FontSize="12" TextWrapping="Wrap"
+                                               Margin="0,4,0,10" AutomationProperties.LiveSetting="Polite" />
+                                    <TextBlock Text="Archivos y registros" Foreground="#E2EFF9" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <WrapPanel>
+                                        <Button x:Name="OpenGameFolder" Content="Carpeta del juego" Style="{StaticResource GeodeAction}" Margin="0,0,6,6" />
+                                        <Button x:Name="OpenKristalLogs" Content="Registros de Kristal" Style="{StaticResource GeodeAction}" Margin="0,0,6,6" />
+                                        <Button x:Name="OpenGeodeLogs" Content="Registros de Geode" Style="{StaticResource GeodeAction}" Margin="0,0,6,6" />
+                                        <Button x:Name="OpenGeodeCrashes" Content="Informes de crasheos" Style="{StaticResource GeodeAction}" Margin="0,0,0,6" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
                             <TextBlock Text="Traducción del juego" Style="{StaticResource ThemeHeading}" Margin="0,22,0,9" />
                             <Border Padding="12,10" CornerRadius="12" Background="{DynamicResource GlassTint}"
                                     BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
@@ -1926,7 +2456,7 @@
                     </ScrollViewer>
                 </TabItem>
 
-                <TabItem x:Name="ProfileTab" Grid.Row="7" AutomationProperties.Name="Perfil" ToolTip="Perfil">
+                <TabItem x:Name="ProfileTab" Grid.Row="8" AutomationProperties.Name="Perfil" ToolTip="Perfil">
                     <TabItem.Header>
                         <Grid Width="34" Height="32">
                             <Path x:Name="ProfileNavigationGlyph" Style="{StaticResource NavigationGlyph}" Data="{StaticResource ProfileGlyph}" />
@@ -2224,12 +2754,12 @@
                 <Border x:Name="DownloadCapsule" Margin="4,0,0,0" Width="155" Height="33" VerticalAlignment="Top"
                         CornerRadius="16" BorderThickness="1" Background="#F0111B2D" BorderBrush="{DynamicResource GlassRim}"
                         ClipToBounds="True" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Local"
-                        AutomationProperties.Name="Descarga de Geode" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        AutomationProperties.Name="Gestor de descargas" shell:WindowChrome.IsHitTestVisibleInChrome="True">
                     <Grid>
                         <Grid.RowDefinitions><RowDefinition Height="31" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                         <Border Grid.RowSpan="2" CornerRadius="15" Background="{DynamicResource GlassTint}" IsHitTestVisible="False" />
                         <ToggleButton x:Name="DownloadCapsuleToggle" Style="{StaticResource ActivityCapsuleToggle}"
-                                      ToolTip="Mostrar progreso de descarga" AutomationProperties.Name="Mostrar progreso de descarga">
+                                      ToolTip="Mostrar gestor de descargas" AutomationProperties.Name="Mostrar gestor de descargas">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="22" /><ColumnDefinition Width="*" />
@@ -2254,14 +2784,102 @@
                                 </Grid>
                             </Grid>
                         </ToggleButton>
-                        <Grid x:Name="DownloadCapsuleControls" Grid.Row="1" Margin="13,5,13,9" Visibility="Collapsed" Opacity="0">
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock x:Name="DownloadCapsuleStatus" Foreground="#DBEDFC" TextWrapping="Wrap" FontSize="12"
-                                           AutomationProperties.LiveSetting="Polite" />
-                                <ProgressBar x:Name="DownloadCapsuleProgress" Style="{StaticResource ActivityProgress}" Margin="0,8,0,5" Height="5"
-                                             AutomationProperties.Name="Progreso de descarga" />
-                                <TextBlock x:Name="DownloadCapsuleBytes" Foreground="#BFD8ED" FontSize="11" TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
+                        <Grid x:Name="DownloadCapsuleControls" Grid.Row="1" Margin="11,5,11,10" Visibility="Collapsed" Opacity="0">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                            <DockPanel Margin="1,0,1,8">
+                                <Button x:Name="DownloadManagerClear" DockPanel.Dock="Right" Content="Limpiar finalizadas"
+                                        Style="{StaticResource WorkshopSecondaryAction}" MinHeight="25" Padding="7,3" FontSize="11" Margin="6,0,0,0" />
+                                <TextBlock x:Name="DownloadManagerSummary" Foreground="#C5E0F4" FontSize="11" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <ScrollViewer x:Name="DownloadManagerScroll" Grid.Row="1" Style="{StaticResource GlassScrollViewer}" AutomationProperties.Name="Gestor de descargas">
+                                <ItemsControl x:Name="DownloadManagerItems" Margin="0,0,2,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource GlassTint}" BorderBrush="{DynamicResource GlassRim}" BorderThickness="1"
+                                                    CornerRadius="10" Padding="9" Margin="0,0,0,7">
+                                                <StackPanel>
+                                                    <DockPanel Margin="0,0,0,4">
+                                                        <Border DockPanel.Dock="Right" CornerRadius="5" Padding="6,2" Background="#4F233E5D" Margin="6,0,0,0">
+                                                            <TextBlock Text="{Binding Category}" Foreground="#C5E7FC" FontSize="10"/>
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Name}" Foreground="#F4FAFF" FontSize="13" FontWeight="SemiBold"
+                                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" VerticalAlignment="Center"/>
+                                                    </DockPanel>
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding PercentText}" Foreground="#D3F0FF" FontSize="11" Margin="5,0,0,0"/>
+                                                        <TextBlock x:Name="DownloadRowStatus" Text="{Binding Status}" Foreground="#D3E5F4" FontSize="11" TextWrapping="Wrap"/>
+                                                    </DockPanel>
+                                                    <ProgressBar Style="{StaticResource ActivityProgress}" Value="{Binding Percent, Mode=OneWay}" IsIndeterminate="{Binding IsIndeterminate, Mode=OneWay}"
+                                                                 Visibility="{Binding HasProgress, Converter={StaticResource DownloadVisibility}}" Height="5" Margin="0,7,0,4"/>
+                                                    <TextBlock Text="{Binding Detail}" Foreground="#BBCFE3" FontSize="11" TextWrapping="Wrap" MaxHeight="44" TextTrimming="CharacterEllipsis" ToolTip="{Binding Detail}">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock"><Style.Triggers>
+                                                                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                                            </Style.Triggers></Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                        <Button Tag="cancel" Content="Cancelar" Style="{StaticResource GeodeRemoveAction}" Padding="8,3" MinHeight="24" Margin="0,6,0,0"
+                                                                Visibility="{Binding CanCancel, Converter={StaticResource DownloadVisibility}}"/>
+                                                        <Button Tag="retry" Content="Reintentar" Style="{StaticResource WorkshopDownloadAction}" Padding="8,3" MinHeight="24" Margin="0,6,0,0"
+                                                                Visibility="{Binding CanRetry, Converter={StaticResource DownloadVisibility}}"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Succeeded}" Value="True"><Setter TargetName="DownloadRowStatus" Property="Foreground" Value="#B1F1CC"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Failed}" Value="True"><Setter TargetName="DownloadRowStatus" Property="Foreground" Value="#FFC4BD"/></DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="UpdateCapsule" Margin="4,0,0,0" Width="180" Height="33" VerticalAlignment="Top"
+                        CornerRadius="16" BorderThickness="1" Background="#F0111B2D" BorderBrush="{DynamicResource GlassRim}"
+                        ClipToBounds="True" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Local"
+                        AutomationProperties.Name="Actualizaciones del launcher" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="31" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <Border Grid.RowSpan="2" CornerRadius="15" Background="{DynamicResource GlassTint}" IsHitTestVisible="False" />
+                        <ToggleButton x:Name="UpdateCapsuleToggle" Style="{StaticResource ActivityCapsuleToggle}"
+                                      ToolTip="Mostrar actualización del launcher" AutomationProperties.Name="Mostrar actualización del launcher">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="22" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource PlayTint}"
+                                        BorderBrush="{DynamicResource GlassRim}" BorderThickness="1">
+                                    <Path Data="M10.8,6 A4.8,4.8 0 1 1 6,1.2 M6,1.2 H10.8 V4.8 M10.8,1.2 L7.2,4.8" Width="12" Height="12"
+                                          Stretch="Uniform" Stroke="#EEFAFF" StrokeThickness="1.3" StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                </Border>
+                                <Grid x:Name="UpdateCapsuleSummary" Grid.Column="1">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="13" /></Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="UpdateCapsuleTitle" Text="Nueva versión" Margin="7,0,5,0" Foreground="#F0F8FF" FontSize="12"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="UpdateCapsuleBadge" Grid.Column="1" Foreground="#BCE7FF" FontSize="10" Margin="1,0,4,0"
+                                               VerticalAlignment="Center" />
+                                    <Path x:Name="UpdateCapsuleArrow" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Data="M1,1 L5,5 9,1" Stroke="#C4DEF2" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round" RenderTransformOrigin="0.5,0.5">
+                                        <Path.RenderTransform><RotateTransform /></Path.RenderTransform>
+                                    </Path>
+                                </Grid>
+                            </Grid>
+                        </ToggleButton>
+                        <Grid x:Name="UpdateCapsuleControls" Grid.Row="1" Margin="13,5,13,9" Visibility="Collapsed" Opacity="0">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                            <TextBlock x:Name="UpdateCapsuleStatus" Foreground="#DBEDFC" TextWrapping="Wrap" FontSize="12" MaxHeight="51"
+                                       Text="{Binding Text, ElementName=LauncherUpdateStatus}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                       AutomationProperties.LiveSetting="Polite" />
+                            <ProgressBar x:Name="UpdateCapsuleProgress" Grid.Row="1" Style="{StaticResource ActivityProgress}" Height="5" Margin="0,8,0,5"
+                                         Value="{Binding Value, ElementName=LauncherUpdateProgress, Mode=OneWay}"
+                                         Visibility="{Binding Visibility, ElementName=LauncherUpdateProgress}" AutomationProperties.Name="Progreso de actualización" />
+                            <Button x:Name="UpdateCapsuleInstall" Grid.Row="2" Style="{StaticResource GeodeAction}" Content="Actualizar y reiniciar"
+                                    HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Background="{DynamicResource PlayTint}" Foreground="#13233A"
+                                    IsEnabled="{Binding IsEnabled, ElementName=LauncherUpdateInstall}" />
                         </Grid>
                     </Grid>
                 </Border>

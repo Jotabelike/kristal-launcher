@@ -34,6 +34,7 @@ namespace KristalLauncher
         private TranslationSession sessionPackage;
 
         internal bool IsBusy { get; private set; }
+        internal Func<bool> CanChange { get; set; }
 
         internal GameTranslation(Window window, Func<string> findGameDirectory, string savePath = null)
         {
@@ -130,6 +131,12 @@ namespace KristalLauncher
         private async void Change()
         {
             if (closed || IsBusy) return;
+            if (CanChange != null && !CanChange())
+            {
+                toggle.IsChecked = active;
+                status.Text = UiLanguage.Text("Termina las descargas activas antes de cambiar la instalación.");
+                return;
+            }
             bool desired = toggle.IsChecked == true;
             string game = directory;
             IsBusy = true;

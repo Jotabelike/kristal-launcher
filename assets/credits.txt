@@ -24,3 +24,9 @@ Kristal uses the same server settings format and provides a game bridge for Geom
 Modo Espanhol
 Spanish translation for Geometry Dash by cherrywcode
 https://github.com/cherrywcode/TranslateGD
+
+Texture Workshop catalog
+Uproxide and contributors
+https://github.com/Uproxide/Texture-Workshop
+https://textureworkshop.xyz/
+Texture pack covers and descriptions belong to their respective authors.

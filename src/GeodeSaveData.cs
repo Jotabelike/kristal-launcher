@@ -30,10 +30,15 @@ namespace KristalLauncher
 
         internal static void SetEnabled(string path, string id, bool enabled)
         {
+            SetEnabledStates(path, new Dictionary<string, bool> { { id, enabled } });
+        }
+
+        internal static void SetEnabledStates(string path, Dictionary<string, bool> states)
+        {
             Installation.RequireGameClosed();
             string current = ReadText(path);
             var settings = Parse(current);
-            settings[StateKey + id] = enabled;
+            foreach (var state in states) settings[StateKey + state.Key] = state.Value;
 
             string directory = Path.GetDirectoryName(path);
             Directory.CreateDirectory(directory);

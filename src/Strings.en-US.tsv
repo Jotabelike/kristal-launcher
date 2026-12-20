@@ -3,6 +3,10 @@ Idioma	Language
 Vuelve a abrir Kristal para aplicar el idioma.	Reopen Kristal to apply the new language.
 No se pudo guardar el idioma.	Could not save the language.
 Actualizar	Update
+Actualizar todo	Update all
+Actualizar todo ({0})	Update all ({0})
+Actualizaciones de mods añadidas a la cola: {0}	Mod updates added to the queue: {0}
+Actualizaciones de texturas añadidas a la cola: {0}	Texture pack updates added to the queue: {0}
 Actualizar perfil	Refresh profile
 Anterior	Previous
 Aplicar color	Apply color
@@ -335,6 +339,23 @@ Canción actual	Now playing
 Mostrar controles de música	Show playback controls
 Ocultar controles de música	Hide playback controls
 Descarga de Geode	Geode download
+Gestor de descargas	Download manager
+Mostrar gestor de descargas	Show download manager
+Ocultar gestor de descargas	Hide download manager
+Mods de Geode	Geode mods
+En cola	Queued
+Cancelando…	Cancelling…
+Descarga cancelada	Download cancelled
+Reintentar	Retry
+Limpiar finalizadas	Clear finished
+{0} en curso · {1} en cola	{0} active · {1} queued
+{0} finalizadas	{0} finished
+Descarga añadida a la cola.	Download added to the queue.
+Termina las operaciones activas antes de instalar una descarga.	Finish active operations before installing a download.
+Termina las descargas activas antes de cambiar la instalación.	Finish active downloads before changing the installation.
+El perfil de juego cambió. Vuelve a añadir la descarga.	The game profile changed. Add the download again.
+El mod ya no está instalado.	The mod is no longer installed.
+Espera a que terminen las descargas antes de iniciar el juego.	Wait for downloads to finish before launching the game.
 Mostrar progreso de descarga	Show download progress
 Ocultar progreso de descarga	Hide download progress
 Progreso de descarga	Download progress
@@ -415,6 +436,74 @@ Servidor quitado. Su partida sigue guardada.	Server removed. Its save data is st
 No se pudo instalar el componente desde Geode. Inténtalo de nuevo.	Could not install the Geode component. Try again.
 El servidor activo ya no está en la lista. Selecciona otro servidor.	The active server is no longer listed. Select another server.
 Nueva versión	New version
+Mostrar actualización del launcher	Show launcher update
+Ocultar actualización del launcher	Hide launcher update
+Progreso de actualización	Update progress
+Actualizando…	Updating…
+Perfiles de juego	Game profiles
+Principal	Main
+Nombre del perfil	Profile name
+Crear perfil	Create profile
+Renombrar	Rename
+Eliminar perfil	Delete profile
+Cada perfil conserva su instalación, modo de inicio, mods activados y ajustes de los mods.	Each profile keeps its installation, launch mode, enabled mods and mod settings.
+Los ajustes de los perfiles superan el tamaño permitido.	The profile settings exceed the supported size.
+Los ajustes de un mod son demasiado grandes para guardarlos en el perfil.	A mod's settings are too large to store in the profile.
+Los ajustes de un mod cambiaron durante el cambio de perfil.	A mod's settings changed while switching profiles.
+No se pudieron leer los perfiles de juego.	Could not read the game profiles.
+Termina las operaciones activas antes de cambiar de perfil.	Finish the active operations before switching profiles.
+Escribe un nombre de perfil de hasta 48 caracteres.	Enter a profile name of up to 48 characters.
+Ya existe un perfil con ese nombre.	A profile with that name already exists.
+Elige un nombre distinto para el nuevo perfil.	Choose a different name for the new profile.
+¿Eliminar este perfil de inicio? Sus archivos del juego se conservarán.	Delete this launch profile? Its game files will be kept.
+Modo seguro de Geode	Geode safe mode
+Inicia con los mods desactivados temporalmente y en el servidor oficial.	Start on the official server with mods temporarily disabled.
+Iniciar en modo seguro	Play in safe mode
+Cierra Geometry Dash antes de iniciar en modo seguro.	Close Geometry Dash before starting in safe mode.
+Copias de seguridad	Backups
+Copias automáticas	Automatic backups
+Guarda partidas, niveles y ajustes de Geode antes de iniciar y al cerrar el juego.	Back up saves, levels and Geode settings before starting and after closing the game.
+Crear copia	Create backup
+Restaurar copia	Restore backup
+Ver carpeta	Open folder
+Creando copia de seguridad…	Creating backup…
+Todavía no hay partidas guardadas.	There are no saved games yet.
+Copia de seguridad lista.	Backup ready.
+Restaurando copia de seguridad…	Restoring backup…
+Copia restaurada correctamente.	Backup restored successfully.
+Se restaurarán los archivos de esta copia. Kristal guardará una copia del estado actual antes de restaurar. ¿Continuar?	The files in this backup will be restored. Kristal will back up the current state before restoring. Continue?
+Automática	Automatic
+Manual	Manual
+Antes de restaurar	Before restore
+La copia supera el tamaño permitido.	The backup exceeds the supported size.
+La copia de seguridad no es válida.	The backup is invalid.
+Espera a que termine la copia de seguridad.	Wait for the backup to finish.
+No se pudo crear una copia automática. ¿Iniciar el juego de todos modos?	Could not create an automatic backup. Start the game anyway?
+Diagnóstico y reparación	Diagnostics and repair
+Analizar instalación	Analyze installation
+Verificar con Steam	Verify with Steam
+Reparar Geode	Repair Geode
+Comprobando instalación…	Checking installation…
+Termina las operaciones activas antes de reparar la instalación.	Finish the active operations before repairing the installation.
+Selecciona la instalación de Steam para verificar sus archivos.	Select the Steam installation to verify its files.
+Steam comprobará los archivos del juego.	Steam will verify the game files.
+Descarga el instalador oficial de Geode y elige la carpeta del juego.	Download the official Geode installer and select the game folder.
+Steam: no detectado	Steam: not detected
+Steam: detectado	Steam: detected
+Geometry Dash: no encontrado	Geometry Dash: not found
+versión desconocida	unknown version
+Falta la carpeta Resources del juego.	The game's Resources folder is missing.
+Geode: no instalado	Geode: not installed
+{0} mods detectados	{0} mods detected
+{0} paquetes de mods no se pudieron leer.	{0} mod packages could not be read.
+La carpeta todavía no existe.	The folder does not exist yet.
+Archivos y registros	Files and logs
+Carpeta del juego	Game folder
+Registros de Kristal	Kristal logs
+Registros de Geode	Geode logs
+Informes de crasheos	Crash reports
+Termina las operaciones activas antes de gestionar las copias.	Finish active operations before managing backups.
+Termina las operaciones activas antes de iniciar el juego.	Finish active operations before launching the game.
 Actualizaciones del launcher	Launcher updates
 Actualizar y reiniciar	Update and restart
 Buscando nuevas versiones…	Checking for new versions…
@@ -437,3 +526,89 @@ Kristal sigue abierto. Intenta actualizar de nuevo.	Kristal is still open. Try u
 No se pudo aplicar la actualización.	Could not apply the update.
 El instalador terminó con el código {0}.	The installer exited with code {0}.
 El ejecutable descargado no corresponde a la versión anunciada de Kristal.	The downloaded executable does not match the announced version of Kristal.
+Activar	Enable
+Activo	Active
+Abrir carpeta	Open folder
+Carpeta	Folder
+Archivo de texturas	Texture archive
+Importar archivo	Import file
+Importar carpeta	Import folder
+Buscar texturas…	Search textures…
+Enlace directo HTTPS de un ZIP o APK	Direct HTTPS link to a ZIP or APK
+Descargar paquete	Download pack
+Disponibles	Available
+Activos	Active
+Texturas disponibles	Available textures
+Texturas activas	Active textures
+Importa un paquete para empezar.	Import a pack to get started.
+Texturas originales del juego	Original game textures
+La primera textura tiene mayor prioridad.	The first pack has the highest priority.
+Subir prioridad	Move up in priority
+Bajar prioridad	Move down in priority
+Quitar paquete	Remove pack
+Instalar Texture Loader	Install Texture Loader
+Activar Texture Loader	Enable Texture Loader
+Conectando con Texture Loader…	Connecting to Texture Loader…
+Instala Geode para administrar las texturas.	Install Geode to manage textures.
+Texture Loader debe estar activo para aplicar los paquetes.	Texture Loader must be enabled to apply packs.
+Cargando texturas…	Loading textures…
+Seleccionar paquete de texturas	Select texture pack
+Seleccionar carpeta de texturas	Select texture pack folder
+Importando texturas…	Importing textures…
+Paquetes de texturas instalados.	Texture packs installed.
+Guardando selección…	Saving selection…
+Los cambios se aplicarán al iniciar Geometry Dash.	Changes will apply when Geometry Dash starts.
+Preparando Texture Loader…	Preparing Texture Loader…
+Texture Loader está listo.	Texture Loader is ready.
+Termina las operaciones activas antes de cambiar las texturas.	Finish active operations before changing textures.
+Espera a que termine la instalación de texturas.	Wait for the texture installation to finish.
+¿Quitar «{0}» de la lista? Se conservará en la carpeta de paquetes retirados.	Remove “{0}” from the list? It will be kept in the removed packs folder.
+Introduce un enlace HTTPS de descarga directa.	Enter a direct HTTPS download link.
+Descargando paquete de texturas…	Downloading texture pack…
+Paquete de texturas	Texture pack
+Actualizando paquete de texturas…	Updating texture pack…
+Paquete de texturas actualizado.	Texture pack updated.
+Buscando actualizaciones de texturas…	Checking for texture pack updates…
+No hay actualizaciones de texturas disponibles.	No texture pack updates available.
+Actualizaciones de texturas disponibles: {0}	Texture pack updates available: {0}
+No se pudieron comprobar las actualizaciones de Workshop.	Could not check for Workshop updates.
+El paquete ya está instalado. Recarga la lista.	The pack is already installed. Reload the list.
+La versión instalada cambió. Busca actualizaciones de nuevo.	The installed version changed. Check for updates again.
+La actualización no coincide con el paquete instalado.	The update does not match the installed pack.
+El enlace de descarga no es válido.	The download link is invalid.
+El paquete de texturas es demasiado grande.	The texture pack is too large.
+La descarga del paquete está incompleta.	The pack download is incomplete.
+Paquete no válido o incompatible	Invalid or incompatible pack
+Identificador de textura duplicado	Duplicate texture pack ID
+La selección de texturas cambió. Recarga la lista.	The texture selection changed. Reload the list.
+El paquete no se puede activar.	The pack cannot be enabled.
+Ya existe un paquete con ese nombre o identificador.	A pack with that name or ID already exists.
+El paquete requiere una versión más reciente de Texture Loader.	The pack requires a newer version of Texture Loader.
+El paquete de texturas no es válido.	The texture pack is invalid.
+Biblioteca	Library
+Secciones de texturas	Texture pack sections
+Buscar en Workshop…	Search Workshop…
+Orden del catálogo	Catalog sorting
+Todos	All
+Más descargados	Most downloaded
+Solo compatibles	Compatible only
+Catálogo de Texture Workshop · Uproxide	Texture Workshop catalog · Uproxide
+Catálogo de texturas	Texture pack catalog
+Ver	View
+Todas las versiones	All versions
+Texture Workshop devolvió un catálogo no válido.	Texture Workshop returned an invalid catalog.
+El enlace del catálogo no es válido.	The catalog link is invalid.
+La respuesta de Texture Workshop es demasiado grande.	The Texture Workshop response is too large.
+Consultando Texture Workshop…	Loading Texture Workshop…
+No se encontraron paquetes de texturas.	No texture packs found.
+No se detectó la versión del juego. Se muestran todos los paquetes.	Could not detect the game version. Showing all packs.
+No se pudo consultar Texture Workshop. Inténtalo de nuevo.	Could not reach Texture Workshop. Try again.
+Página {0} de {1} · {2} paquetes	Page {0} of {1} · {2} packs
+Página {0}	Page {0}
+{0:N0} descargas	{0:N0} downloads
+El autor no agregó una descripción.	The author did not add a description.
+Portada	Cover
+Vista previa {0} de {1}	Preview {0} of {1}
+Imagen no disponible.	Image unavailable.
+Cargando vista previa…	Loading preview…
+Destacado	Featured

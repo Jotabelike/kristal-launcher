@@ -16,7 +16,10 @@ namespace KristalLauncher
         private readonly Window window;
         private readonly Version current;
         private readonly Func<bool> canUpdate;
-        private readonly Button notice;
+        private readonly ActivityCapsule notification;
+        private readonly TextBlock notificationTitle;
+        private readonly TextBlock notificationBadge;
+        private readonly FrameworkElement startupCover;
         private readonly Button check;
         private readonly Button install;
         private readonly ProgressBar progress;
@@ -25,31 +28,35 @@ namespace KristalLauncher
         private readonly CancellationTokenSource lifetime = new CancellationTokenSource();
         private readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(30) };
         private LauncherUpdate offered;
+        private string announcedTag;
         private bool checking;
         private bool closed;
 
         internal bool IsInstalling { get; private set; }
 
-        internal LauncherUpdatePanel(Window window, Version current, Func<bool> canUpdate)
+        internal LauncherUpdatePanel(Window window, Version current, Func<bool> canUpdate, ActivityCapsuleGroup group)
         {
             this.window = window;
             this.current = current;
             this.canUpdate = canUpdate;
-            notice = (Button)window.FindName("LauncherUpdateNotice");
+            notification = new ActivityCapsule(window, group, "UpdateCapsule", 292, 146,
+                UiLanguage.Text("Mostrar actualización del launcher"), UiLanguage.Text("Ocultar actualización del launcher"));
+            notificationTitle = (TextBlock)window.FindName("UpdateCapsuleTitle");
+            notificationBadge = (TextBlock)window.FindName("UpdateCapsuleBadge");
+            startupCover = (FrameworkElement)window.FindName("StartupCover");
             check = (Button)window.FindName("LauncherUpdateCheck");
             install = (Button)window.FindName("LauncherUpdateInstall");
             progress = (ProgressBar)window.FindName("LauncherUpdateProgress");
             status = (TextBlock)window.FindName("LauncherUpdateStatus");
             navigation = (TabControl)window.FindName("Navigation");
 
-            notice.Click += async delegate
+            startupCover.IsVisibleChanged += delegate
             {
-                ((TabItem)window.FindName("SettingsTab")).IsSelected = true;
-                var section = (FrameworkElement)window.FindName("LauncherUpdateSection");
-                await section.Dispatcher.InvokeAsync(() => section.BringIntoView(), DispatcherPriority.Loaded);
+                if (startupCover.Visibility == Visibility.Collapsed) Present();
             };
             check.Click += delegate { Check(); };
             install.Click += delegate { Install(); };
+            ((Button)window.FindName("UpdateCapsuleInstall")).Click += delegate { Install(); };
             timer.Tick += delegate { Check(); };
             window.Loaded += delegate
             {
@@ -96,13 +103,14 @@ namespace KristalLauncher
             if (closed || checking || IsInstalling || offered == null) return;
             IsInstalling = true;
             Present();
+            if (notification.IsShown) notification.Open();
             LauncherUpdate update = offered;
             string job = null;
             bool handedOff = false;
             bool navigationLocked = false;
             try
             {
-                if (!canUpdate() || Installation.IsGameRunning())
+                if (!navigation.IsEnabled || !canUpdate() || Installation.IsGameRunning())
                 {
                     status.Text = UiLanguage.Text("Cierra Geometry Dash y termina las descargas de mods antes de actualizar Kristal.");
                     return;
@@ -115,6 +123,7 @@ namespace KristalLauncher
                 {
                     if (closed || !IsInstalling) return;
                     progress.Value = percent;
+                    notificationBadge.Text = UiLanguage.Format("{0:0}%", percent);
                     status.Text = UiLanguage.Format("Descargando actualización… {0:0}%", percent);
                 });
 
@@ -153,6 +162,7 @@ namespace KristalLauncher
                     if (navigationLocked) navigation.IsEnabled = true;
                     progress.Visibility = Visibility.Collapsed;
                     Present();
+                    if (notification.IsShown) notification.Open();
                 }
             }
         }
@@ -164,7 +174,22 @@ namespace KristalLauncher
             check.IsEnabled = !busy;
             install.IsEnabled = !busy;
             install.Visibility = offered != null ? Visibility.Visible : Visibility.Collapsed;
-            notice.Visibility = offered != null ? Visibility.Visible : Visibility.Collapsed;
+            if (offered == null)
+            {
+                announcedTag = null;
+                notification.Show(false);
+                return;
+            }
+            if (startupCover.Visibility != Visibility.Collapsed) return;
+
+            notificationTitle.Text = UiLanguage.Text(IsInstalling ? "Actualizando…" : "Nueva versión");
+            notificationBadge.Text = offered.Tag;
+            notification.Show(true);
+            if (announcedTag != offered.Tag)
+            {
+                announcedTag = offered.Tag;
+                notification.Open();
+            }
         }
 
         private static bool Expected(Exception error)

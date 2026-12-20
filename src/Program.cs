@@ -13,7 +13,7 @@ using System.Windows.Media.Imaging;
 
 [assembly: AssemblyTitle("Kristal Launcher")]
 [assembly: AssemblyProduct("Kristal Launcher")]
-[assembly: AssemblyVersion("0.45.0.0")]
+[assembly: AssemblyVersion("0.46.0.0")]
 
 namespace KristalLauncher
 {
@@ -35,12 +35,18 @@ namespace KristalLauncher
                         return;
 
                     TaskbarIdentity.IdentifyProcess();
+                    LauncherLog.Write("Kristal started " + Assembly.GetExecutingAssembly().GetName().Version);
                     var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
+                    app.DispatcherUnhandledException += delegate(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs error)
+                    {
+                        LauncherLog.Error("Unhandled UI error", error.Exception);
+                    };
                     app.Run(new Launcher(Installation.FindSteam, Process.Start).Window);
                 }
             }
             catch (Exception error)
             {
+                LauncherLog.Error("Launcher", error);
                 MessageBox.Show(UiLanguage.Text("No se pudo abrir el launcher.\n\n") + error.Message,
                     "Kristal Launcher", MessageBoxButton.OK, MessageBoxImage.Error);
             }
@@ -57,6 +63,10 @@ namespace KristalLauncher
         private readonly GeodePanel geode;
         private readonly GameSession gameSession;
         private readonly LauncherUpdatePanel launcherUpdates;
+        private readonly BackupPanel backups;
+        private readonly TexturePacksPanel textures;
+        private readonly DownloadCapsule downloads;
+        private bool closed;
 
         internal Window Window { get; private set; }
 
@@ -83,7 +93,11 @@ namespace KristalLauncher
                 WindowSizing.Apply(handle);
                 taskbar = TaskbarIdentity.TryApply(handle);
             };
-            Window.Closing += delegate { if (taskbar != null) taskbar.Restore(); };
+            Window.Closing += delegate(object sender, System.ComponentModel.CancelEventArgs args)
+            {
+                if (backups != null && backups.IsRestoring) { args.Cancel = true; return; }
+                if (taskbar != null) taskbar.Restore();
+            };
             new NavigationCapsule((TabControl)Window.FindName("Navigation"));
             var themes = new ThemePanel(Window);
             launchSettings = new LaunchSettings(Window, findSteam);
@@ -92,7 +106,8 @@ namespace KristalLauncher
             ConnectGameVersions();
             var capsuleGroup = new ActivityCapsuleGroup();
             var music = new MusicPanel(Window, launchSettings.FindGameDirectory, capsuleGroup: capsuleGroup);
-            geode = new GeodePanel(Window, launchSettings.FindGameDirectory, downloads: new DownloadCapsule(Window, capsuleGroup));
+            downloads = new DownloadCapsule(Window, capsuleGroup);
+            geode = new GeodePanel(Window, launchSettings.FindGameDirectory, downloads: downloads);
             var notifications = new GameNotifications();
             var accountSession = new GameAccountSession(notifications, new NotificationAccountStore());
             new ProfilePanel(Window, accountSession, notifications, launchSettings.FindGameDirectory);
@@ -111,6 +126,20 @@ namespace KristalLauncher
             var launchMods = (FrameworkElement)Window.FindName("LaunchModIndicator");
             var play = Button("Play");
             gdps = new GdpsPanel(Window, launchSettings.FindGameDirectory, () => !play.IsEnabled);
+            Func<bool> canChange = () => play.IsEnabled && !downloads.IsBusy && !gameTranslation.IsBusy && !gdps.IsBusy && !geode.IsBusy &&
+                (backups == null || !backups.IsBusy) && (textures == null || !textures.IsBusy) &&
+                (launcherUpdates == null || !launcherUpdates.IsInstalling);
+            backups = new BackupPanel(Window, canChange);
+            textures = new TexturePacksPanel(Window, launchSettings.FindGameDirectory, canChange, downloads: downloads);
+            downloads.CanRun = () => play.IsEnabled && !gameTranslation.IsBusy && !gdps.IsBusy && !geode.IsChanging &&
+                !backups.IsBusy && !textures.IsBusy && (launcherUpdates == null || !launcherUpdates.IsInstalling);
+            gameTranslation.CanChange = () => !downloads.IsBusy;
+            gdps.CanChange = () => !downloads.IsBusy;
+            new TextureWorkshopPanel(Window, textures, launchSettings.FindGameDirectory);
+            new DiagnosticsPanel(Window, launchSettings.FindGameDirectory, findSteam, canChange);
+            launchSettings.CanChangeProfile = canChange;
+            launchSettings.ProfileChanged += delegate { if (play.IsEnabled) SetGameStarting(false); };
+            SetGameStarting(false);
             double fullPlayWidth = play.Width;
             Func<double> contentWidth = () => gameContent.ActualWidth - gameLayout.Margin.Left - gameLayout.Margin.Right;
             Action fitLaunch = delegate
@@ -143,10 +172,10 @@ namespace KristalLauncher
             Window.Resources["GeodeMark"] = geodeLogo;
             ((Image)Window.FindName("GeodeIcon")).Source = geodeLogo;
 
-            gameSession = new GameSession(Window, SetGameStarting, ShowLaunchError, music.StopPlayback, gameTranslation.EndSession);
-            Window.Closed += delegate { gameSession.Dispose(); };
+            gameSession = new GameSession(Window, SetGameStarting, ShowLaunchError, music.StopPlayback, gameTranslation.EndSession, backups.AfterGame);
+            Window.Closed += delegate { closed = true; gameSession.Dispose(); };
             launcherUpdates = new LauncherUpdatePanel(Window, version,
-                () => play.IsEnabled && !gameTranslation.IsBusy && !gdps.IsBusy && !geode.IsBusy);
+                () => play.IsEnabled && !downloads.IsBusy && !gameTranslation.IsBusy && !gdps.IsBusy && !geode.IsBusy && !backups.IsBusy && !textures.IsBusy, capsuleGroup);
             var lighting = new GameAmbientLight((Canvas)Window.FindName("GameGlows"), (FrameworkElement)Window.FindName("HomeBrand"),
                 (Border)Window.FindName("NewsSection"), play);
             new NewsPanel(Window, newsFeed ?? new NewsFeed(), lighting.SetNewsImage);
@@ -208,8 +237,14 @@ namespace KristalLauncher
                 return BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
         }
 
-        private void Play()
+        private async void Play()
         {
+            if (!Button("Play").IsEnabled || closed) return;
+            if (downloads.IsBusy)
+            {
+                ShowLaunchError(UiLanguage.Text("Espera a que terminen las descargas antes de iniciar el juego."));
+                return;
+            }
             if (launcherUpdates.IsInstalling)
             {
                 ShowLaunchError(UiLanguage.Text("Espera a que Kristal termine de actualizarse."));
@@ -224,6 +259,16 @@ namespace KristalLauncher
             if (geode.IsInstalling)
             {
                 ShowLaunchError(UiLanguage.Text("Espera a que termine la instalación de Geode antes de iniciar."));
+                return;
+            }
+            if (backups.IsBusy)
+            {
+                ShowLaunchError(UiLanguage.Text("Espera a que termine la copia de seguridad."));
+                return;
+            }
+            if (textures.IsBusy)
+            {
+                ShowLaunchError(UiLanguage.Text("Espera a que termine la instalación de texturas."));
                 return;
             }
 
@@ -242,27 +287,48 @@ namespace KristalLauncher
             }
 
             string gameDirectory = launchSettings.FindGameDirectory();
-            try { gdps.ValidateLaunch(gameDirectory); }
+            bool safeMode = launchSettings.SafeMode;
+            bool started = false;
+            try
+            {
+                launchSettings.EnsureProfileReady();
+                bool running = Installation.IsGameRunning();
+                if (safeMode && running)
+                    throw new InvalidOperationException(UiLanguage.Text("Cierra Geometry Dash antes de iniciar en modo seguro."));
+                if (!running && backups.Automatic)
+                {
+                    SetGameStarting(true);
+                    bool backedUp = await backups.BeforeLaunch();
+                    if (closed) return;
+                    if (!backedUp && MessageBox.Show(Window, UiLanguage.Text("No se pudo crear una copia automática. ¿Iniciar el juego de todos modos?"),
+                        TaskbarIdentity.DisplayName, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+                }
+                if (downloads.IsBusy || geode.IsInstalling || gameTranslation.IsBusy || textures.IsBusy)
+                    throw new InvalidOperationException(UiLanguage.Text("Termina las operaciones activas antes de iniciar el juego."));
+                if (safeMode) Installation.RequireGameClosed();
+                else gdps.ValidateLaunch(gameDirectory);
+                gameSession.Start(executable, local != null, open, safeMode ? (Action)null : () => gameTranslation.PrepareSession(gameDirectory), safeMode);
+                started = true;
+            }
             catch (Exception error)
             {
-                if (!GdpsPanel.IsError(error)) throw;
+                if (!GdpsPanel.IsError(error) && !GameTranslation.ExpectedError(error)) throw;
                 ShowLaunchError(error.Message);
-                return;
             }
-
-            gameSession.Start(executable, local != null, open, () => gameTranslation.PrepareSession(gameDirectory));
+            finally { if (!started && !closed) SetGameStarting(false); }
         }
 
         private void SetGameStarting(bool starting)
         {
             Button("Play").IsEnabled = !starting;
             var label = (TextBlock)Window.FindName("PlayLabel");
-            label.Text = starting ? UiLanguage.Text("Abriendo…") : UiLanguage.Text("Iniciar");
+            label.Text = UiLanguage.Text(starting ? "Abriendo…" : launchSettings.SafeMode ? "Iniciar en modo seguro" : "Iniciar");
             AutomationProperties.SetName(Button("Play"), label.Text);
         }
 
         private void ShowLaunchError(string message)
         {
+            if (!string.IsNullOrEmpty(message)) LauncherLog.Write("Game launch: " + message);
             var error = (TextBlock)Window.FindName("LaunchError");
             error.Text = message;
             error.Visibility = message.Length == 0 ? Visibility.Collapsed : Visibility.Visible;

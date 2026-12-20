@@ -18,6 +18,7 @@ namespace KristalLauncher
         private readonly string savePath;
         private readonly Button refresh;
         private readonly Button checkUpdates;
+        private readonly Button updateAll;
         private readonly TextBox search;
         private readonly TextBlock state;
         private readonly TextBlock warning;
@@ -34,8 +35,10 @@ namespace KristalLauncher
         private GeodeMod translationCard;
         private bool loading;
         private bool closed;
+        private int catalogRevision;
         internal bool IsInstalling { get { return browser.IsInstalling; } }
         internal bool IsBusy { get { return loading || browser.IsInstalling; } }
+        internal bool IsChanging { get; private set; }
 
         internal GeodePanel(Window window, Func<string> findGameDirectory, string savePath = null, DownloadCapsule downloads = null)
         {
@@ -49,6 +52,7 @@ namespace KristalLauncher
             launchIndicator = new GeodeLaunchIndicator(window);
             refresh = (Button)window.FindName("RefreshMods");
             checkUpdates = (Button)window.FindName("CheckModUpdates");
+            updateAll = (Button)window.FindName("UpdateAllMods");
             search = (TextBox)window.FindName("SearchMods");
             state = (TextBlock)window.FindName("GeodeState");
             warning = (TextBlock)window.FindName("GeodeWarning");
@@ -56,7 +60,8 @@ namespace KristalLauncher
             result = (TextBlock)window.FindName("GeodeResult");
             items = (ItemsControl)window.FindName("GeodeMods");
             details = new GeodeDetails(window, () => catalog);
-            browser = new GeodeBrowser(window, findGameDirectory, () => catalog, Reload, savePath, details, this.downloads);
+            browser = new GeodeBrowser(window, findGameDirectory, () => catalog, Reload, savePath, details, this.downloads, RefreshAfterDownload);
+            this.downloads.Changed += RefreshDownloadActions;
 
             items.Tag = 180.0;
             items.SizeChanged += delegate (object sender, SizeChangedEventArgs args)
@@ -69,8 +74,10 @@ namespace KristalLauncher
                 }
             };
             checkUpdates.IsEnabled = false;
+            updateAll.IsEnabled = false;
             refresh.Click += delegate { Reload(); };
             checkUpdates.Click += delegate { CheckUpdates(); };
+            updateAll.Click += async delegate { await QueueAllUpdates(); };
             items.AddHandler(Button.ClickEvent, new RoutedEventHandler(ModActionClicked));
             search.TextChanged += delegate { Present(); };
             navigation.SelectionChanged += delegate (object sender, SelectionChangedEventArgs args)
@@ -113,12 +120,13 @@ namespace KristalLauncher
 
         private async Task ReadCatalog()
         {
+            int revision = ++catalogRevision;
             var loaded = await Task.Run(() =>
             {
                 string directory = findGameDirectory();
                 return Tuple.Create(GeodeCatalog.Read(directory, savePath), GameTranslation.ReadCard(directory, savePath));
             });
-            if (closed)
+            if (closed || revision != catalogRevision)
                 return;
 
             GeodeCatalog updated = loaded.Item1;
@@ -138,6 +146,13 @@ namespace KristalLauncher
             launchIndicator.Show(catalog);
             DisplayAvailableUpdates();
             browser.SyncInstalled();
+        }
+
+        private async Task RefreshAfterDownload()
+        {
+            if (closed) return;
+            await ReadCatalog();
+            if (!closed) Present();
         }
 
         private async void CheckUpdates()
@@ -183,7 +198,43 @@ namespace KristalLauncher
                 string version;
                 mod.UpdateVersion = available.TryGetValue(mod.Id, out version) && GeodeUpdates.IsNewer(version, mod.Version) ? version : null;
             }
+            RefreshDownloadActions();
+        }
+
+        private void RefreshDownloadActions()
+        {
+            if (closed || catalog == null) return;
+            foreach (GeodeMod mod in catalog.Mods)
+            {
+                mod.ManagementBlocked = downloads.IsBusy;
+                mod.UpdateQueued = downloads.IsPending(DownloadCapsule.Key(DownloadCapsule.DownloadKind.Mod, catalog.GameDirectory, mod.Id));
+            }
             items.Items.Refresh();
+            PresentUpdateAll();
+        }
+
+        private GeodeMod[] UnqueuedUpdates()
+        {
+            if (catalog == null) return new GeodeMod[0];
+            return catalog.Mods.Where(mod => !GameTranslation.IsManaged(mod.Id) && mod.UpdateVersion != null &&
+                !downloads.IsPending(DownloadCapsule.Key(DownloadCapsule.DownloadKind.Mod, catalog.GameDirectory, mod.Id))).ToArray();
+        }
+
+        private void PresentUpdateAll()
+        {
+            int count = UnqueuedUpdates().Length;
+            updateAll.Content = count > 0 ? UiLanguage.Format("Actualizar todo ({0})", count) : UiLanguage.Text("Actualizar todo");
+            updateAll.IsEnabled = !loading && count > 0;
+        }
+
+        private async Task QueueAllUpdates()
+        {
+            if (closed || loading) return;
+            var updates = UnqueuedUpdates();
+            if (updates.Length == 0) return;
+            var queued = updates.Select(QueueUpdate).ToArray();
+            SetMessage(result, UiLanguage.Format("Actualizaciones de mods añadidas a la cola: {0}", queued.Length));
+            await Task.WhenAll(queued);
         }
 
         private async void ModActionClicked(object sender, RoutedEventArgs args)
@@ -223,13 +274,30 @@ namespace KristalLauncher
                     if (mod.UpdateVersion == null)
                         return;
                     args.Handled = true;
-                    string version = mod.UpdateVersion;
-                    var operation = downloads.Begin(mod.Name);
-                    await ChangeMod(UiLanguage.Format("Descargando y verificando «{0}»…", mod.Name),
-                        () => GeodeUpdates.InstallAsync(catalog, mod, version, lifetime.Token, operation.Progress),
-                        () => UiLanguage.Format("«{0}» se actualizó a {1}.", mod.Name, version), operation);
+                    await QueueUpdate(mod);
                     break;
             }
+        }
+
+        private Task<bool> QueueUpdate(GeodeMod mod)
+        {
+            string game = catalog.GameDirectory, id = mod.Id, version = mod.UpdateVersion;
+            string key = DownloadCapsule.Key(DownloadCapsule.DownloadKind.Mod, game, id);
+            return downloads.Enqueue(key, mod.Name, DownloadCapsule.DownloadKind.Mod, async (operation, cancel) =>
+            {
+                if (!string.Equals(findGameDirectory(), game, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException(UiLanguage.Text("El perfil de juego cambió. Vuelve a añadir la descarga."));
+                var fresh = await Task.Run(() => GeodeCatalog.Read(game, savePath, readIcons: false), cancel);
+                var installed = fresh.Mods.Find(item => string.Equals(item.Id, id, StringComparison.OrdinalIgnoreCase));
+                if (installed == null) throw new InvalidOperationException(UiLanguage.Text("El mod ya no está instalado."));
+                if (!GeodeUpdates.IsSameVersion(installed.Version, version) && !GeodeUpdates.IsNewer(installed.Version, version))
+                    await GeodeUpdates.InstallAsync(fresh, installed, version, cancel, operation.Progress);
+                if (!closed)
+                {
+                    await RefreshAfterDownload();
+                    SetMessage(result, UiLanguage.Format("«{0}» se actualizó a {1}.", mod.Name, version));
+                }
+            });
         }
 
         private async Task ConfirmRemove(GeodeMod mod)
@@ -247,15 +315,19 @@ namespace KristalLauncher
             });
         }
 
-        private async Task ChangeMod(string progress, Func<Task> apply, Func<string> completed, DownloadCapsule.Operation operation = null)
+        private async Task ChangeMod(string progress, Func<Task> apply, Func<string> completed)
         {
+            if (downloads.IsBusy)
+            {
+                SetMessage(result, UiLanguage.Text("Termina las descargas activas antes de cambiar la instalación."));
+                return;
+            }
+            IsChanging = true;
             SetBusy(true);
             SetMessage(result, progress);
-            bool success = false;
             try
             {
                 await apply();
-                success = true;
                 if (closed)
                     return;
 
@@ -277,7 +349,7 @@ namespace KristalLauncher
             }
             finally
             {
-                if (operation != null) downloads.Finish(operation, success);
+                IsChanging = false;
                 SetBusy(false);
             }
         }
@@ -290,6 +362,7 @@ namespace KristalLauncher
 
             refresh.IsEnabled = !busy;
             checkUpdates.IsEnabled = !busy && catalog != null && catalog.Mods.Any(mod => !GameTranslation.IsManaged(mod.Id));
+            PresentUpdateAll();
             items.IsEnabled = !busy;
             if (!busy)
                 Present();

@@ -1,5 +1,7 @@
 param(
-    [string] $OutputPath = (Join-Path $PSScriptRoot 'Kristal Launcher.exe')
+    [string] $OutputPath = (Join-Path $PSScriptRoot 'Kristal Launcher.exe'),
+    [string] $SigningCertificateThumbprint,
+    [string] $TimestampServer = 'http://timestamp.digicert.com'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,7 +25,9 @@ $options = @(
     "/reference:$(Join-Path $framework 'WPF\PresentationFramework.dll')"
     "/reference:$(Join-Path $framework 'System.Xaml.dll')"
     "/reference:$(Join-Path $framework 'System.IO.Compression.dll')"
+    "/reference:$(Join-Path $framework 'System.IO.Compression.FileSystem.dll')"
     "/reference:$(Join-Path $framework 'System.Net.Http.dll')"
+    "/reference:$(Join-Path $framework 'System.Windows.Forms.dll')"
     "/reference:$(Join-Path $framework 'System.Security.dll')"
     "/reference:$(Join-Path $framework 'System.Web.Extensions.dll')"
     "/reference:$(Join-Path $framework 'System.Xml.Linq.dll')"
@@ -61,6 +65,15 @@ $options = @(
     (Join-Path $PSScriptRoot 'src\SmoothScroll.cs')
     (Join-Path $PSScriptRoot 'src\Installation.cs')
     (Join-Path $PSScriptRoot 'src\LaunchSettings.cs')
+    (Join-Path $PSScriptRoot 'src\GameProfiles.cs')
+    (Join-Path $PSScriptRoot 'src\GameBackups.cs')
+    (Join-Path $PSScriptRoot 'src\TexturePacks.cs')
+    (Join-Path $PSScriptRoot 'src\TexturePacksPanel.cs')
+    (Join-Path $PSScriptRoot 'src\TextureWorkshop.cs')
+    (Join-Path $PSScriptRoot 'src\TextureWorkshopPanel.cs')
+    (Join-Path $PSScriptRoot 'src\BackupPanel.cs')
+    (Join-Path $PSScriptRoot 'src\DiagnosticsPanel.cs')
+    (Join-Path $PSScriptRoot 'src\LauncherLog.cs')
     (Join-Path $PSScriptRoot 'src\LauncherUpdates.cs')
     (Join-Path $PSScriptRoot 'src\LauncherUpdateInstaller.cs')
     (Join-Path $PSScriptRoot 'src\LauncherUpdatePanel.cs')
@@ -112,4 +125,7 @@ if (Test-Path -LiteralPath $gdpsPackage -PathType Leaf) {
 
 & $compiler @options
 if ($LASTEXITCODE -ne 0) { throw "No se pudo compilar Kristal Launcher (error $LASTEXITCODE)." }
+if ($SigningCertificateThumbprint) {
+    $null = & (Join-Path $PSScriptRoot 'Sign-Kristal.ps1') -Path $output -CertificateThumbprint $SigningCertificateThumbprint -TimestampServer $TimestampServer
+}
 Write-Output $output

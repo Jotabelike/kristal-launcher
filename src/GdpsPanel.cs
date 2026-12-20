@@ -24,6 +24,7 @@ namespace KristalLauncher
         private GdpsServer editing;
 
         internal bool IsBusy { get; private set; }
+        internal Func<bool> CanChange { get; set; }
 
         internal GdpsPanel(Window window, Func<string> findGame, Func<bool> gameIsStarting, string settingsPath = null)
         {
@@ -124,6 +125,11 @@ namespace KristalLauncher
         private async Task<bool> Change(string progress, Func<GdpsServers, CancellationToken, Task> apply, string complete)
         {
             if (closed || IsBusy) return false;
+            if (CanChange != null && !CanChange())
+            {
+                status.Text = UiLanguage.Text("Termina las descargas activas antes de cambiar la instalación.");
+                return false;
+            }
             if (gameIsStarting())
             {
                 status.Text = UiLanguage.Text("Cierra Geometry Dash antes de aplicar este cambio.");

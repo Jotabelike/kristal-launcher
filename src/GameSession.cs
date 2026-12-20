@@ -17,6 +17,7 @@ namespace KristalLauncher
         private readonly Action<string> showError;
         private readonly Action onGameStart;
         private readonly Action releaseSession;
+        private readonly Action onGameEnd;
         private readonly DispatcherTimer timer;
         private readonly Stopwatch launchTime = new Stopwatch();
         private readonly Stopwatch handoffTime = new Stopwatch();
@@ -27,27 +28,37 @@ namespace KristalLauncher
         private Process localProcess;
         private string localExecutable;
         private bool launcherReturned;
+        private bool sessionActive;
 
-        internal GameSession(Window launcher, Action<bool> setWaiting, Action<string> showError, Action onGameStart, Action releaseSession = null)
+        internal GameSession(Window launcher, Action<bool> setWaiting, Action<string> showError, Action onGameStart, Action releaseSession = null,
+            Action onGameEnd = null)
         {
             this.launcher = launcher;
             this.setWaiting = setWaiting;
             this.showError = showError;
             this.onGameStart = onGameStart;
             this.releaseSession = releaseSession;
+            this.onGameEnd = onGameEnd;
             using (Process current = Process.GetCurrentProcess())
                 sessionId = current.SessionId;
             timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
             timer.Tick += delegate { CheckGame(); };
         }
 
-        internal void Start(string executable, bool useLocal, Func<ProcessStartInfo, Process> open, Action prepareSession = null)
+        internal void Start(string executable, bool useLocal, Func<ProcessStartInfo, Process> open, Action prepareSession = null,
+            bool safeMode = false)
         {
             if (timer.IsEnabled && !launcherReturned)
                 return;
 
             if (launcherReturned)
                 Dispose();
+
+            if (safeMode && Installation.IsGameRunning())
+            {
+                End(UiLanguage.Text("Cierra Geometry Dash antes de iniciar en modo seguro."));
+                return;
+            }
 
             localExecutable = useLocal ? executable : null;
             showError(string.Empty);
@@ -75,7 +86,7 @@ namespace KristalLauncher
 
                 try
                 {
-                    Process started = open(new ProcessStartInfo(executable, useLocal ? string.Empty : "-silent -applaunch " + Installation.AppId)
+                    Process started = open(new ProcessStartInfo(executable, LaunchArguments(useLocal, safeMode))
                     {
                         WorkingDirectory = Path.GetDirectoryName(executable),
                         UseShellExecute = false
@@ -93,6 +104,8 @@ namespace KristalLauncher
                 }
             }
 
+            sessionActive = true;
+            LauncherLog.Write("Game session started (" + (useLocal ? "local" : "Steam") + (safeMode ? ", Geode safe mode" : "") + ").");
             if (!attached)
                 onGameStart();
             timer.Start();
@@ -140,7 +153,7 @@ namespace KristalLauncher
             else if (!launcherReturned && restartGap.Elapsed >= RestartGrace)
             {
                 launcherReturned = true;
-                if (releaseSession != null) releaseSession();
+                ReleaseSession();
                 setWaiting(false);
                 ShowLauncher();
             }
@@ -216,6 +229,7 @@ namespace KristalLauncher
 
                 if (firstWindow)
                 {
+                    LauncherLog.Write("Game window detected.");
                     onGameStart();
                     gameWindow.AlignWith(launcher);
                     launcher.Hide();
@@ -274,6 +288,7 @@ namespace KristalLauncher
                 return;
 
             launcherReturned = false;
+            sessionActive = true;
             setWaiting(true);
             onGameStart();
             launcher.Hide();
@@ -291,7 +306,7 @@ namespace KristalLauncher
         public void Dispose()
         {
             timer.Stop();
-            if (releaseSession != null) releaseSession();
+            ReleaseSession();
             launchTime.Reset();
             handoffTime.Reset();
             restartGap.Reset();
@@ -302,6 +317,29 @@ namespace KristalLauncher
             game = null;
             localExecutable = null;
             launcherReturned = false;
+        }
+
+        internal static string LaunchArguments(bool useLocal, bool safeMode)
+        {
+            string arguments = useLocal ? "" : "-silent -applaunch " + Installation.AppId;
+            return safeMode ? (arguments + " --geode:safe-mode").TrimStart() : arguments;
+        }
+
+        private void ReleaseSession()
+        {
+            if (releaseSession != null) releaseSession();
+            if (!sessionActive) return;
+            sessionActive = false;
+            try
+            {
+                var process = game ?? localProcess;
+                if (process != null && process.HasExited)
+                    LauncherLog.Write("Game process exited with code " + process.ExitCode + ".");
+                else LauncherLog.Write("Game session ended.");
+            }
+            catch (InvalidOperationException) { }
+            catch (Win32Exception) { }
+            if (onGameEnd != null) onGameEnd();
         }
     }
 }
